@@ -1115,8 +1115,8 @@ export const TABLE_V2_CSS = String.raw`/*__V2_CSS_BEGIN__*/
   container-type:inline-size;background-color:#21120b;
   background-image:
     radial-gradient(120% 118% at 50% 46%,rgba(255,206,140,.10) 0%,rgba(20,12,7,.18) 48%,rgba(8,5,3,.66) 100%),
-    linear-gradient(rgba(12,7,4,var(--table-bg18-dim,.44)),rgba(12,7,4,var(--table-bg18-dim,.44))),
-    var(--table-bg18,var(--table-bg15,url("assets/v5/bg_table.jpg"))),
+    linear-gradient(rgba(6,8,12,var(--table-bg18-dim,.14)),rgba(6,8,12,var(--table-bg18-dim,.14))),
+    var(--table-bg18,var(--table-bg15,url("assets/v7/bg_arena.webp"))),
     radial-gradient(78% 78% at 50% 46%,#7a4d36 0%,#5f3a28 34%,#472a1c 60%,#311c12 82%,#21120b 100%);
   background-position:50% 46%,center,center,center;
   background-size:auto,auto,cover,auto;
@@ -1262,18 +1262,18 @@ export const TABLE_V2_CSS = String.raw`/*__V2_CSS_BEGIN__*/
     radial-gradient(58% 50% at 70% 66%,rgba(92,70,38,.10),transparent 72%),
     linear-gradient(160deg,var(--card-art-a,#f3ecd8),var(--card-art-b,#e4d7b6))}
 /* 六类牌插画映射（att/闪避/妙计/教具/补给/强化） */
-.sgs-hand .card .pic[data-art],.sgs-played .pic[data-art]{background-image:var(--card-art-default,url("assets/card_art/ink_trick.png"))}
+.sgs-hand .card .pic[data-art],.sgs-played .pic[data-art]{background-image:var(--card-art-default,url("assets/v7/art_trick.webp"))}
 .sgs-hand .card .pic[data-art="atk"],.sgs-played .pic[data-art="atk"],
-.sgs-hand .card .pic[data-art="attack"],.sgs-played .pic[data-art="attack"]{background-image:var(--card-art-atk,url("assets/card_art/ink_atk.png"))}
+.sgs-hand .card .pic[data-art="attack"],.sgs-played .pic[data-art="attack"]{background-image:var(--card-art-atk,url("assets/v7/art_atk.webp"))}
 .sgs-hand .card .pic[data-art="dod"],.sgs-played .pic[data-art="dod"],
-.sgs-hand .card .pic[data-art="dodge"],.sgs-played .pic[data-art="dodge"]{background-image:var(--card-art-dod,url("assets/card_art/ink_dod.png"))}
-.sgs-hand .card .pic[data-art="trick"],.sgs-played .pic[data-art="trick"]{background-image:var(--card-art-trick,url("assets/card_art/ink_trick.png"))}
+.sgs-hand .card .pic[data-art="dodge"],.sgs-played .pic[data-art="dodge"]{background-image:var(--card-art-dod,url("assets/v7/art_dod.webp"))}
+.sgs-hand .card .pic[data-art="trick"],.sgs-played .pic[data-art="trick"]{background-image:var(--card-art-trick,url("assets/v7/art_trick.webp"))}
 .sgs-hand .card .pic[data-art="tool"],.sgs-played .pic[data-art="tool"],
-.sgs-hand .card .pic[data-art="horse"],.sgs-played .pic[data-art="horse"]{background-image:var(--card-art-horse,url("assets/card_art/ink_horse.png"))}
+.sgs-hand .card .pic[data-art="horse"],.sgs-played .pic[data-art="horse"]{background-image:var(--card-art-horse,url("assets/v7/art_tool.webp"))}
 .sgs-hand .card .pic[data-art="heal"],.sgs-played .pic[data-art="heal"],
-.sgs-hand .card .pic[data-art="supply"],.sgs-played .pic[data-art="supply"]{background-image:var(--card-art-heal,url("assets/card_art/ink_heal.png"))}
+.sgs-hand .card .pic[data-art="supply"],.sgs-played .pic[data-art="supply"]{background-image:var(--card-art-heal,url("assets/v7/art_heal.webp"))}
 .sgs-hand .card .pic[data-art="wine"],.sgs-played .pic[data-art="wine"],
-.sgs-hand .card .pic[data-art="boost"],.sgs-played .pic[data-art="boost"]{background-image:var(--card-art-wine,url("assets/card_art/ink_wine.png"))}
+.sgs-hand .card .pic[data-art="boost"],.sgs-played .pic[data-art="boost"]{background-image:var(--card-art-wine,url("assets/v7/art_boost.webp"))}
 .sgs-played .pic[data-art]{background-position:50% 32%}
 .sgs-hand .card .pic[data-art] .sym,.sgs-played .pic[data-art] .sym,
 .sgs-hand .card .pic[data-art] i,.sgs-played .pic[data-art] i{display:none}
@@ -1792,20 +1792,8 @@ function tickTurnBar(ctx, state) {
       '<div class="track"><i class="fill" id="cc-turnbar-fill"></i></div>';
     (document.body || document.documentElement).appendChild(bar);
   }
-  // v19 防遮挡：把倒计时条放到当前可见按钮行（.control）的正上方，任何分辨率都不压按钮
-  try {
-    const vis = [...document.querySelectorAll('#control .control')]
-      .filter((c) => c.offsetWidth > 0 && c.offsetHeight > 0);
-    if (vis.length) {
-      const top = Math.min(...vis.map((c) => c.getBoundingClientRect().top));
-      if (top > 40) {
-        const bot = Math.max(120, Math.round(innerHeight - top + 10));
-        if (bar.style.bottom !== bot + 'px') bar.style.bottom = bot + 'px';
-      }
-    } else if (bar.style.bottom) {
-      bar.style.bottom = '';
-    }
-  } catch (e) {}
+  // v7 信息层级：倒计时细条由 battle-fx 的 CSS 紧贴手牌区上方固定，不再跟随原生按钮行上下跳动
+  if (bar.style.bottom) bar.style.bottom = '';
   const hidden = !!document.getElementById('cc-choose') || (arena && arena.classList.contains('choose-character'));
   const dlgOpen = !!(arena && arena.classList.contains('cc-dialog-open'));
   let using = false;
@@ -1887,8 +1875,8 @@ function tickGameHud(ctx, state) {
   if (!hud) {
     hud = document.createElement('div');
     hud.id = 'cc-hud';
-    hud.innerHTML = '<span>牌堆<b id="cc-hud-deck">—</b></span><span class="sep"></span>' +
-      '<span>第<b id="cc-hud-round">1</b>轮</span><span class="sep"></span>' +
+    hud.innerHTML = '<span class="hd-deck"><svg class="hd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="11" height="13.5" rx="2"/><path d="M7.5 4.5h9a2.5 2.5 0 0 1 2.5 2.5v10"/></svg><b id="cc-hud-deck">—</b></span><span class="sep"></span>' +
+      '<span class="hd-rd">第<b id="cc-hud-round">1</b>轮</span><span class="sep"></span>' +
       '<span class="tm" id="cc-hud-time">00:00</span>';
     (document.body || document.documentElement).appendChild(hud);
   }

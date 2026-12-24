@@ -318,7 +318,314 @@ html body #control .control.bfx-native-dying{opacity:0!important;visibility:hidd
   font-weight:700;font-size:calc(15px * var(--cc-u,1));line-height:1.2;font-family:"PingFang SC",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;
   transition:opacity .18s,transform .18s;white-space:nowrap;}
 .bfx-toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ================= v7 视觉焕新：玻璃拟态 · 异形斜切 · 信息分层 · 等宽数字 ================= */
+:root{
+  --cc-g-bg:linear-gradient(180deg,rgba(26,30,38,.44),rgba(6,8,12,.46));
+  --cc-g-bg2:linear-gradient(180deg,rgba(18,22,28,.52),rgba(4,6,10,.56));
+  --cc-g-line:rgba(255,255,255,.12);
+  --cc-g-hi:rgba(255,255,255,.16);
+  --cc-g-shadow:0 8px 24px rgba(0,0,0,.34);
+  --cc-gold:#f7d774; --cc-gold2:#ffb648; --cc-red:#ff5a45; --cc-cool:#a9c6dd;
+  --cc-cut:7px;
+}
+/* ---- 顶部状态栏：单条斜切玻璃胶囊 [牌堆图标+数字 | 第X轮 | 计时 | 环境图标]，≤25vw / ≤7dvh ---- */
+/* ---- 对局舞台背景：v7 暗调国潮校园夜景（覆盖 long2 layout 的旧米色水墨底） ---- */
+html body #window #arena{
+  background:
+    linear-gradient(180deg,rgba(4,6,10,.46) 0%,rgba(4,6,10,.16) 22%,rgba(4,6,10,.10) 58%,rgba(4,6,10,.62) 100%),
+    url("assets/v7/bg_arena.webp") center center / cover no-repeat,
+    #07090d!important;
+}
+html{background:#07090d url("assets/v7/bg_arena.webp") center/cover no-repeat!important;}
+html body #cc-hud{
+  left:calc(12px*var(--cc-u,1))!important;top:calc(10px*var(--cc-u,1))!important;
+  height:calc(24px*var(--cc-u,1))!important;max-width:25vw!important;
+  padding:0 calc(9px*var(--cc-u,1))!important;gap:calc(6px*var(--cc-u,1))!important;
+  border:0!important;border-radius:0!important;
+  background:var(--cc-g-bg)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.10),inset 3px 0 0 rgba(247,215,116,.92),inset 0 0 22px rgba(247,215,116,.05)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.35)!important;backdrop-filter:blur(12px) saturate(1.35)!important;
+  clip-path:polygon(calc(var(--cc-cut)*var(--cc-u,1)) 0,100% 0,calc(100% - calc(var(--cc-cut)*var(--cc-u,1))) 100%,0 100%);
+  font:500 calc(10.5px*var(--cc-u,1))/1 "PingFang SC","Microsoft YaHei",sans-serif!important;
+  color:rgba(255,240,206,.78)!important;letter-spacing:.04em;overflow:hidden;white-space:nowrap;
+}
+html body #cc-hud .hd-deck{display:inline-flex!important;align-items:center;gap:calc(3px*var(--cc-u,1));flex:0 0 auto;}
+html body #cc-hud .hd-ic{width:calc(11px*var(--cc-u,1));height:calc(11px*var(--cc-u,1));flex:0 0 auto;fill:none;stroke:var(--cc-gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+html body #cc-hud b{font:800 calc(12.5px*var(--cc-u,1))/1 "DIN Alternate","Bahnschrift","PingFang SC",sans-serif!important;color:#fff7e0!important;margin-left:0!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.04em;}
+html body #cc-hud .hd-rd{display:inline-flex!important;align-items:center;flex:0 0 auto;font-weight:500;white-space:nowrap;}
+html body #cc-hud .sep{width:1px!important;height:calc(10px*var(--cc-u,1))!important;background:rgba(255,255,255,.22)!important;flex:0 0 auto;}
+html body #cc-hud .tm{font:800 calc(12.5px*var(--cc-u,1))/1 "DIN Alternate","Bahnschrift","PingFang SC",sans-serif!important;color:#ffedbf!important;letter-spacing:.06em!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+html body #cc-hud .tm.warn{color:#ff8b74!important;}
+html body #cc-hud .bfx-env{display:inline-flex!important;align-items:center!important;gap:0!important;flex:0 0 auto;font-size:0!important;line-height:0!important;margin-left:auto;}
+html body #cc-hud .bfx-env svg{width:calc(11px*var(--cc-u,1))!important;height:calc(11px*var(--cc-u,1))!important;margin:0!important;fill:none;stroke:#ffd98a!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;opacity:.95;}
+
+/* ---- 右上：菜单 / 静音 → 同类斜切玻璃胶囊 ---- */
+html body #cc-go-lobby{
+  right:calc(12px*var(--cc-u,1))!important;top:calc(10px*var(--cc-u,1))!important;
+  height:calc(24px*var(--cc-u,1))!important;padding:0 calc(11px*var(--cc-u,1)) 0 calc(9px*var(--cc-u,1))!important;
+  gap:calc(4px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:var(--cc-g-bg)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.35)!important;backdrop-filter:blur(12px) saturate(1.35)!important;
+  clip-path:polygon(calc(var(--cc-cut)*var(--cc-u,1)) 0,100% 0,calc(100% - calc(var(--cc-cut)*var(--cc-u,1))) 100%,0 100%);
+  font:600 calc(11px*var(--cc-u,1))/1 "PingFang SC",sans-serif!important;color:#ffe9b8!important;letter-spacing:.06em;
+}
+html body #cc-go-lobby .ico{font-size:calc(11px*var(--cc-u,1))!important;color:var(--cc-gold)!important;}
+#cc-mute{
+  right:calc(76px*var(--cc-u,1))!important;top:calc(10px*var(--cc-u,1))!important;
+  width:calc(24px*var(--cc-u,1))!important;height:calc(24px*var(--cc-u,1))!important;
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.35)!important;backdrop-filter:blur(12px) saturate(1.35)!important;
+  clip-path:polygon(calc(5px*var(--cc-u,1)) 0,100% 0,calc(100% - calc(5px*var(--cc-u,1))) 100%,0 100%);
+  color:#ffe9a8;
+}
+#cc-mute svg{width:calc(12.5px*var(--cc-u,1))!important;height:calc(12.5px*var(--cc-u,1))!important;}
+#cc-mute.off .slash{stroke:#ff7a63;}
+
+/* ---- 教学/目标提示条：玻璃 + 斜切，倒计时出现时自动弱化 ---- */
+html body #cc-tut-banner{
+  height:calc(28px*var(--cc-u,1))!important;min-height:28px!important;
+  bottom:calc(var(--cc-hand-off,150px) + 32px*var(--cc-u,1))!important;
+  padding:0 calc(12px*var(--cc-u,1))!important;gap:calc(7px*var(--cc-u,1))!important;
+  border:0!important;border-radius:0!important;
+  background:var(--cc-g-bg2)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.10),inset 3px 0 0 var(--cc-gold)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.3)!important;backdrop-filter:blur(12px) saturate(1.3)!important;
+  clip-path:polygon(0 0,calc(100% - calc(8px*var(--cc-u,1))) 0,100% 100%,0 100%);
+  transition:opacity .18s ease,filter .18s ease;
+  font:500 calc(13.5px*var(--cc-u,1))/1 "PingFang SC","Microsoft YaHei",sans-serif!important;color:#fff2d2!important;letter-spacing:.02em;
+}
+html body #cc-tut-banner .lv{
+  height:calc(18px*var(--cc-u,1))!important;padding:0 calc(7px*var(--cc-u,1))!important;border-radius:0!important;
+  background:linear-gradient(90deg,#ffd76a,#ffab35)!important;color:#1b1102!important;
+  font:800 calc(11px*var(--cc-u,1))/calc(18px*var(--cc-u,1)) "PingFang SC",sans-serif!important;letter-spacing:.03em;
+  clip-path:polygon(calc(4px*var(--cc-u,1)) 0,100% 0,calc(100% - calc(4px*var(--cc-u,1))) 100%,0 100%);
+}
+html body #cc-tut-banner .tt{font:800 calc(13.5px*var(--cc-u,1))/1 "PingFang SC",sans-serif!important;color:#fff6de!important;}
+html body #cc-tut-banner .ps{font:500 calc(13.5px*var(--cc-u,1))/1 "PingFang SC",sans-serif!important;color:#ffe8b8!important;}
+body.bfx-timer-on #cc-tut-banner{opacity:.8;}
+body.bfx-timer-urgent #cc-tut-banner{opacity:.26;filter:saturate(.55);}
+body.bfx-dying-open #cc-tut-banner{opacity:0;}
+
+/* ---- 倒计时细条：紧贴手牌上方 5px 渐变（金→红），右端等宽数字 ---- */
+#cc-turnbar{
+  left:50%!important;bottom:calc(var(--cc-hand-off,130px) + 6px*var(--cc-u,1))!important;
+  width:min(52vw,480px)!important;height:calc(20px*var(--cc-u,1))!important;
+  transform:translateX(-50%)!important;z-index:99988!important;
+}
+#cc-turnbar .lbl{height:calc(14px*var(--cc-u,1))!important;top:0!important;justify-content:flex-end!important;gap:0!important;}
+#cc-turnbar .lbl span{display:none!important;}
+#cc-turnbar .lbl em{
+  font:800 calc(12px*var(--cc-u,1))/1 "DIN Alternate","Bahnschrift","PingFang SC",sans-serif!important;
+  color:#ffe9a8!important;min-width:0!important;text-align:right!important;padding-right:1px!important;
+  letter-spacing:.06em!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)!important;
+}
+#cc-turnbar .track{
+  bottom:0!important;height:calc(5px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:rgba(8,10,14,.46)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  clip-path:polygon(calc(3px*var(--cc-u,1)) 0,100% 0,calc(100% - calc(3px*var(--cc-u,1))) 100%,0 100%);
+  overflow:hidden!important;
+}
+#cc-turnbar .fill{height:100%!important;border-radius:0!important;transition:width .16s linear!important;}
+#cc-turnbar .fill.low{filter:brightness(1.08) saturate(1.08);}
+
+/* ---- 手牌区磨砂底板：托住手牌、与战场分层（伪元素置于手牌后） ---- */
+#handcards1 .handcards{position:relative;}
+#handcards1 .handcards::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:calc(-12px*var(--cc-u,1));right:calc(-12px*var(--cc-u,1));
+  top:calc(-14px*var(--cc-u,1));bottom:calc(-12px*var(--cc-u,1));
+  border-radius:calc(12px*var(--cc-u,1)) calc(12px*var(--cc-u,1)) 0 0;
+  background:linear-gradient(180deg,rgba(8,10,14,.05) 0%,rgba(8,10,14,.20) 30%,rgba(8,10,14,.42) 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.12);backdrop-filter:blur(10px) saturate(1.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* ---- 右下按钮组 / 徽章 / 展开：玻璃 + 斜切 ---- */
+#cc-hand-expand{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg)!important;color:#ffe9a8!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(calc(6px*var(--cc-u,1)) 0,100% 0,calc(100% - calc(6px*var(--cc-u,1))) 100%,0 100%);
+  font:700 calc(12.5px*var(--cc-u,1))/1 "PingFang SC",sans-serif!important;letter-spacing:.06em;
+}
+#cc-handbadge{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg2)!important;color:#fff3cf!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+  font-variant-numeric:tabular-nums;letter-spacing:.04em!important;
+}
+#cc-handbar .cc-sortbtn{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg)!important;color:rgba(255,236,196,.9)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  font:600 13px/36px "PingFang SC",sans-serif!important;letter-spacing:.06em;
+}
+.cc-skillchip{
+  min-width:70px!important;height:40px!important;border:0!important;border-radius:0!important;padding:0 14px!important;
+  background:var(--cc-g-bg)!important;color:#fff2cc!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.13),inset 3px 0 0 rgba(247,215,116,.85)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.3)!important;backdrop-filter:blur(12px) saturate(1.3)!important;
+  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  font:700 15px/40px "PingFang SC",sans-serif!important;letter-spacing:.05em;
+}
+.cc-skillchip:active{background:rgba(255,210,110,.2)!important;}
+#cc-skilltip{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg2)!important;color:#f4ead2!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45)!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  font:500 13px/1.6 "PingFang SC",sans-serif!important;
+}
+#cc-skilltip b{color:#ffe9a8!important;font-size:15px!important;font-weight:800!important;letter-spacing:.05em;}
+#cc-menu-pop{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg2)!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.5)!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+}
+#cc-menu-pop button{
+  border:0!important;border-radius:0!important;background:rgba(255,255,255,.06)!important;color:#ffe9b8!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)!important;
+  font:600 14px/1.2 "PingFang SC",sans-serif!important;min-height:38px!important;padding:10px 16px!important;min-width:140px!important;
+  clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);
+}
+
+/* ---- 手牌一览浮层 ---- */
+#cc-hand-grid{background:rgba(4,5,8,.58)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;}
+#cc-hand-grid .gridbox{
+  background:linear-gradient(180deg,rgba(22,26,34,.62),rgba(6,8,12,.66))!important;
+  border:0!important;border-radius:0!important;padding:calc(12px*var(--cc-u,1))!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.55)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+#cc-hand-grid .gridhead{font:800 14px/1 "PingFang SC",sans-serif!important;color:#ffedc4!important;letter-spacing:.08em;}
+#cc-hand-grid .gridhead button{
+  height:26px!important;padding:0 12px!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(180deg,rgba(255,214,120,.22),rgba(255,170,60,.16))!important;color:#ffe9a8!important;
+  box-shadow:inset 0 0 0 1px rgba(255,220,150,.45)!important;
+  clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+  font:700 12px/1 "PingFang SC",sans-serif!important;letter-spacing:.05em;
+}
+#cc-hand-grid .gcell{
+  border:0!important;border-radius:3px!important;background:#0d0f13!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)!important;
+}
+
+/* ---- 原生动作控件：玻璃斜切 ---- */
+#control .control{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg)!important;color:#ffe9a8!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+}
+#control .control>div{font:600 13px/1.1 "PingFang SC",sans-serif!important;letter-spacing:.05em!important;}
+
+/* ---- 濒死紧急横幅：玻璃拟态 + 异形切角 + 主按钮暖金呼吸 / 次按钮冷色描边 ---- */
+#cc-dying{
+  width:min(86vw,720px)!important;height:calc(88px*var(--cc-u,1))!important;
+  padding:calc(10px*var(--cc-u,1)) calc(16px*var(--cc-u,1)) calc(10px*var(--cc-u,1)) calc(20px*var(--cc-u,1))!important;
+  gap:calc(12px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(100deg,rgba(88,20,15,.44) 0%,rgba(32,13,12,.42) 46%,rgba(8,10,14,.48) 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,225,214,.18),inset 0 0 0 1px rgba(255,255,255,.11),inset 4px 0 0 #ff5a45,inset 0 0 34px rgba(255,70,45,.14)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.35)!important;backdrop-filter:blur(14px) saturate(1.35)!important;
+  clip-path:polygon(0 0,calc(100% - calc(16px*var(--cc-u,1))) 0,100% calc(16px*var(--cc-u,1)),100% 100%,calc(16px*var(--cc-u,1)) 100%,0 calc(100% - calc(16px*var(--cc-u,1))));
+}
+#cc-dying .dy-ico{
+  width:calc(34px*var(--cc-u,1))!important;height:calc(34px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:rgba(255,90,69,.16)!important;color:#ffd7cd!important;font-size:calc(17px*var(--cc-u,1))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,130,110,.6),0 0 14px rgba(255,70,45,.35)!important;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+}
+#cc-dying h3{font:900 calc(17px*var(--cc-u,1))/1.2 "PingFang SC",sans-serif!important;letter-spacing:.06em!important;margin-bottom:calc(4px*var(--cc-u,1))!important;color:#fff3ea!important;}
+#cc-dying p{font:500 calc(12.5px*var(--cc-u,1))/1.35 "PingFang SC",sans-serif!important;color:#ffd3c8!important;letter-spacing:.02em!important;}
+#cc-dying .dy-acts{gap:calc(8px*var(--cc-u,1))!important;}
+#cc-dying button{
+  height:calc(36px*var(--cc-u,1))!important;padding:0 calc(18px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  font:800 calc(13px*var(--cc-u,1))/1 "PingFang SC",sans-serif!important;letter-spacing:.1em!important;
+  clip-path:polygon(calc(7px*var(--cc-u,1)) 0,100% 0,calc(100% - calc(7px*var(--cc-u,1))) 100%,0 100%);
+}
+#cc-dying .dy-help{color:#211400!important;background:linear-gradient(180deg,#ffe7a4 0%,#ffc14e 48%,#f08a1c 100%)!important;box-shadow:inset 0 1px 0 rgba(255,252,235,.9)!important;animation:bfxHelpBreath 1.8s ease-in-out infinite;}
+@keyframes bfxHelpBreath{0%,100%{filter:drop-shadow(0 0 3px rgba(255,190,90,.35))}50%{filter:drop-shadow(0 0 11px rgba(255,186,80,.9))}}
+#cc-dying .dy-drop{color:#c9dcec!important;background:rgba(120,160,200,.10)!important;box-shadow:inset 0 0 0 1px rgba(176,210,238,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;}
+#cc-dying .dy-drop:hover{background:rgba(120,160,200,.18)!important;}
+
+
+/* ---- 内核弹窗 / 动作控件：统一玻璃拟态 + 斜切（覆盖 long2 layout 舊样式） ---- */
+html body #window #arena:not(.choose-character) > .dialog:not(.fullheight):not(.fullwidth):not(.menu-buttons),
+html body #window #arena:not(.choose-character) > .dialog.cc-compact-dialog:not(.fullheight):not(.fullwidth):not(.menu-buttons),
+html body #window #arena:not(.choose-character) > .dialog.cc-compact-dialog.cc-skill-dialog:not(.fullheight):not(.fullwidth):not(.menu-buttons){
+  background:linear-gradient(180deg,rgba(20,24,32,.64),rgba(6,8,12,.70))!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.13),0 14px 36px rgba(0,0,0,.55)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3)!important;backdrop-filter:blur(14px) saturate(1.3)!important;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)!important;
+  color:#f3e9d4!important;
+}
+html body #window #arena:not(.choose-character) > .dialog .caption{color:#fff2cd!important;font-weight:800!important;letter-spacing:.03em!important;}
+html body #window #arena:not(.choose-character) > .dialog .text{color:#eee2cb!important;font-weight:500!important;}
+html body #window #arena #control .control,
+html body #window #arena #control .control.stayleft{
+  height:calc(38px*var(--cc-u,1))!important;line-height:calc(36px*var(--cc-u,1))!important;
+  padding:0 calc(18px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:var(--cc-g-bg)!important;color:#ffeab4!important;
+  font:700 calc(14px*var(--cc-u,1))/calc(36px*var(--cc-u,1)) "PingFang SC",sans-serif!important;letter-spacing:.06em!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.35)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.3)!important;backdrop-filter:blur(12px) saturate(1.3)!important;
+  clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
+}
+html body #window #arena #control .control.cc-multi-ctl{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+  clip-path:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body #window #arena.cc-dialog-open > #control .control.cc-multi-ctl > div,
+html body #window #arena.cc-dialog-open > #control .control.cc-option-ctl.cc-multi-ctl > div{
+  height:calc(38px*var(--cc-u,1))!important;line-height:calc(36px*var(--cc-u,1))!important;
+  padding:0 calc(18px*var(--cc-u,1))!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:var(--cc-g-bg)!important;color:#ffeab4!important;
+  font:700 calc(14px*var(--cc-u,1))/calc(36px*var(--cc-u,1)) "PingFang SC",sans-serif!important;letter-spacing:.06em!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.35)!important;
+  clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
+}
+html body #window #arena.cc-dialog-open > #control .control.cc-confirm-ctl > div:first-child:not(:last-child),
+html body #window #arena.cc-dialog-open > #control .control.cc-option-ctl.cc-multi-ctl > div:not(.cc-opt-cancel){
+  background:linear-gradient(180deg,#ffe09a 0%,#ffb648 52%,#f08a1c 100%)!important;color:#211400!important;
+  box-shadow:inset 0 1px 0 rgba(255,252,235,.85)!important;
+}
+html body #window #arena.cc-dialog-open > #control .control.cc-confirm-ctl.cc-multi-ctl > div:last-child:not(:first-child),
+html body #window #arena.cc-dialog-open > #control .control.cc-option-ctl.cc-multi-ctl > div.cc-opt-cancel{
+  background:rgba(120,160,200,.12)!important;color:#c9dcec!important;
+  box-shadow:inset 0 0 0 1px rgba(176,210,238,.5)!important;
+}
+html body #window #arena.cc-dialog-open > #control .control.cc-option-ctl:not(.cc-multi-ctl){
+  height:calc(38px*var(--cc-u,1))!important;line-height:calc(36px*var(--cc-u,1))!important;
+  padding:0 calc(18px*var(--cc-u,1))!important;border:0!important;border-radius:0!important;
+  background:rgba(120,160,200,.12)!important;color:#c9dcec!important;
+  font:700 calc(14px*var(--cc-u,1))/calc(36px*var(--cc-u,1)) "PingFang SC",sans-serif!important;letter-spacing:.06em!important;
+  box-shadow:inset 0 0 0 1px rgba(176,210,238,.5),0 4px 14px rgba(0,0,0,.35)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
+}
+/* ---- Toast ---- */
+.bfx-toast{
+  border:0!important;border-radius:0!important;background:var(--cc-g-bg2)!important;color:#fff0cc!important;
+  box-shadow:inset 0 1px 0 var(--cc-g-hi),inset 0 0 0 1px rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.4)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  font:600 13px/1.2 "PingFang SC",sans-serif!important;letter-spacing:.03em;
+}
+/* ---- 伤害数字：等宽 + 适度字距 ---- */
+.bfx-dmg{font-variant-numeric:tabular-nums;letter-spacing:.02em;}
 `;
+
   document.head.appendChild(el);
 }
 
@@ -356,18 +663,26 @@ function ensureEnvChip() {
   const hud = document.getElementById('cc-hud');
   if (!hud) return;
   if (!hud.querySelector('.bfx-env')) {
-    const sep = document.createElement('span'); sep.className = 'sep';
+    // v7：环境不再占文字，仅保留一枚 11px 极简图标（日/月），由 aria-label 说明
     const env = document.createElement('span'); env.className = 'bfx-env';
-    env.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>' +
-      '环境 <b id="bfx-env-v">日间</b>';
-    hud.appendChild(sep); hud.appendChild(env);
+    env.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<g class="ic-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g>' +
+      '<path class="ic-moon" d="M20.2 14.8A8.7 8.7 0 0 1 9.2 3.8a8.7 8.7 0 1 0 11 11Z"/></svg>';
+    hud.appendChild(env);
   }
-  const v = document.getElementById('bfx-env-v');
-  if (v) {
-    const h = new Date().getHours();
-    const t = (h >= 6 && h < 18) ? '日间' : '夜间';
-    if (v.textContent !== t) v.textContent = t;
+  const env = hud.querySelector('.bfx-env');
+  if (!env) return;
+  const h = new Date().getHours();
+  const night = !(h >= 6 && h < 18);
+  const t = night ? '夜间' : '日间';
+  if (env.dataset.env !== t) {
+    env.dataset.env = t;
+    env.setAttribute('title', '环境 · ' + t);
+    env.setAttribute('aria-label', '环境：' + t);
   }
+  const sun = env.querySelector('.ic-sun'), moon = env.querySelector('.ic-moon');
+  if (sun) sun.style.display = night ? 'none' : '';
+  if (moon) moon.style.display = night ? '' : 'none';
 }
 
 /* ============================== 手牌布局（动态重叠平铺） ============================== */
@@ -625,6 +940,15 @@ function updateTurnBar() {
   if (!fill) return;
   const w = parseFloat(fill.style.width || '100');
   const pct = clamp(isFinite(w) ? w : 100, 0, 100) / 100;
+  // v7 信息分层：计时进行时弱化教学横幅；紧迫（≤28%）进一步压暗，避免与细条抢注意力
+  try {
+    const bar = document.getElementById('cc-turnbar');
+    const on = !!(bar && bar.classList.contains('on'));
+    const em = document.getElementById('cc-turnbar-sec');
+    const urgent = on && pct <= 0.28 && (!em || (em.textContent || '').trim() !== '∞');
+    document.body.classList.toggle('bfx-timer-on', on);
+    document.body.classList.toggle('bfx-timer-urgent', urgent);
+  } catch (e) {}
   // 金 #f7d774 → 橙 #f09a44 → 红 #ff4b3a
   let r = 255, g, b;
   if (pct > 0.5) {
