@@ -133,6 +133,8 @@
   /* ---------- 语音通道（并发预算 + 窃取） ---------- */
   var PRI = { spirit: 1, hero: 2, system: 3 };
   var V = { active: [], seq: 0, max: 1 };
+  try { var _vc = (window.CC_CONFIG && window.CC_CONFIG.audio && window.CC_CONFIG.audio.voiceMaxConcurrent) || 1; V.max = Math.max(1, Math.min(4, Number(_vc) || 1)); } catch (e) {}
+  try { var _vs = localStorage.getItem('cc_voice_conc'); if (_vs) V.max = Math.max(1, Math.min(4, Number(_vs) || 1)); } catch (e) {}
   var duckTimer = null;
   function duckOn() {
     ducked = true;

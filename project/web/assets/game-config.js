@@ -8,6 +8,7 @@
     version: 45,
     heroUnlock: { chen: 600, xuke: 800, zhaop: 600, fangb: 900, wus: 900, shuj: 1000, baix: 1200 },
     newbieGuide: { heroCreditThreshold: 540, heroTarget: 'chen', cooldownMs: 86400000 },
+    audio: { voiceMaxConcurrent: 1 },
     scene: {
       sExclusive: ['qin', 'whistle', 'torch', 'ladle', 'badge', 'pom', 'solver', 'redpen', 'jersey', 'cap', 'shu', 'cat'],
       generic: ['classroom', 'corridor', 'track', 'library', 'canteen', 'gate'],

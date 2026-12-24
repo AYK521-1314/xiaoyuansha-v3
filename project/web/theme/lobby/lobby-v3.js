@@ -267,7 +267,7 @@ const AI_RULES = [
   { k: ['今天', '该做什么', '任务', '日常'], a: '看看「每日任务」和「七日签到」：做完任务有学券学分，签到第 7 天得奖学金；学籍成长值也靠这些日常积累。' },
   { k: ['学籍', '等级', '成长值', '升级'], a: '学籍靠行为升级：对局、任务、签到、招募都给成长值，不能用奖学金买。点左上角头像旁的学籍胶囊可以看档案和特权。' },
   { k: ['招募', '抽卡', '学伴'], a: '招生办可以招募学伴，十连必出精英「常胜」。首次招募每天还给成长值。' },
-  { k: ['奖学金', '货币', '充值'], a: '奖学金是唯一的模拟付费货币，全部是虚拟数值：完成对局、任务、签到都能获得；模拟充值也只是演示，不涉及任何真实金额。' },
+  { k: ['奖学金', '货币', '充值'], a: '游戏内虚拟模拟充值，不涉及任何真实货币交易。奖学金是唯一的虚拟付费货币：完成对局、任务、签到都能获得，模拟充值到账数字仅保存在本机浏览器。' },
   { k: ['签到'], a: '七日签到在「活动」或「开学福利」里，每天可签一次，第 7 天有奖学金和自选券；断签会从第 1 天重新累计。' },
   { k: ['赛季', '倒计时'], a: '当前是新生赛季，模式条右侧显示剩余天数；赛季结束会自动归档旧赛季战绩并开启新赛季。' },
   { k: ['你好', '在吗', '哈喽', 'hi', '嗨'], a: '在的。规则、任务、学籍、招募，想聊哪块？' },
@@ -907,6 +907,8 @@ const GIFT_DAYS = [
   { d: 2, rewards: [{ type: 'cardback', name: '卡背', amount: 1 }, { type: 'ticket', amount: 1000 }] },
   { d: 3, rewards: [{ type: 'pickC', name: 'C 级学灵自选券', amount: 1 }] },
 ];
+/* 模拟充值统一免责标注（所有入口引用） */
+const STD_NOTATION = '游戏内虚拟模拟充值，不涉及任何真实货币交易';
 const TIERS = [
   { amount: 60, bonus: 0 }, { amount: 300, bonus: 10 }, { amount: 680, bonus: 20 },
   { amount: 1280, bonus: 30 }, { amount: 3280, bonus: 40 }, { amount: 6480, bonus: 50 },
@@ -1108,7 +1110,7 @@ function vHero(k) {
       : `<button class="btn pri" data-act="nav" data-to="admissions" data-t="recruit">前往招募</button>`);
   return head({ t: '学伴档案', s: `${h.n} · ${h.q}` })
     + `<div class="pg-body row"><div class="hdet">
-      <div class="c hdet-l">
+      <div class="c hdet-l${o ? '' : ' grayframe'}">
         <div class="hdet-badges"><span>${h.q}</span><span>${h.t}</span><span>${o ? '已拥有' : '未获得'}</span>${(window.CC && CC.cycle && CC.cycle.limitedTag) ? CC.cycle.limitedTag('hero', h.k) : ''}</div>${qb(h.q)}${o ? '' : `<span class="hdet-lock">${svg('lock')}未获得</span>`}
         <img class="${o ? '' : 'gray'}" src="${h.im}" alt="${h.n}">
       </div>
@@ -1162,7 +1164,7 @@ function vBenefit(t) {
         <div class="axis-seg"><div class="seg-h"><b>③ 兑换商店段</b><span>用学券兑换补给</span></div>${ex}</div>
       </div></div>`;
     body = `<div class="pg-body row">${bd}</div>`;
-    foot = `<button class="btn p" data-act="giftTry">前往试用</button><button class="btn pri" data-act="nav" data-to="recharge">立即充值</button>`;
+    foot = `<button class="btn p" data-act="giftTry">前往试用</button><button class="btn pri" data-act="nav" data-to="recharge">立即充值</button><span class="note" style="display:block;margin-top:.6cqh;text-align:center">${STD_NOTATION}</span>`;
   } else if (t === 'sign') {
     body = `<div class="pg-body">${signBlock(s)}</div>`;
     foot = `<button class="btn ${checkinDoneToday(s) ? 'p is-off' : 'pri'}" data-act="checkinClaim">${checkinDoneToday(s) ? '今日已签到' : '立即签到'}</button>`;
@@ -1212,11 +1214,12 @@ function vRecharge() {
     return `<div class="cnode${got ? ' done' : ''}"><img src="assets/v6/items/${c.type}.png" alt=""><b>${c.name}×${c.amount}</b>${ex ? `<span class="cex">含 ${ex}</span>` : ''}<span>累计 ${fmt(c.need)}</span>
       <button class="btn ${got ? 'p is-off' : 'p'}" data-act="cumClaim" data-i="${i}">${got ? '已领' : (ok ? '领取' : '未达成')}</button></div>`;
   }).join('');
+  const ticks = CUM.map(c => `<i class="tick${s.totalRecharged >= c.need ? ' hit' : ''}" style="left:${Math.min(99.6, c.need / 30000 * 100).toFixed(1)}%"></i>`).join('');
   const body = `<div class="pg-body">
-    <div class="note" style="text-align:left">纯本地虚拟演示：无真实金额、无付费通道、无订单；到账数字仅保存在本机浏览器。</div>
+    <div class="note" style="text-align:left"><b>游戏内虚拟模拟充值，不涉及任何真实货币交易</b>：无真实金额、无付费通道、无订单；到账数字仅保存在本机浏览器。</div>
     <div class="rech-tiers">${tiers}</div>
     <div class="c cum-panel"><div class="cum-h"><b>累计福利</b><span>累计到账 <b>${fmt(s.totalRecharged)}</b></span></div>
-      <div class="progwrap"><div class="prog"><i style="width:${Math.min(100, s.totalRecharged / 30000 * 100).toFixed(1)}%"></i></div><span class="pv">${fmt(s.totalRecharged)} / 30,000</span></div>
+      <div class="progwrap"><div class="prog cum-prog"><i style="width:${Math.min(100, s.totalRecharged / 30000 * 100).toFixed(1)}%"></i>${ticks}</div><span class="pv">${fmt(s.totalRecharged)} / 30,000</span></div>
       <div class="cum-axis">${cum}</div></div>
     <div class="note">首次模拟充值自动点亮「特权卡」三项新生特权，并领取新生报到礼第 1 日奖励。</div>
   </div>`;
@@ -1337,7 +1340,7 @@ function vEvents(t) {
   ];
   const cyEv = (window.CC && CC.cycle && CC.cycle.eventsHtml) ? CC.cycle.eventsHtml() : '';
   const cards = list.map(o => `<div class="c acard">
-    <div class="ac-art" style="--ban:url('${o.ban}')"><span class="cap">${o.cap}</span>${o.soon ? `<div class="ac-mask">${svg('hourglass')}<b>未开放</b></div>` : ''}</div>
+    <div class="ac-art" style="--ban:url('${o.ban}')"><span class="cap${o.cap === '休赛期' ? ' plateau' : ''}">${o.cap}</span>${o.soon ? `<div class="ac-mask">${svg('hourglass')}<b>未开放</b></div>` : ''}</div>
     <div class="ac-bd"><b>${o.title}</b><p>${o.desc}</p>
       <div class="ac-rows"><div><span>参与方式</span><b>${o.how}</b></div><div><span>说明</span><b>${o.tip}</b></div></div>
       <div class="ac-rew">${o.rew.map(r => ['voucher', 'ticket', 'credit', 'star', 'chalk'].includes(r) ? money(r) : svg(r)).join('')}</div>
@@ -1613,7 +1616,7 @@ function vPrivilege() {
   const rows = items.map(x => `<div class="c tierrow${lit ? ' now' : ''}"><span class="tm">${svg(x.ico)}</span><div class="tmid"><b>${x.n} ${lit ? '<span class="pill ok">已点亮</span>' : '<span class="pill no">未点亮</span>'}</b><span>${x.d}</span></div></div>`).join('');
   return featView({ t: '特权卡', s: '新生特权 · 开学季专享', ban: '../../assets/v6/ban_privilege.jpg', bt: '新生特权卡', bs: '一次解锁，长期生效', r: `<span class="bal">${money('voucher')}<b>${fmt(s.wallet.voucher)}</b></span>`,
     desc: '完成首次模拟充值即可点亮全部新生特权：学分加成、选将位 +1 与专属印记；特权长期有效，与月卡互不冲突；首次模拟充值并赠 A 级学灵「星灯·夜读」×1 与学能卡（中）×5。',
-    extra: `${rows}<div class="c desc-card">${lit ? '你已解锁全部新生特权，可在对局结算中查看加成。' : '前往模拟充值，首次到账即可自动点亮特权；首次充值同时领取开学福利第 1 日奖励。'}</div>`,
+    extra: `${rows}<div class="c desc-card">${lit ? '你已解锁全部新生特权，可在对局结算中查看加成。' : '前往模拟充值（游戏内虚拟模拟充值，不涉及任何真实货币交易），首次到账即可自动点亮特权；首次充值同时领取开学福利第 1 日奖励。'}</div>`,
     foot: lit ? `<button class="btn p is-off" data-act="soonHint">特权已全部点亮</button>` : `<button class="btn pri" data-act="nav" data-to="recharge">前往模拟充值</button>` });
 }
 function vMonth() {
@@ -1645,23 +1648,39 @@ function vPack() {
     extra: st, r: `<span class="bal">${money('voucher')}<b>${fmt(s.wallet.voucher)}</b></span>`, foot });
 }
 function vMore() {
-  const items = [
-    { to: 'member', ico: 'medal', b: '学籍档案', s: '等级 · 特权 · 成长' }, { to: 'xuejie', ico: 'medal', b: '学阶', s: '学术点 · 阶级特权' },
-    { to: 'ai', ico: 'chat', b: 'AI 同伴', s: '常胜与班主任' },
-    { to: 'benefit', ico: 'gift', b: '开学福利', s: '报到礼与签到' }, { to: 'events', ico: 'activity', b: '活动中心', s: '活动 · 七日签到' },
-    { to: 'tasks', ico: 'task', b: '任务', s: '每日与成就' }, { to: 'mail', ico: 'mail', b: '邮箱', s: '附件一键领' },
-    { to: 'admissions', ico: 'recruit', b: '招生办', s: '招募 · 心愿墙 · 商店' }, { to: 'decor', ico: 'decor', b: '装扮', s: '卡背与头像框' },
-    { to: 'tier', ico: 'trophy', b: '段位阶梯', s: '学星与段位' }, { to: 'rank', ico: 'trophy', b: '荣耀榜', s: '赛季排名' },
-    { to: 'lucky', ico: 'lota', b: '幸运签', s: '每日一签' }, { to: 'arena', ico: 'arena', b: '竞技场', s: '晋级挑战' },
-    { to: 'pack', ico: 'pack', b: '限时礼包', s: '开学季限定' }, { to: 'partner', ico: 'friends', b: '校园伙伴', s: '书桌场景' },
-    { to: 'club', ico: 'club', b: '班级社团', s: '社团同行' }, { to: 'privilege', ico: 'privilege', b: '特权卡', s: '新生特权' },
-    { to: 'month', ico: 'month', b: '学期月卡', s: '每日领取' }, { to: 'book', ico: 'book', b: '学生手册', s: '规则速览' },
-    { to: 'season', ico: 'trophy', b: '赛季排位', s: '段位 · 周结算 · 归档' }, { to: 'coupon', ico: 'ticket', b: '抵价券', s: '券包 · 规则 · 流水' },
-    { to: 'cytime', ico: 'clock', b: '时间控制台', s: '跨天/周/月 · 调试' },
-    { to: 'settings', ico: 'gear', b: '设置', s: '存档与提示 · 音频调试' }, { to: 'term', ico: 'book', b: '学期预告', s: '赛季节奏 · 内容前瞻' }, { to: '', ico: 'key', b: '兑换码', s: '即将开放', soon: true },
+  /* 构建 #47 UI 优化：25 入口按四组分区，常用前置、低频弱化；兑换码收进「敬请期待」组 */
+  const G = [
+    { t: '成长养成', items: [
+      { to: 'member', ico: 'medal', b: '学籍档案', s: '等级 · 特权 · 成长' }, { to: 'xuejie', ico: 'medal', b: '学阶', s: '学术点 · 阶级特权' },
+      { to: 'tasks', ico: 'task', b: '任务', s: '每日与成就' }, { to: 'book', ico: 'book', b: '学生手册', s: '规则速览' },
+      { to: 'term', ico: 'book', b: '学期预告', s: '赛季节奏 · 内容前瞻' }, { to: 'ai', ico: 'chat', b: 'AI 同伴', s: '常胜与班主任' },
+    ] },
+    { t: '竞技排行', items: [
+      { to: 'tier', ico: 'trophy', b: '段位阶梯', s: '学星与段位' }, { to: 'rank', ico: 'trophy', b: '荣耀榜', s: '赛季排名' },
+      { to: 'season', ico: 'trophy', b: '赛季排位', s: '段位 · 周结算 · 归档' }, { to: 'arena', ico: 'arena', b: '竞技场', s: '晋级挑战' },
+    ] },
+    { t: '福利商业化', items: [
+      { to: 'benefit', ico: 'gift', b: '开学福利', s: '报到礼与签到' }, { to: 'events', ico: 'activity', b: '活动中心', s: '活动 · 七日签到' },
+      { to: 'mail', ico: 'mail', b: '邮箱', s: '附件一键领' }, { to: 'admissions', ico: 'recruit', b: '招生办', s: '招募 · 心愿墙 · 商店' },
+      { to: 'pack', ico: 'pack', b: '限时礼包', s: '开学季限定' }, { to: 'lucky', ico: 'lota', b: '幸运签', s: '每日一签' },
+      { to: 'privilege', ico: 'privilege', b: '特权卡', s: '新生特权' }, { to: 'month', ico: 'month', b: '学期月卡', s: '每日领取' },
+      { to: 'coupon', ico: 'ticket', b: '抵价券', s: '券包 · 规则 · 流水' },
+    ] },
+    { t: '系统与外观', items: [
+      { to: 'decor', ico: 'decor', b: '装扮', s: '卡背与头像框' }, { to: 'partner', ico: 'friends', b: '校园伙伴', s: '书桌场景' },
+      { to: 'club', ico: 'club', b: '班级社团', s: '社团同行' }, { to: 'cytime', ico: 'clock', b: '时间控制台', s: '跨天/周/月 · 调试' },
+      { to: 'settings', ico: 'gear', b: '设置', s: '存档与提示 · 音频调试' },
+    ] },
+    { t: '敬请期待', items: [
+      { to: '', ico: 'key', b: '兑换码', s: '即将开放', soon: true },
+    ] },
   ];
-  const grid = `<div class="mgrid">${items.map(c => `<button class="c mcard2${c.soon ? ' is-off' : ''}" data-act="${c.soon ? 'soonHint' : 'nav'}"${c.to ? ` data-to="${c.to}"` : ''}>${ic(c.ico, 'sq')}<b>${c.b}</b><span>${c.s}</span></button>`).join('')}</div>`;
-  return head({ t: '更多', s: '全部功能入口 · 共 25 项' }) + `<div class="pg-body">${grid}</div>`;
+  const n = G.reduce((a, g) => a + g.items.length, 0);
+  const grid = G.map(g =>
+    `<div class="mgroup-t"><i></i>${g.t}<span>${g.items.length} 项</span></div>
+     <div class="mgrid">${g.items.map(c => `<button class="c mcard2${c.soon ? ' is-off' : ''}" data-act="${c.soon ? 'soonHint' : 'nav'}"${c.to ? ` data-to="${c.to}"` : ''}>${ic(c.ico, 'sq')}<b>${c.b}</b><span>${c.s}</span></button>`).join('')}</div>`
+  ).join('');
+  return head({ t: '更多', s: '全部功能入口 · 共 ' + n + ' 项' }) + `<div class="pg-body">${grid}</div>`;
 }
 function vSettings() {
   const s = load();
@@ -1735,6 +1754,8 @@ function vTerm() {
 /* ---------- P0-3 音频调试面板 ---------- */
 function audioDebugHtml() {
   const sf = window.CCSfx; if (!sf) return '<div class="c desc-card">音频模块未加载</div>';
+  if (!localStorage.getItem('cc_audio_auto')) { try { localStorage.setItem('cc_audio_auto', '1'); setTimeout(runAudioAudit, 500); } catch (e) {} }
+  try { const sc = localStorage.getItem('cc_voice_conc'); if (sc && window.CCSfx) window.CCSfx.setConcurrency(+sc); } catch (e) {}
   let d; try { d = sf.debugSummary(); } catch (e) { return ''; }
   const fb = d.fallbacks || [];
   const fbHtml = fb.length
@@ -1747,8 +1768,31 @@ function audioDebugHtml() {
     <div class="audline"><b>语音预算</b><span>并发上限 ${v.max || 1} · 当前 ${v.active || 0} · 窃取 ${(d.stats && d.stats.stolen) || 0} · 丢弃 ${(d.stats && d.stats.dropped) || 0} · 回退 ${(d.stats && d.stats.fallback) || 0}</span></div>
     <div id="audManifest" class="audman">manifest 审计中…</div>
     <div class="audfbwrap">${fbHtml}</div>
-    <div class="audbtns"><button class="btn p sm" data-act="audioAudit">重新审计 manifest</button><button class="btn okb sm" data-act="clearFallback">清空回退记录</button></div>
+    <div class="audline"><b>并发上限</b><span><button class="btn p xs" data-act="voiceConc" data-n="-1">−</button> <b id="audConc">${v.max || 1}</b> <button class="btn p xs" data-act="voiceConc" data-n="1">＋</button>（1~4，存本机）</span></div>
+    <div class="audbtns"><button class="btn p sm" data-act="audioAudit">重新审计 manifest</button><button class="btn okb sm" data-act="clearFallback">清空回退记录</button><button class="btn pri sm" data-act="audioPrioTest">测试系统播报优先级</button></div>
+    <div id="audPrio" class="audman"></div>
   </div>`;
+}
+function audioPrioTest() {
+  const sf = window.CCSfx; const box = document.getElementById('audPrio');
+  if (!sf || !box) return;
+  box.textContent = '测试中：先播系统播报，400ms 后普通台词尝试抢占…';
+  const b = JSON.parse(JSON.stringify(sf.debugSummary().stats));
+  sf.sys('sys_login', '系统播报优先级测试，请勿打断。');
+  setTimeout(() => sf.say('这是普通学灵台词，尝试抢占系统播报。'), 400);
+  setTimeout(() => {
+    const a = sf.debugSummary().stats;
+    const dropped = (a.dropped || 0) - (b.dropped || 0);
+    const stolen = (a.stolen || 0) - (b.stolen || 0);
+    const sysAlive = (sf.getVoiceState().playing || []).some(x => x.prio === 3);
+    const blocked = (a.blocked || 0) - (b.blocked || 0);
+    const pass = stolen === 0 && (dropped >= 1 || sysAlive);
+    if (currentRoute()) rerenderTop();
+    const box2 = document.getElementById('audPrio') || box;
+    if (pass) box2.innerHTML = '<b class="ok">✅ 通过：系统播报未被抢占（窃取 0 · 丢弃 ' + dropped + ' · 系统语音仍在前台）</b>';
+    else if (blocked > 0 && dropped === 0 && stolen === 0) box2.innerHTML = '<b class="note">⚠️ 语音被自动播放策略拦截（' + blocked + '），请点击按钮后重测（真实用户手势）</b>';
+    else box2.innerHTML = '<b class="bad">❌ 未通过：窃取 ' + stolen + ' · 丢弃 ' + dropped + ' · 系统语音 ' + (sysAlive ? '在播' : '已结束') + '（若语音总线静音也会显示未通过）</b>';
+  }, 1800);
 }
 function runAudioAudit() {
   const sf = window.CCSfx; const box = document.getElementById('audManifest');
@@ -1932,6 +1976,14 @@ function doRecharge(amount) {
     s2.totalRecharged = (s2.totalRecharged || 0) + credited;
     s2.firstRechargeDone = true;
     if (first) { try { if (window.CC && window.CC.spirit && window.CC.spirit.giveSpirit) { window.CC.spirit.giveSpirit('star'); grant('stoneR', 5, { source: '首充礼·星灯·夜读' }); } } catch (e) {} }
+    /* P1 充值档位赠券（纯虚拟预留，不涉及真实支付） */
+    let giftCp = null;
+    try {
+      if (window.CC && CC.cycle) {
+        const g = ((CC.cycle._cfg().coupon || {}).rechargeGift || []).find(x => x.tierAmount === tier.amount);
+        if (g) giftCp = CC.cycle.issueCoupon({ face: g.face, min: g.min, days: g.days, src: '模拟充值档位赠券', note: '档位 ' + tier.amount });
+      }
+    } catch (e) {}
     if (!s2.gift.claimed.includes(1)) {
       save(s2);
       const cfg = GIFT_DAYS.find(x => x.d === 1);
@@ -1942,9 +1994,10 @@ function doRecharge(amount) {
     renderTop(); renderLobby(); if (STACK.length) rerenderTop();
     coinRain(credited, first);
     toast((first ? '首次双倍！' : '') + '到账 奖学金 ×' + fmt(credited));
-    resultModal({ title: '到账成功', sub: (first ? '首次双倍已生效 · ' : '') + '纯本地虚拟到账，不涉及真实交易',
-      rewards: [{ k: 'voucher', amount: credited, hi: true }],
-      extra: `当前奖学金 ${fmt(s3.wallet.voucher)} · 累计到账 ${fmt(s3.totalRecharged)}${first ? ' · 新生特权已点亮' : ''}` });
+    const giftRw = giftCp ? [{ k: 'coupon', amount: 1, hi: false }] : [];
+    resultModal({ title: '到账成功', sub: (first ? '首次双倍已生效 · ' : '') + STD_NOTATION,
+      rewards: [{ k: 'voucher', amount: credited, hi: true }].concat(giftRw),
+      extra: `当前奖学金 ${fmt(s3.wallet.voucher)} · 累计到账 ${fmt(s3.totalRecharged)}${first ? ' · 新生特权已点亮' : ''}${giftCp ? ' · 赠抵价券（满' + giftCp.min + '减' + giftCp.face + ' · ' + (giftCp.note || '') + '）' : ''}` });
     rollNumber($('[data-bal]'), before, s3.wallet.voucher);
   }, 600);
 }
@@ -2108,7 +2161,7 @@ function openRecruitConfirm(n) {
   const cp = (UI.useCoupon && window.CC && CC.cycle) ? CC.cycle.bestCoupon('recruit', cost) : null;
   const pay = cp ? cost - cp.face : cost;
   confirmModal({ title: n === 10 ? '确认十连招募' : '确认单抽', okText: '确认招募',
-    off: s.wallet.voucher < pay, offMsg: '奖学金不足，可前往模拟充值（仍可正常浏览）',
+    off: s.wallet.voucher < pay, offMsg: '奖学金不足，可前往模拟充值（'+STD_NOTATION+'）',
     rows: [
       ['消耗', `${money('voucher')} 奖学金 ×${fmt(cost)}` + (cp ? ` − 抵价券 ${cp.face}（满${cp.min}）` : '')],
       ['实付', `${money('voucher')} 奖学金 ×${fmt(pay)}` + (cp ? ' · 单笔限用 1 张' : ' · 未使用抵价券')],
@@ -2122,7 +2175,7 @@ function doRecruit(n) {
   const cost = n === 10 ? 1600 : 160;
   const cp = (UI.useCoupon && window.CC && CC.cycle) ? CC.cycle.bestCoupon('recruit', cost) : null;
   const pay = cp ? cost - cp.face : cost;
-  if ((load().wallet.voucher || 0) < pay) { toast('奖学金不足，可前往模拟充值'); return false; }
+  if ((load().wallet.voucher || 0) < pay) { toast('奖学金不足，可前往模拟充值（游戏内虚拟，不涉及真实货币交易）'); return false; }
   if (!spend('voucher', pay, '学生招募·' + (n === 10 ? '十连' : '单抽'))) { toast('奖学金不足，可前往模拟充值'); return false; }
   if (cp && window.CC && CC.cycle) CC.cycle.useCoupon('recruit', cost, cp.id);
   const s = load();
@@ -2470,6 +2523,14 @@ function handleAct(act, el, e) {
       if (currentRoute()) rerenderTop(); break;
     }
     case 'audioAudit': runAudioAudit(); break;
+    case 'audioPrioTest': audioPrioTest(); break;
+    case 'voiceConc': {
+      const sf = window.CCSfx; if (!sf) break;
+      const cur = sf.getConcurrency(); const nx = Math.max(1, Math.min(4, cur + (+el.dataset.n || 1)));
+      sf.setConcurrency(nx); try { localStorage.setItem('cc_voice_conc', String(nx)); } catch (e) {}
+      const bc = document.getElementById('audConc'); if (bc) bc.textContent = nx;
+      toast('语音并发上限 = ' + nx); break;
+    }
     case 'clearFallback': try { if (window.CCSfx && window.CCSfx.clearFallbacks) window.CCSfx.clearFallbacks(); } catch (e) {} if (currentRoute()) rerenderTop(); toast('语音回退记录已清空'); break;
     case 'guideHeroGo': { const cfg = (window.CC_CONFIG && window.CC_CONFIG.newbieGuide) || {}; const tg = cfg.heroTarget || 'chen'; closeHeroGuide(); nav('hero', { k: tg }); break; }
     case 'guideHeroClose': closeHeroGuide(); break;
@@ -2543,7 +2604,7 @@ function init() {
   /* 构建 #45：载入可热更配置表（assets/campus-config.json）并应用音频预算 / 数据断言 */
   try {
     if (window.CCConfig) CCConfig.load().then(function () {
-      try { if (window.CCSfx && window.CCSfx.setConcurrency) window.CCSfx.setConcurrency(((window.CC_CONFIG.voice || {}).maxConcurrent) || 1); } catch (e) {}
+      try { if (window.CCSfx && window.CCSfx.setConcurrency) { const _saved = localStorage.getItem('cc_voice_conc'); const _v = _saved ? +_saved : (((window.CC_CONFIG.audio || {}).voiceMaxConcurrent) || ((window.CC_CONFIG.voice || {}).maxConcurrent) || 1); window.CCSfx.setConcurrency(_v); } } catch (e) {}
       renderLobby(); renderTop();
     });
   } catch (e) {}
@@ -2551,6 +2612,18 @@ function init() {
   try { if (window.CCSfx) setTimeout(function () { window.CCSfx.sys('sys_login', '欢迎回到校园。'); }, 600); } catch (e) {}
   initEmber();
   bind();
+  /* 构建 #47 UI 优化：小横屏（≤900px 且横屏）自动折叠两侧栏为图标列，
+     防止赛季信息卡 / 开始对局按钮 / 中央主视觉在窄横屏互相叠压；
+     用户手动切换过折叠态（cc_side_mini 已写入）则尊重用户选择 */
+  try {
+    const narrowLandscape = () => (window.innerWidth <= 900 && window.innerWidth >= window.innerHeight);
+    if (narrowLandscape() && localStorage.getItem('cc_side_mini') === null) UI.sideMini = true;
+    let _rzT = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(_rzT);
+      _rzT = setTimeout(function () { try { if (!currentRoute() || currentRoute() === 'lobby') renderLobby(); } catch (e) {} }, 200);
+    });
+  } catch (e) {}
   const deep = parseHash();
   history.replaceState({ d: 0 }, '', deep ? hashOf(deep.name, deep.p) : '#/lobby');
   renderLobby();

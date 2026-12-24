@@ -1471,8 +1471,9 @@ function injectHudStyle() {
     box-shadow:0 3px 12px rgba(0,0,0,.4);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
   #cc-go-lobby .ico{font-size:24px;line-height:1;color:#f7d774;}
   #cc-go-lobby:active{background:rgba(247,215,116,.22);}
-  /* 学伴技能：紧凑药丸形，竖向叠在己方武将卡左下侧，绝不压住武将卡 */
-  #cc-skillbar{position:fixed;right:calc(var(--cc-card-w, 100px) + 22px);bottom:48px;z-index:99989;display:none;
+  /* 学伴技能：紧凑药丸形，竖向叠在己方武将卡左下侧，绝不压住武将卡
+     --cc-card-w 由 syncHudVars() 每帧实测（innerWidth - 己方卡左缘），无实测值时兜底 190px */
+  #cc-skillbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:48px;z-index:99989;display:none;
     flex-direction:column-reverse;align-items:flex-end;gap:8px;pointer-events:none;}
   #cc-skillbar.on{display:flex;}
   .cc-skillchip{position:relative;display:block;pointer-events:auto;min-width:88px;box-sizing:border-box;height:56px;
@@ -1483,7 +1484,7 @@ function injectHudStyle() {
   .cc-skillchip:active{background:rgba(247,215,116,.25);}
   .cc-skillchip small{display:none;}
   /* 整理手牌 + 手牌数/上限：与武将卡底部齐平，贴在卡片左下侧 */
-  #cc-handbar{position:fixed;right:calc(var(--cc-card-w, 100px) + 22px);bottom:10px;z-index:99989;display:none;
+  #cc-handbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:10px;z-index:99989;display:none;
     align-items:center;gap:8px;height:56px;pointer-events:none;}
   #cc-handbar.on{display:flex;}
   #cc-handbar .cc-sortbtn{position:relative;pointer-events:auto;cursor:pointer;user-select:none;height:56px;
@@ -1496,7 +1497,7 @@ function injectHudStyle() {
     background:rgba(24,15,7,.86);border:1px solid rgba(247,215,116,.45);color:#ffe9a8;
     font:900 24px/54px "DIN Alternate","PingFang SC",sans-serif;letter-spacing:.5px;}
   #cc-handbar .cc-handnum.over{color:#ff8f70;border-color:rgba(255,120,90,.8);}
-  #cc-skilltip{position:fixed;right:calc(var(--cc-card-w, 100px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
+  #cc-skilltip{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
     box-sizing:border-box;padding:14px 18px;border-radius:12px;background:rgba(18,12,6,.97);border:1.5px solid rgba(247,215,116,.78);
     color:#f6ecd2;font:500 22px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);}
   #cc-skilltip.on{display:block;}
@@ -1509,7 +1510,7 @@ function injectHudStyle() {
     font:700 22px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:16px 22px;border-radius:10px;min-width:180px;min-height:56px;cursor:pointer;}
   #cc-menu-pop button:active{background:rgba(247,215,116,.25);}
   /* 出牌阶段倒计时条（对照一将成名：按钮下方细进度条 + 文案，15 秒，每次出牌/操作刷新） */
-  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-hand-h, 130px) + 12px);transform:translateX(-50%);
+  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-hand-h, 196px) + 12px);transform:translateX(-50%);
     width:min(56vw,560px);height:34px;z-index:99988;display:none;pointer-events:none;}
   #cc-turnbar.on{display:block;}
   #cc-turnbar .lbl{position:absolute;left:0;right:0;top:0;height:26px;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -1724,6 +1725,51 @@ function positionGameControls() {
   }
 }
 
+/* 实测 HUD 关键几何（v19 防遮挡）：
+   1) --cc-card-w = 视口右缘到己方立绘卡左缘的距离 → 右下技能/整理手牌托盘永不压卡；
+   2) --cc-hand-h = 手牌区高度 → 倒计时条兜底定位；
+   每 400ms 校对一次，找不到己方卡时保持上次值（CSS 默认 190px 兜底） */
+function syncHudVars() {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  try {
+    const arena = document.getElementById('arena');
+    if (!arena) return;
+    // ① 首选 v2 牌桌己方卡（.sgs-card.self）；② 否则测 fullskin 横条内头像（横条会横跨半屏，
+    //    整条左缘会导致托盘飞到屏幕中央——必须只测右端头像）；
+    let base = null;
+    const selfCard = document.querySelector('.sgs-card.self');
+    if (selfCard) {
+      base = selfCard.getBoundingClientRect();
+    } else {
+      let me = null;
+      arena.querySelectorAll('.player').forEach((p) => {
+        const r = p.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        if (r.top < innerHeight * 0.45) return;
+        if (!me || r.top > me.getBoundingClientRect().top) me = p; // 取最靠下的一条 = 己方
+      });
+      if (me) {
+        const av = me.querySelector('.avatar') || me;
+        base = av.getBoundingClientRect();
+        // 头像被内核横向缩放时 rect 可能失真：只用其右端 200px 作为卡宽基准
+        if (base.width > 320) {
+          base = { left: base.right - 200, right: base.right };
+        }
+      }
+    }
+    if (base && base.width) {
+      const w = Math.min(620, Math.max(120, Math.round(innerWidth - base.left + 12)));
+      if (root.style.getPropertyValue('--cc-card-w') !== w + 'px') root.style.setProperty('--cc-card-w', w + 'px');
+    }
+    const hand = document.getElementById('handcards1');
+    if (hand) {
+      const h = Math.max(130, Math.round(hand.getBoundingClientRect().height + 10));
+      if (root.style.getPropertyValue('--cc-hand-h') !== h + 'px') root.style.setProperty('--cc-hand-h', h + 'px');
+    }
+  } catch (e) {}
+}
+
 /* 出牌阶段倒计时条（仅表现层）：进入出牌阶段 / 每打出一张牌或发动一次技能即重新计时；15 秒（同三国杀一将成名）；
    归零后只把进度条走空，不替玩家自动结束回合（不触碰内核流程） */
 function tickTurnBar(ctx, state) {
@@ -1739,6 +1785,20 @@ function tickTurnBar(ctx, state) {
       '<div class="track"><i class="fill" id="cc-turnbar-fill"></i></div>';
     (document.body || document.documentElement).appendChild(bar);
   }
+  // v19 防遮挡：把倒计时条放到当前可见按钮行（.control）的正上方，任何分辨率都不压按钮
+  try {
+    const vis = [...document.querySelectorAll('#control .control')]
+      .filter((c) => c.offsetWidth > 0 && c.offsetHeight > 0);
+    if (vis.length) {
+      const top = Math.min(...vis.map((c) => c.getBoundingClientRect().top));
+      if (top > 40) {
+        const bot = Math.max(120, Math.round(innerHeight - top + 10));
+        if (bar.style.bottom !== bot + 'px') bar.style.bottom = bot + 'px';
+      }
+    } else if (bar.style.bottom) {
+      bar.style.bottom = '';
+    }
+  } catch (e) {}
   const hidden = !!document.getElementById('cc-choose') || (arena && arena.classList.contains('choose-character'));
   const dlgOpen = !!(arena && arena.classList.contains('cc-dialog-open'));
   let using = false;
@@ -1785,6 +1845,7 @@ function startGameHud(ctx) {
     if (!state.lastHud || now - state.lastHud >= 400) {
       state.lastHud = now;
       tickGameHud(ctx, state);
+      try { syncHudVars(); } catch (e) {}
     }
     if (!state.lastTurn || now - state.lastTurn >= 100) {
       state.lastTurn = now;

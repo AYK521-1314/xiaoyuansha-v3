@@ -62,6 +62,14 @@
       whitelist: ['shop', 'recruit'], blocklist: ['pack', 'month', 'privilege', 'flash'],
       expireWarnDays: 2,
       dailyRebate: { threshold: 200, baseFace: 200, min: 500, days: 7 },
+      rechargeGift: [
+        { tierAmount: 60, face: 60, min: 200, days: 7 },
+        { tierAmount: 300, face: 300, min: 600, days: 10 },
+        { tierAmount: 680, face: 600, min: 1200, days: 10 },
+        { tierAmount: 1280, face: 1200, min: 2000, days: 14 },
+        { tierAmount: 3280, face: 2000, min: 3000, days: 14 },
+        { tierAmount: 6480, face: 3000, min: 4000, days: 21 }
+      ],
       streakMultipliers: [{ days: 1, mul: 1 }, { days: 2, mul: 1.2 }, { days: 4, mul: 1.5 }, { days: 7, mul: 2 }],
       pullMilestones: [{ count: 20, face: 200, min: 500, days: 14 }, { count: 50, face: 500, min: 1200, days: 14 }, { count: 100, face: 1000, min: 2000, days: 21 }]
     },
@@ -209,6 +217,15 @@
     var rec = s.seasons[s.anchors.current_season_id];
     return rec || null;
   }
+  /* 按时间点找赛季档案：跨赛季结算周账单时，上周应归属当时的赛季 */
+  function recAtTime(s, t) {
+    var keys = Object.keys(s.seasons || {});
+    for (var i = 0; i < keys.length; i++) {
+      var r = s.seasons[keys[i]];
+      if (r && t >= r.startAt && t < (r.endAt || Infinity)) return r;
+    }
+    return recAt(s, t);
+  }
   function seasonInfo(ts) {
     var s = loadState(); var t = ts == null ? now() : ts; var rec = recAt(s, t) || ensureSeasonFor(s, s.anchors.season_start_ts || t);
     var ti = Math.min(rec.tierIdx || 0, tiers().length - 1);
@@ -226,7 +243,7 @@
     var start = weekStartMs(t), end = weekEndMs(t);
     return {
       key: weekKey(t), startAt: start, endAt: end, remainMs: Math.max(0, end - t),
-      points: wk.points || 0, wins: wk.wins || 0, battles: wk.battles || 0,
+      points: wk.points || 0, wins: wk.wins || 0, battles: wk.battles || 0, best: (rec && rec.weekly && rec.weekly.best) || 0,
       history: ((rec && rec.history) || []).filter(function (x) { return x.type === 'week'; }),
       rewards: cfg().rank.weekly.rewards || []
     };
@@ -247,7 +264,7 @@
     if (!s.seasons[sid]) {
       var start = s.anchors.season_start_ts || t;
       s.seasons[sid] = {
-        id: sid, idx: parseInt(String(sid).replace(/\D/g, ''), 10) || 1, name: (sid === (c.season.firstId || 'S1') ? sid : sid) + ' · 校园赛季',
+        id: sid, idx: parseInt(String(sid).replace(/\D/g, ''), 10) || 1, name: (c.season.namePattern || 'S{idx} · 校园赛季').replace('{idx}', parseInt(String(sid).replace(/\D/g, ''), 10) || 1),
         startAt: start, endAt: start + (c.season.periodDays || 30) * DAY, state: 'active', settled: false,
         points: 0, peakPoints: 0, tierIdx: 0, bestTierIdx: 0, tierReached: { 0: true }, wins: 0, battles: 0,
         weekly: { key: weekKey(t), points: 0, wins: 0, battles: 0, best: 0 }, history: []
@@ -276,7 +293,12 @@
     if (!s.pendingMails || !s.pendingMails.length) return;
     var L = L3(); if (!L || !L.addMail) return;
     var left = [];
-    s.pendingMails.forEach(function (m) { var lob = L.load(); if (!lob.mails.some(function (x) { return x.id === m.id; })) L.addMail(m); });
+    s.pendingMails.forEach(function (m) {
+      try {
+        var lob = L.load();
+        if (!lob.mails.some(function (x) { return x.id === m.id; })) L.addMail(m);
+      } catch (e) { left.push(m); }
+    });
     s.pendingMails = left;
   }
   function _issue(s, o) {
@@ -290,7 +312,7 @@
     if (s.couponLog.length > 200) s.couponLog = s.couponLog.slice(-200);
     return cp;
   }
-  function issueCoupon(o) { var s = loadState(); var cp = _issue(s, o); saveState(s); return cp; }
+  function issueCoupon(o) { var s = loadState(); if (s.rollback.locked) return null; var cp = _issue(s, o); saveState(s); return cp; }
   function grantList(s, rewards, src, t) {
     var out = [];
     (rewards || []).forEach(function (r) {
@@ -387,6 +409,22 @@
     var s = loadState(); var t = now(); var c = cfg();
     var rep = { reason: reason, at: t, steps: [], rollback: false, unlocked: false, seasonChanged: false, weekSettled: [], actsStarted: [], actsEnded: [], couponsExpired: 0 };
     var last = s.anchors.last_settle_ts || 0;
+    /* P0 离线上限截断：last_settle_ts 距今超过 maxOfflineCatchupDays 时，
+       只按上限窗口补算，超出窗口的历史 metrics 一律截断，防止调表把累计拉爆 */
+    var capDays = c.time.maxOfflineCatchupDays || 45;
+    if (last) {
+      var offlineDays = Math.floor((t - last) / DAY);
+      if (offlineDays > capDays) {
+        var cutTs = t - capDays * DAY; var cutKey = dateKey(cutTs); var trimmed = 0;
+        Object.keys(s.metrics || {}).forEach(function (dk) { if (dk < cutKey) { delete s.metrics[dk]; trimmed++; } });
+        s.daily = freshDaily(dateKey(t));
+        s.streak = { days: 1, lastDate: dateKey(t), best: s.streak && s.streak.best || 1 };
+        s.anchors.last_settle_ts = t - capDays * DAY;
+        rep.offlineDays = offlineDays; rep.truncated = true;
+        rep.steps.push('离线 ' + offlineDays + ' 天，超过 ' + capDays + ' 天上限：历史累计已截断（streak 重置，仅按上限窗口补算）');
+        pushLog(s, '离线截断：' + offlineDays + ' 天 → 按上限 ' + capDays + ' 天补算，裁剪 ' + trimmed + ' 天 metrics');
+      }
+    }
     if (last && t < last - (c.time.rollbackToleranceMs || 300000)) {
       if (!s.rollback.locked) { s.rollback = { locked: true, at: t, clock: t }; pushLog(s, '时间回退保护：检测到系统时间早于上次结算，暂停全部周期结算'); }
       saveState(s); renderRollbackBanner(); return repLocked(rep);
@@ -413,26 +451,39 @@
   }
   function repLocked(rep) { rep.rollback = true; return rep; }
 
+  /* 截至 dayKey 当天（含）连续每日消耗达门槛的天数；中断即清零，从最近一次参与重新起算 */
+  function participationStreak(s, dayKey, threshold) {
+    var n = 0; var d = parseDateKey(dayKey);
+    for (var i = 0; i < 90; i++) {
+      var dk = dateKey(d - i * DAY);
+      var m = s.metrics[dk];
+      if (m && (m.spendCredit || 0) >= threshold) n++; else break;
+    }
+    return n;
+  }
   function settleDay(s, t, rep) {
     var today = dateKey(t); var old = s.daily.date || today;
     if (old === today) return;
     var prev = s.metrics[old] || {};
     var rb = cfg().coupon.dailyRebate || {};
+    /* P1 连续参与语义：连续天数 = 截至昨日（含）连续每日消耗达门槛的天数，中断即从 1 重新起算 */
+    var participated = (prev.spendCredit || 0) >= (rb.threshold || 0);
+    var ps = participationStreak(s, old, rb.threshold || 0);
+    var streakNow = participated ? Math.max(1, ps) : 1;
     if ((prev.spendCredit || 0) >= (rb.threshold || 0) && !prev.rebateSent) {
       prev.rebateSent = true; s.metrics[old] = prev;
-      var mul = streakMul(s.streak.days || 1);
+      var mul = streakMul(streakNow);
       var face = Math.round((rb.baseFace || 200) * mul / 10) * 10;
       queueMail(s, {
         id: 'cy_rebate_' + old, sender: '校务处', title: '每日消耗返券 · ' + old,
-        body: '昨日在学灵商店 / 工坊 / 合成共消耗学分 ' + prev.spendCredit + '，达到 ' + (rb.threshold || 0) + ' 门槛。连续参与 ' + (s.streak.days || 1) + ' 天，返利倍数 ×' + mul + '，附上抵价券一张，请及时领取使用。',
+        body: '昨日在学灵商店 / 工坊 / 合成共消耗学分 ' + prev.spendCredit + '，达到 ' + (rb.threshold || 0) + ' 门槛，记为连续参与第 ' + streakNow + ' 天，返利倍数 ×' + mul + '（中断参与将重置为 ×1）。附上抵价券一张，请及时领取使用。',
         attachments: [{ type: 'coupon', amount: 1, face: face, min: rb.min || 500, days: rb.days || 7, note: '每日消耗返券 · 连续参与 ×' + mul }], ts: t
       });
-      rep.steps.push('跨天 ' + old + ' → ' + today + '：消耗返券邮件（满' + (rb.min || 500) + '减' + face + '，×' + mul + '）');
+      rep.steps.push('跨天 ' + old + ' → ' + today + '：消耗返券邮件（满' + (rb.min || 500) + '减' + face + '，连续参与 ' + streakNow + ' 天 ×' + mul + '）');
     } else {
       rep.steps.push('跨天 ' + old + ' → ' + today);
     }
-    var gap = dayDiff(old, today);
-    if (gap === 1) s.streak.days = (s.streak.days || 0) + 1; else s.streak.days = 1;
+    s.streak.days = streakNow;
     s.streak.lastDate = today; s.streak.best = Math.max(s.streak.best || 0, s.streak.days);
     s.daily = freshDaily(today);
     s.anchors.last_claim_reset_day = today;
@@ -445,7 +496,7 @@
     while (s.lastWeekKey !== wkNow && guard++ < 16) {
       var oldKey = s.lastWeekKey;
       var nextStart = startOfDay(parseDateKey(oldKey)) + 7 * DAY;
-      var rec = recAt(s, nextStart - 1) || recAt(s, t);
+      var rec = recAtTime(s, nextStart - 1) || recAt(s, t);
       var wk = rec && rec.weekly;
       if (wk && wk.key === oldKey && ((wk.battles || 0) > 0 || (wk.points || 0) > 0)) {
         var rw = weeklyRewardsFor(wk.points || 0);
@@ -497,7 +548,7 @@
           attachments: buildAtt(rw, '赛季结算'), ts: t
         });
       }
-      var arch = { id: rec.id, idx: rec.idx, name: rec.name, startAt: rec.startAt, endAt: rec.endAt, state: 'archived', bestTier: tier.name, bestTierIdx: bestIdx, peakPoints: rec.peakPoints || 0, points: rec.points || 0, wins: rec.wins || 0, battles: rec.battles || 0, settledAt: t, rewards: rw, history: (rec.history || []).slice(0, 30) };
+      var arch = { id: rec.id, idx: rec.idx, name: rec.name, startAt: rec.startAt, endAt: rec.endAt, state: 'archived', bestTier: tier.name, bestTierIdx: bestIdx, peakPoints: rec.peakPoints || 0, points: rec.points || 0, wins: rec.wins || 0, battles: rec.battles || 0, bestWeek: (rec.weekly && rec.weekly.best) || 0, settledAt: t, rewards: rw, history: (rec.history || []).slice(0, 30) };
       s.archive.unshift(arch); if (s.archive.length > 12) s.archive = s.archive.slice(0, 12);
       rec.state = 'archived'; rec.settled = true; rec.settledAt = t;
       rep.steps.push('赛季归档 ' + rec.id + '：最高「' + tier.name + '」' + (played && rw.length ? ' → 结算邮件' : ''));
@@ -678,6 +729,7 @@
       if (!rec.weekly || rec.weekly.key !== wk) rec.weekly = { key: wk, points: 0, wins: 0, battles: 0, best: 0 };
       rec.weekly.battles = (rec.weekly.battles || 0) + 1; if (win) rec.weekly.wins = (rec.weekly.wins || 0) + 1;
       rec.weekly.points = Math.max(0, (rec.weekly.points || 0) + delta);
+      rec.weekly.best = Math.max((rec.weekly && rec.weekly.best) || 0, rec.weekly.points);
       if (win) bumpMetric(s, 'rankWins', 1, t);
       var ti = tierIdxOf(p); var prevBest = rec.bestTierIdx || 0;
       rec.tierIdx = ti;
@@ -688,7 +740,7 @@
         rec.tierReached[i] = true;
         var tr = tiers()[i] || {};
         var got = grantList(s, tr.rewards || [], '段位首达 · ' + tr.name, t);
-        if (got.length) pushLog(s, '段位首达「' + tr.name + '」：' + got.join('、'));
+        if (got.length) { pushLog(s, '段位首达「' + tr.name + '」：' + got.join('、')); toast('段位首达「' + tr.name + '」：' + got.join('、')); }
       });
       if (ti > prevBest) rec.bestTierIdx = ti;
       res = { points: p, delta: delta, tierIdx: ti, reached: reached, tier: (tiers()[ti] || {}).name };
@@ -768,7 +820,8 @@
     return cp;
   }
   function claimAttachment(a, m) {
-    var s = loadState(); var t = now();
+    var s = loadState(); if (s.rollback.locked) return null;
+    var t = now();
     var cp = _issue(s, { face: a.face, min: a.min || 0, exp: a.exp || (t + (a.days || 14) * DAY), season: cfg().coupon.carryOver ? null : (s.anchors.current_season_id || 'S1'), src: '邮箱 · ' + ((m && m.title) || '系统'), note: a.note || '' });
     saveState(s); return cp;
   }
@@ -911,7 +964,9 @@
     var srw = c.season.seasonRewards || [];
     var seasonRw = '<div class="c desc-card"><b>赛季结算奖励（按最高段位）</b>：' + srw.filter(function (x) { return (x.rewards || []).length; }).map(function (x) { return esc((tierList[x.tier] || {}).name || '') + ' → ' + (x.rewards || []).map(rwText).join('、'); }).join(' ｜ ') + '。<br>赛季结束后结算账单进邮箱；新赛季按继承规则软重置（保留 ' + Math.round(((c.season.inherit || {}).keepRatio || 0) * 100) + '% 积分，最高保留至「' + esc((tierList[(c.season.inherit || {}).maxKeepTier || 0] || {}).name || '课间') + '」）。</div>';
     var hist = (s.seasons[si.id] && s.seasons[si.id].history || []).filter(function (x) { return x.type === 'week'; });
-    var histHtml = '<div class="sect-t">个人最佳周榜 · 历史记录</div>' + (hist.length ? hist.slice(0, 8).map(function (h) { return '<div class="c cy-logrow"><b>' + h.key + '</b><span>' + h.points + ' 分 / ' + h.wins + ' 胜 ' + h.battles + ' 场</span><span class="pill ok">' + esc(h.label) + (h.title ? ' · ' + esc(h.title) : '') + '</span></div>'; }).join('') : '<div class="c desc-card">还没有周结算记录。完成排位对局后，下周一 0 点自动结算并写入邮件与历史。</div>');
+    var bestWeekAll = Math.max.apply(null, [wi.best || 0].concat(hist.map(function (x) { return x.points || 0; })).concat([0]));
+    var histHtml = '<div class="sect-t">个人最佳周榜 · 历史记录（历史最高周积分 ' + u.fmt(bestWeekAll) + '）</div>'
+      + (bestWeekAll > 0 ? '<div class="c desc-card">个人最佳：单周最高 <b>' + u.fmt(bestWeekAll) + ' 分</b>' + (hist.length ? ' · 出自 ' + hist.reduce(function (a, b) { return (a.points || 0) >= (b.points || 0) ? a : b; }).key : '') + '。单机无全服排行，以个人最佳与历史最高段位为榜单。</div>' : ''); + (hist.length ? hist.slice(0, 8).map(function (h) { return '<div class="c cy-logrow"><b>' + h.key + '</b><span>' + h.points + ' 分 / ' + h.wins + ' 胜 ' + h.battles + ' 场</span><span class="pill ok">' + esc(h.label) + (h.title ? ' · ' + esc(h.title) : '') + '</span></div>'; }).join('') : '<div class="c desc-card">还没有周结算记录。完成排位对局后，下周一 0 点自动结算并写入邮件与历史。</div>');
     var arch = s.archive || [];
     var archHtml = '<div class="sect-t">历史赛季归档</div>' + (arch.length ? arch.map(function (a) { return '<div class="c cy-logrow"><b>' + esc(a.id) + '</b><span>' + esc(a.name) + ' · 最高段位 ' + esc(a.bestTier) + ' · 峰值 ' + a.peakPoints + ' · ' + a.battles + ' 场</span><span class="pill">' + fmtDate(a.settledAt) + ' 归档</span></div>'; }).join('') : '<div class="c desc-card">S1 赛季进行中，结束后将在此归档（最高段位、峰值积分、周结算记录）。</div>');
     var titles = (s.titles || []).length ? '<div class="c desc-card"><b>已获称号</b>：' + s.titles.map(function (x) { return '<span class="pill ok">' + esc(x) + '</span>'; }).join(' ') + '</div>' : '';
@@ -928,10 +983,10 @@
       + '<div class="cy-sub">可在「学分商店」与「学生招募（十连）」结算时抵扣；单笔限用 1 张、不叠加，不可用于限时礼包 / 学期月卡 / 特权卡 / 模拟充值，不可跨赛季保留。</div></div>';
     var rows = list.length ? list.map(function (cp) {
       var left = cp.exp - t; var near = left <= (c.expireWarnDays || 2) * DAY;
-      return '<div class="c cy-cp' + (near ? ' near' : '') + '"><div class="cy-face"><b>¥' + cp.face + '</b><span>满 ' + cp.min + ' 可用</span></div><div class="cy-cpinfo"><b>' + esc(cp.note || cp.src) + '</b><span>来源：' + esc(cp.src) + ' · ' + esc(cp.season || '通用') + ' 赛季</span><span>有效期至 ' + fmt(cp.exp) + '（<em data-cy-exp="' + cp.exp + '">' + (left < DAY ? '剩 ' + fmtLeft(left) : '剩 ' + Math.ceil(left / DAY) + ' 天') + '</em>）</span></div></div>';
+      return '<div class="c cy-cp' + (near ? ' near' : '') + '"><div class="cy-face"><b>减' + cp.face + '</b><span>满 ' + cp.min + ' 学分可用</span></div><div class="cy-cpinfo"><b>' + esc(cp.note || cp.src) + '</b><span>来源：' + esc(cp.src) + ' · ' + esc(cp.season || '通用') + ' 赛季</span><span>有效期至 ' + fmt(cp.exp) + '（<em data-cy-exp="' + cp.exp + '">' + (left < DAY ? '剩 ' + fmtLeft(left) : '剩 ' + Math.ceil(left / DAY) + ' 天') + '</em>）</span></div></div>';
     }).join('') : '<div class="c desc-card">暂无可用抵价券。可通过排位周结算、段位首达、S1 首通、招新累计与限时活动获得。</div>';
     var rules = '<div class="c desc-card"><b>使用规则</b>：① 可用商品白名单：' + (c.whitelist || []).map(function (x) { return x === 'shop' ? '学分商店' : x === 'recruit' ? '学生招募' : x; }).join('、') + '；② 禁用：' + (c.blocklist || []).map(function (x) { return x === 'pack' ? '限时礼包' : x === 'month' ? '学期月卡' : x === 'privilege' ? '特权卡' : x === 'flash' ? '特惠秒杀' : x; }).join('、') + '；③ 单笔限 ' + (c.maxPerOrder || 1) + ' 张，不叠加；④ 每日上限 ' + (c.dailyUseLimit || 2) + ' 张；⑤ 不可跨赛季保留，到期自动失效；⑥ 过期前 ' + (c.expireWarnDays || 2) + ' 天邮件提醒。</div>';
-    var srcHtml = '<div class="c desc-card"><b>获取入口</b>：每日消耗返券（学灵商店 / 工坊 / 合成消耗学分达 ' + (c.dailyRebate.threshold || 200) + '，次日邮件发放，连续参与返利 ×1.2 / ×1.5 / ×2.0）、排位周结算、段位首达、S1 首通限定、招新累计 ' + (c.pullMilestones || []).map(function (m) { return m.count + ' 次'; }).join(' / ') + '、活动签到与任务。</div>';
+    var srcHtml = '<div class="c desc-card"><b>获取入口</b>：模拟充值档位赠券（选档即赠，纯虚拟演示）、每日消耗返券（学灵商店 / 工坊 / 合成消耗学分达 ' + (c.dailyRebate.threshold || 200) + '，次日邮件发放，连续参与返利 ×1.2 / ×1.5 / ×2.0）、排位周结算、段位首达、S1 首通限定、招新累计 ' + (c.pullMilestones || []).map(function (m) { return m.count + ' 次'; }).join(' / ') + '、活动签到与任务。</div>';
     var logs = couponLog().slice(0, 24).map(function (l) {
       var kind = l.kind === 'issue' ? '发放' : l.kind === 'use' ? '使用' : l.kind === 'expire' ? '过期' : '提醒';
       var cls = l.kind === 'issue' ? 'ok' : l.kind === 'use' ? '' : 'no';
@@ -961,13 +1016,13 @@
       + '<button class="btn dgr sm" data-act="cyDebugJump" data-k="back1">模拟调表 -1 天</button>'
       + '<button class="btn pri sm" data-act="cyDebugJump" data-k="reset">重置时间偏移</button></div>';
     var acts = '<div class="sect-t">活动排期（来自 assets/cycle-config.json，可热更轮换）</div>' + d.acts.map(function (a) {
-      var st = a.state === 'active' ? '<span class="pill ok">进行中</span>' : a.state === 'upcoming' ? '<span class="pill">未开启</span>' : '<span class="pill no">已结束</span>';
+      var st = a.state === 'active' ? '<span class="pill cy-st-on">进行中</span>' : a.state === 'upcoming' ? '<span class="pill cy-st-standby">未开启</span>' : '<span class="pill cy-st-off">已结束</span>';
       return '<div class="c cy-logrow"><b>' + esc(a.name) + '</b><span>' + fmt(a.startAt).slice(5) + ' ~ ' + fmt(a.endAt).slice(5) + ' · ' + (a.type === 'sign' ? '签到' : a.type === 'pve' ? '挑战' : '任务') + '</span>' + st + '</div>';
     }).join('');
     var logs = '<div class="sect-t">最近结算日志</div>' + (d.log.length ? d.log.map(function (l) { return '<div class="c cy-logrow"><b>' + fmt(l.at).slice(5) + '</b><span>' + esc(l.text) + '</span></div>'; }).join('') : '<div class="c desc-card">暂无结算日志</div>');
     return ui.head({ t: '时间控制台', s: '单机本地调度 · 调试与验收', r: '' })
       + '<div class="pg-body">' + info + btns + acts + logs
-      + '<div class="c desc-card">说明：不常驻后台定时器，仅在启动、切回前台、时间跳转时调用同一入口 <code>CC.cycle.settle()</code> 补算；离线累计按每日上限与最长 ' + ((cfg().time.maxOfflineCatchupDays) || 45) + ' 天截断，防止调表刷取；系统时间回退超过 ' + Math.round(((cfg().time.rollbackToleranceMs) || 300000) / 60000) + ' 分钟将触发锁定并暂停结算。</div></div>';
+      + '<div class="c desc-card">说明：不常驻后台定时器，仅在启动、切回前台、时间跳转时调用同一入口 <code>CC.cycle.settle()</code> 补算；离线超过 ' + ((cfg().time.maxOfflineCatchupDays) || 45) + ' 天时按上限窗口补算并截断历史累计（streak 重置），防止调表刷取；系统时间回退超过 ' + Math.round(((cfg().time.rollbackToleranceMs) || 300000) / 60000) + ' 分钟将触发锁定并暂停结算。</div></div>';
   }
 
   /* ---------- 动作分发 ---------- */
@@ -994,7 +1049,7 @@
     if (!list.length) return '';
     return list.map(function (inst) {
       var def = inst.def; var act = inst.state === 'active' ? s.acts[inst.key] : null;
-      var head = '<div class="cy-ev-h"><b>' + esc(inst.name) + '</b><span class="pill ' + (inst.state === 'active' ? 'ok' : '') + '">' + (inst.state === 'active' ? '进行中' : '未开启') + '</span><span class="cy-ev-cd">' + (inst.state === 'active' ? '剩余 <em data-cy-cd="' + inst.endAt + '">' + fmtLeft(inst.endAt - t) + '</em>' : '<em data-cy-until="' + inst.startAt + '">还有 ' + fmtLeft(inst.startAt - t) + '</em>') + '</span></div>'
+      var head = '<div class="cy-ev-h"><b>' + esc(inst.name) + '</b><span class="pill ' + (inst.state === 'active' ? 'cy-st-on' : 'cy-st-standby') + '">' + (inst.state === 'active' ? '进行中' : '未开启') + '</span><span class="cy-ev-cd">' + (inst.state === 'active' ? '剩余 <em data-cy-cd="' + inst.endAt + '">' + fmtLeft(inst.endAt - t) + '</em>' : '<em data-cy-until="' + inst.startAt + '">还有 ' + fmtLeft(inst.startAt - t) + '</em>') + '</span></div>'
         + '<p class="cy-ev-d">' + esc(def.desc || '') + '</p>';
       var body = '';
       if (inst.state !== 'active') return '<div class="c cy-ev upcoming">' + head + '<div class="cy-ev-rw">奖励：' + (def.type === 'sign' ? (def.days || []).map(function (d) { return (d.rewards || []).map(rwText).join('+'); }).slice(0, 3).join(' ｜ ') : def.type === 'task' ? (def.tasks || []).map(function (x) { return x.name + ' → ' + (x.rewards || []).map(rwText).join('+'); }).join(' ｜ ') : (def.rewards || []).map(rwText).join('、')) + '</div></div>';

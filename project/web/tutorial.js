@@ -289,17 +289,20 @@ function tutorialChoose(st) {
 function injectStyle() {
   if (document.getElementById("cc-tut-style")) return;
   const css = `
-  #cc-tut-banner{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99990;pointer-events:none;
-    max-width:78vw;padding:10px 24px;border-radius:14px;background:rgba(16,11,4,.92);white-space:nowrap;
-    border:1.5px solid #f7d774;color:#ffe9a8;text-align:center;
+  /* v19 防遮挡：教学横幅固定右上（菜单胶囊下方、宽 30vw 上限 560px），绝不压顶部中央角色卡；
+     提示过长自动换行（最多两行截断），不与左侧 HUD 打架 */
+  #cc-tut-banner{position:fixed;right:12px;top:74px;z-index:99990;pointer-events:none;
+    max-width:min(30vw,560px);padding:10px 18px;border-radius:14px;background:rgba(16,11,4,.92);
+    border:1.5px solid #f7d774;color:#ffe9a8;text-align:right;
     box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 18px rgba(247,215,116,.22);
-    font:700 22px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;}
-  #cc-tut-banner .lv{display:inline-block;margin-right:10px;padding:3px 12px;border-radius:999px;vertical-align:middle;
+    font:700 22px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+  #cc-tut-banner .lv{display:inline-block;margin-right:8px;padding:3px 12px;border-radius:999px;vertical-align:middle;
     background:linear-gradient(180deg,#C9973F,#9A6B22);color:#2a1a04;font-weight:900;font-size:22px;}
-  #cc-tut-banner .tt{color:#fff3cf;font-weight:900;margin-right:10px;font-size:26px;}
+  #cc-tut-banner .tt{color:#fff3cf;font-weight:900;margin-right:8px;font-size:26px;}
   #cc-tut-banner .ps{display:inline;color:#ffe9a8;font-size:22px;}
   #cc-tut-banner.flash{animation:ccTutFlash .35s ease;}
-  @keyframes ccTutFlash{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05);background:rgba(90,36,8,.95);}}
+  @keyframes ccTutFlash{0%,100%{transform:scale(1)}50%{transform:scale(1.05);background:rgba(90,36,8,.95);}}
   html.cc-tut-lock #handcards1 .card:not(.cc-tut-allow),
   html.cc-tut-lock #handcards2 .card:not(.cc-tut-allow),
   html.cc-tut-lock .player:not(.cc-tut-allow){pointer-events:none!important;}
