@@ -107,6 +107,21 @@ export function installTutorial(ctx) {
   state = { hero, level, def, ctx, started: false, over: false, stepId: null, locked: false };
   window.__ccTut = state;
 
+  // 0) 教学关禁用「出牌阶段超时自动托管」：新手需要时间读引导，不能被 AI 接管出牌或自动跳过濒死询问
+  try {
+    if (!ui.click.__ccTutAutoHooked) {
+      const rawAuto = ui.click.auto;
+      ui.click.auto = function () {
+        // 教学关期间屏蔽一切自动托管入口（超时 forced / 其他无参调用）；引导层自带的「取消」自动点击不经过这里
+        if (isTutOn()) return;
+        return rawAuto.apply(this, arguments);
+      };
+      ui.click.__ccTutAutoHooked = true;
+    }
+  } catch (e) {
+    console.error("[校园杀][教程] hook 自动托管失败", e);
+  }
+
   // 1) 拦截单挑模式对 game.chooseCharacter 的赋值：开局直接强制指定双方学伴
   let stored;
   const makeWrapper = (fn) =>
@@ -345,9 +360,10 @@ function startLevelUI(st) {
       if (!st.started || st.over || !st.locked) return;
       const t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest(".cc-tut-allow") || t.closest("#cc-go-lobby") || t.closest("#cc-menu-pop") || t.closest("#cc-tut-clear") || t.closest(".cc-skillchip") || t.closest(".cc-sortbtn")) return;
+      if (t.closest(".cc-tut-allow") || t.closest("#cc-go-lobby") || t.closest("#cc-menu-pop") || t.closest("#cc-tut-clear") || t.closest(".cc-skillchip") || t.closest(".cc-sortbtn") || t.closest("#cc-dying") || t.closest("#cc-mute") || t.closest("#cc-hand-expand") || t.closest("#cc-hand-grid")) return;
       e.stopPropagation();
       e.preventDefault();
+      try { if (window.__ccBfxIllegal) window.__ccBfxIllegal(t); } catch (e2) {}
       flashBanner(st);
     },
     true
@@ -384,6 +400,11 @@ function showClear(st, win, last) {
 function getStep(st) {
   const my = st.ctx.game && st.ctx.game.me;
   if (!my) return null;
+  // 0) 新手救援成功：教学目的已达成（对手被救活），不再要求继续出牌，直接引导本关通过
+  const bfx = window.__ccBattleFx;
+  if (bfx && bfx.dying && bfx.dying.resolved && !st.over) {
+    return { id: "rescued_pass", prompt: "已救活对手！本关完成，即将进入下一关…" };
+  }
   const cards = [...document.querySelectorAll("#handcards1 .card, #handcards2 .card")];
   const findCard = (name) => cards.find((c) => c.getAttribute("data-card-name") === name) || null;
   const has = (name) => !!findCard(name);
@@ -402,7 +423,7 @@ function getStep(st) {
   if (cancelBtn && dialogTxt.indexOf("濒死") !== -1) {
     return {
       id: "rescue_cancel",
-      prompt: "对手倒下了！点击【取消】不救援，结束本关",
+      prompt: "对手濒死！可选「帮助救援」消耗 1 点救援次数，或「放弃」结束本关",
       cancel: true,
     };
   }
@@ -482,6 +503,19 @@ function drive(st) {
   st.locked = true;
   clearAllow();
   setPrompt(st, step.prompt);
+
+  if (step.id === "rescued_pass") {
+    // 救援成功即完成本关（避免补牌后同回合无法再出【攻击】而卡在引导循环）
+    if (!st.rescuePassed) {
+      st.rescuePassed = true;
+      setTimeout(() => {
+        if (st.over) return;
+        st.over = true;
+        tutorialOnOver(st, true);
+      }, 700);
+    }
+    return;
+  }
 
   if (step.card) {
     const el = [...document.querySelectorAll("#handcards1 .card, #handcards2 .card")].find(

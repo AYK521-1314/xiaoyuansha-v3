@@ -3,6 +3,7 @@
 // 本文件是产品固有部分，所有玩家默认生效；扩展导入入口供二创作者另行使用。
 import { lib, game, get, ui, _status } from "noname";
 import { installTutorial } from "./tutorial.js";
+import { installBattleFx } from "./battle-fx.js";
 import { installCampusChoose } from "./choose.js";
 import { autoInstallTableInteract, installTableInteract } from "./theme/sgs/table-interact.js";
 
@@ -1472,8 +1473,8 @@ function injectHudStyle() {
   #cc-go-lobby .ico{font-size:24px;line-height:1;color:#f7d774;}
   #cc-go-lobby:active{background:rgba(247,215,116,.22);}
   /* 学伴技能：紧凑药丸形，竖向叠在己方武将卡左下侧，绝不压住武将卡
-     --cc-card-w 由 syncHudVars() 每帧实测（innerWidth - 己方卡左缘），无实测值时兜底 190px */
-  #cc-skillbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:48px;z-index:99989;display:none;
+     --cc-tray-w 由 syncHudVars() 每帧实测（innerWidth - 己方卡左缘），无实测值时兜底 190px */
+  #cc-skillbar{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:48px;z-index:99989;display:none;
     flex-direction:column-reverse;align-items:flex-end;gap:8px;pointer-events:none;}
   #cc-skillbar.on{display:flex;}
   .cc-skillchip{position:relative;display:block;pointer-events:auto;min-width:88px;box-sizing:border-box;height:56px;
@@ -1484,7 +1485,7 @@ function injectHudStyle() {
   .cc-skillchip:active{background:rgba(247,215,116,.25);}
   .cc-skillchip small{display:none;}
   /* 整理手牌 + 手牌数/上限：与武将卡底部齐平，贴在卡片左下侧 */
-  #cc-handbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:10px;z-index:99989;display:none;
+  #cc-handbar{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:10px;z-index:99989;display:none;
     align-items:center;gap:8px;height:56px;pointer-events:none;}
   #cc-handbar.on{display:flex;}
   #cc-handbar .cc-sortbtn{position:relative;pointer-events:auto;cursor:pointer;user-select:none;height:56px;
@@ -1497,7 +1498,7 @@ function injectHudStyle() {
     background:rgba(24,15,7,.86);border:1px solid rgba(247,215,116,.45);color:#ffe9a8;
     font:900 24px/54px "DIN Alternate","PingFang SC",sans-serif;letter-spacing:.5px;}
   #cc-handbar .cc-handnum.over{color:#ff8f70;border-color:rgba(255,120,90,.8);}
-  #cc-skilltip{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
+  #cc-skilltip{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
     box-sizing:border-box;padding:14px 18px;border-radius:12px;background:rgba(18,12,6,.97);border:1.5px solid rgba(247,215,116,.78);
     color:#f6ecd2;font:500 22px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);}
   #cc-skilltip.on{display:block;}
@@ -1510,7 +1511,7 @@ function injectHudStyle() {
     font:700 22px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:16px 22px;border-radius:10px;min-width:180px;min-height:56px;cursor:pointer;}
   #cc-menu-pop button:active{background:rgba(247,215,116,.25);}
   /* 出牌阶段倒计时条（对照一将成名：按钮下方细进度条 + 文案，15 秒，每次出牌/操作刷新） */
-  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-hand-h, 196px) + 12px);transform:translateX(-50%);
+  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-tray-h, 196px) + 12px);transform:translateX(-50%);
     width:min(56vw,560px);height:34px;z-index:99988;display:none;pointer-events:none;}
   #cc-turnbar.on{display:block;}
   #cc-turnbar .lbl{position:absolute;left:0;right:0;top:0;height:26px;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -1553,6 +1554,7 @@ function applySceneArt() {
    此处只重排视觉 transform（与内核 _transform 同步），不改任何牌序/牌数/选牌逻辑 */
 function applyHandLayout() {
   if (typeof document === 'undefined') return;
+  if (typeof window !== 'undefined' && typeof window.__ccHandLayout === 'function') { window.__ccHandLayout(); return; }
   let wrap;
   try { wrap = document.querySelector('#handcards1 .handcards'); } catch (e) { return; }
   if (!wrap) return;
@@ -1726,8 +1728,8 @@ function positionGameControls() {
 }
 
 /* 实测 HUD 关键几何（v19 防遮挡）：
-   1) --cc-card-w = 视口右缘到己方立绘卡左缘的距离 → 右下技能/整理手牌托盘永不压卡；
-   2) --cc-hand-h = 手牌区高度 → 倒计时条兜底定位；
+   1) --cc-tray-w = 视口右缘到己方立绘卡左缘的距离 → 右下技能/整理手牌托盘永不压卡；
+   2) --cc-tray-h = 手牌区高度 → 倒计时条兜底定位；
    每 400ms 校对一次，找不到己方卡时保持上次值（CSS 默认 190px 兜底） */
 function syncHudVars() {
   if (typeof document === 'undefined') return;
@@ -1758,14 +1760,19 @@ function syncHudVars() {
         }
       }
     }
+    // 内核小屏用 body{transform:scale(z)} 适配（如 844x390 → z=0.8）：rect 是视觉像素，而 CSS 长度会被再缩放一次。
+    // 统一把实测值换算回 CSS 布局单位，避免 fixed 元素「单位混用」被缩放两次而贴边/压叠。
+    const bsc = (() => { try { const bd = document.body; const rw = bd.getBoundingClientRect().width; const ow = bd.offsetWidth; return (rw && ow && rw < ow) ? (rw / ow) : 1; } catch (e) { return 1; } })();
+    // 注意：绝不可写 --cc-card-w / --cc-hand-h / --cc-hand-w，它们是内核 layout/long2 的同名变量（决定手牌卡宽高），
+    // 写根行内会覆盖内核并形成「卡高→变量→卡高」反馈环导致手牌无限膨胀；我方统一用 --cc-tray-* 独立命名。
     if (base && base.width) {
-      const w = Math.min(620, Math.max(120, Math.round(innerWidth - base.left + 12)));
-      if (root.style.getPropertyValue('--cc-card-w') !== w + 'px') root.style.setProperty('--cc-card-w', w + 'px');
+      const w = Math.min(620, Math.max(120, Math.round((innerWidth - base.left + 12) / bsc)));
+      if (root.style.getPropertyValue('--cc-tray-w') !== w + 'px') root.style.setProperty('--cc-tray-w', w + 'px');
     }
     const hand = document.getElementById('handcards1');
     if (hand) {
-      const h = Math.max(130, Math.round(hand.getBoundingClientRect().height + 10));
-      if (root.style.getPropertyValue('--cc-hand-h') !== h + 'px') root.style.setProperty('--cc-hand-h', h + 'px');
+      const h = Math.max(130, Math.round(hand.getBoundingClientRect().height / bsc + 10));
+      if (root.style.getPropertyValue('--cc-tray-h') !== h + 'px') root.style.setProperty('--cc-tray-h', h + 'px');
     }
   } catch (e) {}
 }
@@ -1822,14 +1829,16 @@ function tickTurnBar(ctx, state) {
   if (!state.turn || state.turn.sig !== sig) state.turn = { sig: sig, t0: now };
   const left = Math.max(0, DURATION - (now - state.turn.t0));
   const sec = Math.ceil(left / 1000);
+  const zero = left <= 0;
   const fill = document.getElementById('cc-turnbar-fill');
   if (fill) {
-    fill.style.width = ((left / DURATION) * 100).toFixed(1) + '%';
+    fill.style.width = zero ? '0%' : ((left / DURATION) * 100).toFixed(1) + '%';
     fill.classList.toggle('low', left <= 4000);
   }
   const secEl = document.getElementById('cc-turnbar-sec');
   if (secEl) {
-    const t = sec + 's';
+    // 15s 走完不自动结束回合（教学/思考不限时）：右端显示 ∞，细条保持走空
+    const t = zero ? '∞' : sec + 's';
     if (secEl.textContent !== t) secEl.textContent = t;
   }
 }
@@ -1837,6 +1846,7 @@ function tickTurnBar(ctx, state) {
 function startGameHud(ctx) {
   if (typeof document === 'undefined') return;
   injectHudStyle();
+  try { installBattleFx(ctx); } catch (e) { console.error("[校园杀] 战斗反馈装载失败", e); }
   if (__ccHudTimer) clearInterval(__ccHudTimer);
   const state = { t0: Date.now(), total: 0, skillsKey: '', skillTimer: 0, lastHud: 0, lastTurn: 0, turn: null };
   const tick = () => {
