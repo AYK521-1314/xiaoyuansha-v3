@@ -835,7 +835,8 @@
       if (!s.granted['xl:starter:credit']) gain('credit', 800, '入学礼包·学分');
       if (!s.granted['xl:starter:stone']) gain('stoneC', 3, '入学礼包·学能卡');
       if (!s.granted['xl:starter:ticket']) gain('invokeTicket', 2, '入学礼包·招新报名表');
-      L3().toast('入学礼包：校徽·小徽 ×1 + 招新报名表 ×2');
+      /* v15：入学礼包提醒不再弹顶部悬浮条，改由邮箱/右侧公告承载 */
+      try { window.dispatchEvent(new CustomEvent('lv3:bell')); } catch (e) {}
     }
     if (!P.showcase && P.owned[0]) { P.showcase = P.owned[0].uid; saveP(P); }
   }

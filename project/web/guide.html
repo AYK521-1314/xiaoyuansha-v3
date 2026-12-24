@@ -297,13 +297,29 @@ function skipGuide(){
 document.getElementById('skipBtn').addEventListener('click',skipGuide);
 
 function completeGuide(keys){
-  var s=save();
+  keys=keys||[];
+  var km=keys.map(function(k){return k==='zhaoyun'?'zy':k;});
+  /* v14 修复：奖励同时写入大厅真实存档 cc_lobby_v3（旧版只写 cc_save_v2 导致5学伴未到账） */
+  var s={}; try{s=JSON.parse(localStorage.getItem('cc_lobby_v3')||'{}')||{};}catch(e){}
   s.flags=s.flags||{}; s.flags.guideDone=true; s.flags.newbieDone=true;
-  s.heroes=Array.from(new Set((s.heroes||[]).concat(keys||[])));
-  s.wallet.credit+=500;s.wallet.voucher+=5;s.wallet.coin+=10;
-  addSpirit(s,1000000);
-  s.ledger.push({t:'新手引导奖励（学灵 +1,000,000）',d:new Date().toISOString()});
-  localStorage.setItem('cc_save_v2',JSON.stringify(s));
+  s.wallet=s.wallet||{credit:0,coin:0,voucher:0}; s.ledger=Array.isArray(s.ledger)?s.ledger:[];
+  s.heroes=Array.from(new Set((s.heroes||[]).concat(keys)));
+  s.collection=Array.from(new Set((s.collection||[]).concat(km)));
+  s.granted=s.granted||{}; s.granted.tutorial5v14=Date.now();
+  s.wallet.credit=(s.wallet.credit||0)+500; s.wallet.voucher=(s.wallet.voucher||0)+5; s.wallet.coin=(s.wallet.coin||0)+10;
+  s.ledger.push({t:'新手引导奖励（五虎学伴 + 学分/奖学金）',d:new Date().toISOString(),ts:Date.now()});
+  localStorage.setItem('cc_lobby_v3',JSON.stringify(s));
+  /* 兼容旧存档键 */
+  var l={}; try{l=JSON.parse(localStorage.getItem('cc_save_v2')||'{}')||{};}catch(e){}
+  l.flags=l.flags||{}; l.flags.guideDone=true; l.flags.newbieDone=true;
+  l.wallet=l.wallet||{credit:0,coin:0,voucher:0}; l.wallet.credit=(l.wallet.credit||0)+500; l.wallet.voucher=(l.wallet.voucher||0)+5; l.wallet.coin=(l.wallet.coin||0)+10;
+  l.heroes=Array.from(new Set((l.heroes||[]).concat(keys)));
+  l.collection=Array.from(new Set((l.collection||[]).concat(km)));
+  l.granted=l.granted||{}; l.granted.tutorial5v14=Date.now();
+  l.ledger=Array.isArray(l.ledger)?l.ledger:[];
+  addSpirit(l,1000000);
+  l.ledger.push({t:'新手引导奖励（学灵 +1,000,000）',d:new Date().toISOString()});
+  localStorage.setItem('cc_save_v2',JSON.stringify(l));
 }
 /* BGM 由 assets/bgm-player.js 统一接管 */
 

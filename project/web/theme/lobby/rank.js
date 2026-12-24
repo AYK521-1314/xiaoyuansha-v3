@@ -217,7 +217,7 @@
         <h3>${c.name} · ${c.sub}</h3>
         <div class="xj-perks">${['本阶特权', tierPerk(c.t), '下一阶特权', nx ? tierPerk(nx.t) : '已登顶'].join(' · ')}</div>
         ${nx ? `<div class="xj-gap">升至「${nx.name} · ${nx.sub}」还需 <b>${u.fmt(Math.max(0, nx.total - a))}</b> 学术点</div>` : '<div class="xj-gap">已达顶阶「荣誉校长」</div>'}
-        <button class="btn p sm" data-act="rkPriv">特权一览</button>
+        <button class="btn p sm xj-privbtn" data-act="rkPriv">特权一览</button>
       </div>`;
     } else if (tab === 'src') {
       body = `<div class="xj-src">${AP_SRC.map(x => `<div class="xj-srcrow"><span class="i sq">${svgMini()}</span>
@@ -239,7 +239,7 @@
     return u.ui.head({ t: '学阶', s: '收集与养成的标尺 · 由学术点推动 · 与学籍并列', r: `<span class="bal">${iconAp()}<b>${u.fmt(a)}</b></span>` }) +
       `<div class="pg-body xj-wrap">
         <div class="xj-top">
-          ${crestSVG(c.t)}
+          ${crestSVG(c.t, '8.8cqh')}
           <div class="xj-mid">
             <h2><i class="xj-tierline">第${SUB[c.t]}大阶</i>${c.name} <em>${c.sub}</em></h2>
             <div class="lvg-bar"><i style="width:${Math.min(100, Math.round(prog / need * 100))}%"></i></div>

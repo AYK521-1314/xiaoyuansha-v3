@@ -5,7 +5,7 @@
 - 无名杀开源项目出处：<https://github.com/libnoname/noname>
 - 本仓库许可证：GPL-3.0（见 [LICENSE](LICENSE)）
 - 基准版本：无名杀提交 `bb1dbdf61` 的代码快照，归档于 `references/noname-baseline-bb1dbdf61/`
-- 项目版本：构建 #46 · v1.0.27（`versionCode 7`），完整离线版，纯单机无需联网；#47 UI 优化候选（含 v7 质感升级：顶部压缩胶囊、玻璃拟态与斜切面板、新立绘 / 卡图，及 v6 新手引导 / 对局 UI / 出牌反馈 / 濒死交互）与启动 / 登录首屏 v5 候选源码同步归档于 `project/web/`
+- 项目版本：构建 #46 · v1.0.27（`versionCode 7`），完整离线版，纯单机无需联网；#47 候选最新为 v18 场景精修（活动中心与七日签到排版精修、学伴 24、场景化 UI、S1 周期与模拟充值合规声明完整保留，含 v14–v18 场景视觉驱动与 v7 质感升级、v6 新手引导 / 对局 UI / 濒死交互、v5 登录首屏候选）源码同步归档于 `project/web/`
 - 安装包与试玩：以各平台官方发布页为准，本仓库作源码归档与合规声明
 
 ## 仓库结构
@@ -16,7 +16,7 @@
 | `references/noname-baseline-bb1dbdf61/` | 无名杀基准版本代码快照 | 上游提交 `bb1dbdf61` 的纯代码归档，保留其 `LICENSE`、README 与项目使用约定；936 个文件 |
 | `references/noname-official-archive/` | 上游官方归档与恢复指引 | `noname.core.zip`、`noname.core.zip.sha256`、`noname.full.zip.sha256`、`恢复指引.md` |
 | `references/MANIFEST-卷12.txt`、`MANIFEST-卷13.txt` | 归档清单 | 归档卷的文件条目、体积与生成时间 |
-| `docs/site/` | 下载与试玩详情页（GitHub Pages 轻量版） | 同步 v5 首屏视觉、v7 玻璃拟态质感升级、v6 新手引导 / 对局 UI / 濒死交互预览、画廊与更新日志；不含 APK/AAB 与密钥 |
+| `docs/site/` | 下载与试玩详情页（GitHub Pages 轻量版） | 同步 v18 场景精修候选下载信息（APK SHA-256 / 大小 / 更新时间 / 更新日志）、v5 首屏视觉、v7 玻璃拟态质感升级、v14–v18 场景化 UI 与活动中心排版修复预览、画廊与合规声明；不含 APK/AAB 与密钥 |
 | `LICENSE` / `NOTICE` | 许可证与出处声明 | GPL-3.0 与上游出处、素材版权说明 |
 
 ### 项目源码要点（`project/`）
