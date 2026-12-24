@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "time": {
+    "rollbackToleranceMs": 300000,
+    "maxOfflineCatchupDays": 45
+  },
+  "season": {
+    "firstId": "S1",
+    "namePattern": "S{idx} · 校园赛季",
+    "periodDays": 30,
+    "inherit": { "mode": "soft", "keepRatio": 0.3, "maxKeepTier": 3 },
+    "tiers": [
+      { "k": "kj", "name": "课间", "need": 0, "rewards": [] },
+      { "k": "dkj", "name": "大课间", "need": 40, "rewards": [{ "type": "voucher", "amount": 150 }, { "type": "coupon", "face": 300, "min": 800, "days": 14 }] },
+      { "k": "yk", "name": "月考", "need": 100, "rewards": [{ "type": "ticket", "amount": 120 }, { "type": "coupon", "face": 400, "min": 1000, "days": 14 }] },
+      { "k": "qz", "name": "期中考", "need": 180, "rewards": [{ "type": "voucher", "amount": 300 }, { "type": "coupon", "face": 600, "min": 1500, "days": 14 }] },
+      { "k": "qm", "name": "期末考", "need": 280, "rewards": [{ "type": "voucher", "amount": 500 }, { "type": "coupon", "face": 800, "min": 2000, "days": 14 }] },
+      { "k": "xb", "name": "学霸", "need": 420, "rewards": [{ "type": "voucher", "amount": 800 }, { "type": "coupon", "face": 1200, "min": 2500, "days": 21 }] },
+      { "k": "zy", "name": "状元", "need": 600, "rewards": [{ "type": "voucher", "amount": 1500 }, { "type": "coupon", "face": 1888, "min": 2000, "days": 30 }, { "type": "spiritShardS", "amount": 50 }] }
+    ],
+    "seasonRewards": [
+      { "tier": 0, "rewards": [] },
+      { "tier": 1, "rewards": [{ "type": "ticket", "amount": 100 }, { "type": "coupon", "face": 300, "min": 800, "days": 7 }] },
+      { "tier": 2, "rewards": [{ "type": "voucher", "amount": 150 }, { "type": "coupon", "face": 400, "min": 1000, "days": 7 }] },
+      { "tier": 3, "rewards": [{ "type": "voucher", "amount": 250 }, { "type": "coupon", "face": 600, "min": 1500, "days": 7 }] },
+      { "tier": 4, "rewards": [{ "type": "voucher", "amount": 400 }, { "type": "coupon", "face": 800, "min": 2000, "days": 7 }] },
+      { "tier": 5, "rewards": [{ "type": "voucher", "amount": 700 }, { "type": "coupon", "face": 1200, "min": 2500, "days": 7 }] },
+      { "tier": 6, "rewards": [{ "type": "voucher", "amount": 1200 }, { "type": "coupon", "face": 1888, "min": 2000, "days": 7 }, { "type": "spiritShardS", "amount": 60 }] }
+    ],
+    "limited": { "label": "赛季限定获取", "heroes": ["baix", "shuj"], "spirits": ["qin", "cat", "shu"] }
+  },
+  "rank": {
+    "points": { "win": 12, "lose": 3, "firstWin": 5 },
+    "weekly": {
+      "resetWeekday": 1,
+      "resetHour": 0,
+      "rewards": [
+        { "minPoints": 1, "label": "参与奖", "title": "", "rewards": [{ "type": "credit", "amount": 100 }] },
+        { "minPoints": 24, "label": "勤学奖", "title": "勤学之星", "rewards": [{ "type": "ticket", "amount": 120 }, { "type": "coupon", "face": 300, "min": 800, "days": 14 }] },
+        { "minPoints": 60, "label": "上榜奖", "title": "排位周榜·前列", "rewards": [{ "type": "voucher", "amount": 200 }, { "type": "coupon", "face": 600, "min": 1500, "days": 14 }] },
+        { "minPoints": 120, "label": "周冠军", "title": "周冠军", "rewards": [{ "type": "voucher", "amount": 400 }, { "type": "coupon", "face": 1200, "min": 2000, "days": 21 }] }
+      ]
+    },
+    "s1FirstPve": {
+      "label": "S1 首通限定",
+      "rewards": [{ "type": "coupon", "face": 500, "min": 1200, "days": 30, "note": "S1 首赛季 · PVE 首通限定" }]
+    }
+  },
+  "coupon": {
+    "dailyUseLimit": 2,
+    "maxPerOrder": 1,
+    "stack": false,
+    "carryOver": false,
+    "whitelist": ["shop", "recruit"],
+    "blocklist": ["pack", "month", "privilege", "flash"],
+    "expireWarnDays": 2,
+    "dailyRebate": { "threshold": 200, "baseFace": 200, "min": 500, "days": 7 },
+    "streakMultipliers": [
+      { "days": 1, "mul": 1 },
+      { "days": 2, "mul": 1.2 },
+      { "days": 4, "mul": 1.5 },
+      { "days": 7, "mul": 2 }
+    ],
+    "pullMilestones": [
+      { "count": 20, "face": 200, "min": 500, "days": 14 },
+      { "count": 50, "face": 500, "min": 1200, "days": 14 },
+      { "count": 100, "face": 1000, "min": 2000, "days": 21 }
+    ]
+  },
+  "activity_schedule": [
+    {
+      "id": "s1_preheat",
+      "name": "S1 开学预热 · 签到",
+      "desc": "每日登录领取预热奖励，第 5 日赠 S1 限定抵价券",
+      "type": "sign",
+      "window": { "type": "season_day", "from": 0, "to": 6 },
+      "days": [
+        { "rewards": [{ "type": "ticket", "amount": 80 }] },
+        { "rewards": [{ "type": "credit", "amount": 120 }] },
+        { "rewards": [{ "type": "coupon", "face": 200, "min": 500, "days": 10, "note": "S1 预热签到" }] },
+        { "rewards": [{ "type": "voucher", "amount": 100 }] },
+        { "rewards": [{ "type": "coupon", "face": 500, "min": 1200, "days": 14, "note": "S1 预热签到·第5日" }, { "type": "spiritShardB", "amount": 20 }] },
+        { "rewards": [{ "type": "ticket", "amount": 100 }] },
+        { "rewards": [{ "type": "voucher", "amount": 150 }, { "type": "coupon", "face": 600, "min": 1500, "days": 14, "note": "S1 预热签到·全勤" }] }
+      ],
+      "onEnd": "mail",
+      "endRewards": [{ "type": "credit", "amount": 60 }]
+    },
+    {
+      "id": "weekly_rank_push",
+      "name": "每周排位加练",
+      "desc": "每周一轮换开放：完成对局 / 排位胜场 / 学分消耗任务领取抵价券",
+      "type": "task",
+      "window": { "type": "weekly", "weekday": 1, "durationDays": 7 },
+      "tasks": [
+        { "id": "battle3", "name": "完成 3 场对局", "metric": "battles", "need": 3, "rewards": [{ "type": "credit", "amount": 100 }] },
+        { "id": "rankwin2", "name": "排位获胜 2 场", "metric": "rankWins", "need": 2, "rewards": [{ "type": "coupon", "face": 300, "min": 800, "days": 14, "note": "排位加练任务" }] },
+        { "id": "spend200", "name": "消耗 200 学分（学灵商店 / 工坊 / 合成）", "metric": "spendCredit", "need": 200, "rewards": [{ "type": "ticket", "amount": 60 }] }
+      ],
+      "onEnd": "mail",
+      "endRewards": [{ "type": "credit", "amount": 50 }]
+    },
+    {
+      "id": "weekend_sign",
+      "name": "周末加餐 · 签到",
+      "desc": "每周五至周日开放，连续 3 日签到领券",
+      "type": "sign",
+      "window": { "type": "weekly", "weekday": 5, "durationDays": 3 },
+      "days": [
+        { "rewards": [{ "type": "ticket", "amount": 80 }] },
+        { "rewards": [{ "type": "coupon", "face": 300, "min": 800, "days": 14, "note": "周末加餐签到" }] },
+        { "rewards": [{ "type": "credit", "amount": 150 }, { "type": "voucher", "amount": 80 }] }
+      ],
+      "onEnd": "expire"
+    },
+    {
+      "id": "pve_return_mid",
+      "name": "限时挑战 · 期中统考返场",
+      "desc": "每 14 天轮换 7 天，通关 PVE 1 次领抵价券与学能卡",
+      "type": "pve",
+      "window": { "type": "cycle", "cycleDays": 14, "phase": 6, "durationDays": 7 },
+      "stage": "期中统考",
+      "metric": "pve",
+      "need": 1,
+      "rewards": [{ "type": "coupon", "face": 500, "min": 1200, "days": 14, "note": "限时挑战返场" }, { "type": "stoneR", "amount": 3 }],
+      "onEnd": "expire"
+    },
+    {
+      "id": "pve_return_final",
+      "name": "限时挑战 · 期末统考返场",
+      "desc": "每赛季第 20~27 天开放，通关 PVE 1 次领大额抵价券",
+      "type": "pve",
+      "window": { "type": "season_day", "from": 20, "to": 27 },
+      "stage": "期末统考",
+      "metric": "pve",
+      "need": 1,
+      "rewards": [{ "type": "coupon", "face": 800, "min": 2000, "days": 14, "note": "限时挑战·期末返场" }, { "type": "stoneL", "amount": 2 }],
+      "onEnd": "mail",
+      "endRewards": [{ "type": "coupon", "face": 300, "min": 800, "days": 10, "note": "限时挑战补发" }]
+    }
+  ]
+}

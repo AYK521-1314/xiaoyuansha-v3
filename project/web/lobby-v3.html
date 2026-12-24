@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140f0a">
+<title>校园杀 · 游戏大厅</title>
+<link rel="stylesheet" href="theme/lobby/lobby-v3.css">
+<link rel="stylesheet" href="theme/lobby/xueling.css">
+<style>
+/* v12 无障碍降级与等宽数字 */
+.lv3{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){
+  .lv3 *,.lv3 *::before,.lv3 *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="lv3" id="lv3" data-lobby="v3" data-ver="v10">
+  <div class="lv3-bg"></div>
+  <div class="lv3-vig"></div>
+  <div class="lv3-light"></div>
+  <div class="lv3-ember" id="lv3Ember"></div>
+
+  <!-- 顶栏：头像 + 3 货币 + 抽屉入口（全部 5 种在抽屉里） -->
+  <header class="lv3-top" id="lv3Top">
+    <button class="lv3-id" id="lv3Id" data-act="member" aria-label="学籍档案">
+      <div class="lv3-ava"><img src="assets/v6/char_changsheng.jpg" alt="头像"></div>
+      <div>
+        <div class="lv3-name">新同学 <span class="lv3-lv" id="lv3Lv">学籍 Lv.1</span><span class="lv3-lvt" id="lv3LvTitle">新生</span></div>
+        <div class="lv3-sub">学阶 <b id="lv3Rank">新生</b> · 学号 <span id="lv3No">20261222</span></div>
+      </div>
+    </button>
+    <div class="lv3-cur" id="lv3Cur"></div>
+  </header>
+
+  <!-- 左侧入口列（4 项） -->
+  <aside class="lv3-left" id="lv3Left" aria-label="左侧入口"></aside>
+
+  <!-- 中央主视觉：无框立绘 + 金色渐变展示标题 -->
+  <section class="lv3-center" id="lv3Center" aria-label="主视觉">
+    <div class="lv3-slide on" data-slide="0">
+      <div class="lv3-flag"><span class="tag">新生赛季</span><span class="tag">常胜 · 全能型</span></div>
+      <img class="lv3-hero" src="assets/v6/portrait_changsheng_big.png" alt="常胜">
+      <div class="lv3-art"><img class="lv3-decal" src="assets/v10/title_decal.webp" alt="校园杀"><span class="decal-sub">新生赛季开启啦</span></div>
+    </div>
+    <div class="lv3-slide" data-slide="1">
+      <div class="lv3-flag"><span class="tag">招新季</span><span class="tag">林胜 · 学生会长</span></div>
+      <img class="lv3-hero" src="assets/v6/portrait_linsheng.png" alt="林胜">
+      <div class="lv3-art"><b><i>招新季</i></b><span>三日入学礼限时领</span></div>
+    </div>
+    <div class="lv3-slide" data-slide="2">
+      <div class="lv3-flag"><span class="tag">七日签到</span><span class="tag">周律 · 音乐社长</span></div>
+      <img class="lv3-hero" src="assets/v6/portrait_zhoulyu.png" alt="周律">
+      <div class="lv3-art"><span>七日签到 · 第 7 日拿奖学金</span></div>
+    </div>
+    <div class="lv3-dots" id="lv3Dots"><i class="on" data-d="0"></i><i data-d="1"></i><i data-d="2"></i></div>
+  </section>
+
+  <!-- 模式条（5 模式 + 赛季倒计时） -->
+  <div class="lv3-modes" id="lv3Modes" aria-label="模式选择"></div>
+  <!-- 唯一主 CTA -->
+  <button class="lv3-cta" id="lv3Cta" data-act="startBattle">开始对局</button>
+
+  <!-- 唯一运营位（单张纸卡） -->
+  <div class="lv3-promo" id="lv3Promo"></div>
+
+  <!-- 真实数据信息条（3 项） -->
+  <div class="lv3-strip" id="lv3Strip"></div>
+
+  <!-- 右侧入口列（3 项） -->
+  <aside class="lv3-right" id="lv3Right" aria-label="右侧入口"></aside>
+
+  <!-- 底部 Tab（6 项 + 更多抽屉） -->
+  <nav class="lv3-tabs" id="lv3Tabs" aria-label="底部导航"></nav>
+
+  <!-- 货币抽屉（浮层，不是弹窗） -->
+  <div class="curpop" id="curPop"></div>
+
+  <div class="lv3-fx" id="lv3Fx"></div>
+  <div class="lv3-toast" id="lv3Toast"></div>
+</div>
+
+<!-- 整屏页面路由层（L1 / L2） -->
+<div class="pg-stack" id="pgStack"></div>
+<!-- 弹窗层（仅 确认 / 结果 / 全屏抽卡 / 规则 / Toast） -->
+<div class="m-root" id="modalRoot"></div>
+
+<div class="lv3-rot"><div><b>请横屏使用校园杀大厅</b><span style="font-size:14px;opacity:.7">横屏体验更佳</span></div></div>
+<script src="assets/bgm-player.js"></script>
+<script src="assets/sfx-player.js"></script>
+<script src="assets/game-config.js"></script>
+<script src="theme/lobby/rank.js"></script>
+<script src="theme/lobby/spirit.js"></script>
+<script src="theme/lobby/pve.js"></script>
+<script src="theme/lobby/cycle.js"></script>
+<script type="module" src="theme/lobby/lobby-v3.js"></script>
+</body>
+</html>

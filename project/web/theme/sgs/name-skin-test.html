@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>campus-skin.js 显示层单测（v5.1 兜底加固版）</title>
+<style>body{font:13px/1.7 monospace;background:#111;color:#ddd;padding:16px}.ok{color:#7ee787}.bad{color:#ff7b72}h3{color:#d2a8ff;margin:8px 0}</style>
+</head>
+<body>
+<h3>单测说明</h3>
+<div id="log">运行中…</div>
+<script>
+/* ⚠ 与 campus-skin.js 同步的副本（campusCardText / translateProcessKey / 全局文本兜底过滤）。
+   campus-skin.js 依赖 import "noname" 无法在独立页 import，故此处逐行同步——
+   两者任一改动需同步本页并重跑。校验方式见 campus-skin.js 头注释"内核升级回归验证"。 */
+
+// —— GLOBAL_REPLACE 取当前 campus-skin.js 词表（本页只需覆盖测试涉及的键）——
+const GLOBAL_REPLACE = {
+  "万箭齐发":"全场突击","诸葛连弩":"连发教具","桃园结义":"同窗互助","借刀杀人":"借力解题",
+  "火杀":"火焰攻击","雷杀":"雷电攻击","冰杀":"寒冰攻击","延时锦囊":"延时妙计",
+  "杀":"攻击","闪":"闪避","桃":"补给","酒":"强化剂","锦囊":"妙计","装备":"教具","基本":"基础"
+};
+const CC_GKEYS = Object.keys(GLOBAL_REPLACE).sort((a,b)=>b.length-a.length);
+function campusCardText(t){
+  let s = String(t==null?'':t);
+  for (const w of CC_GKEYS){
+    const r = GLOBAL_REPLACE[w];
+    if (s.indexOf(w)!==-1 && s.indexOf(r)===-1) s = s.split(w).join(r);
+  }
+  return s;
+}
+const CC_TCAT_KEYS = new Set();
+function translateProcessKey(k, lib){
+  if (CC_TCAT_KEYS.has(k)) return false;
+  const v = lib.translate[k];
+  if (typeof v !== 'string'){ CC_TCAT_KEYS.add(k); return false; }
+  CC_TCAT_KEYS.add(k);
+  let nv = v;
+  for (const w of CC_GKEYS){
+    const r = GLOBAL_REPLACE[w];
+    if (nv.indexOf(w)!==-1 && nv.indexOf(r)===-1) nv = nv.split(w).join(r);
+  }
+  if (nv !== v){ try { lib.translate[k] = nv; } catch(e){ return false; } }
+  return nv !== v;
+}
+
+// —— 全局文本兜底过滤（与 installTextFallbackFilter 同步）——
+const CC_RAW_RE = new RegExp(CC_GKEYS.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"));
+const skipTag = { SCRIPT:1, STYLE:1, NOSCRIPT:1, TEXTAREA:1 };
+const inSkipZone = (node)=>{ try{ const el=node.parentElement; return !!(el&&el.closest&&el.closest('[data-cc-skin-skip]')); }catch(e){ return false; } };
+function filterOne(tn){
+  if (!tn || tn.nodeType!==3) return;
+  const v = tn.nodeValue;
+  if (!v || !CC_RAW_RE.test(v) || inSkipZone(tn)) return;
+  const p = tn.parentElement;
+  if (p && skipTag[p.tagName]) return;
+  const nv = campusCardText(v);
+  if (nv!==v) tn.nodeValue = nv;
+}
+const mo = new MutationObserver((muts)=>{
+  for (const m of muts){
+    if (m.type==='characterData'){ filterOne(m.target); continue; }
+    for (const n of m.addedNodes){
+      if (n.nodeType===3){ filterOne(n); continue; }
+      if (n.nodeType!==1) continue;
+      if (skipTag[n.tagName] || inSkipZone(n)) continue;
+      const walker = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, null);
+      let t; while ((t=walker.nextNode())) filterOne(t);
+    }
+  }
+});
+mo.observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+
+// ================= 用例 =================
+const log = [];
+let pass = 0, total = 0;
+function check(name, ok, detail){
+  total++; if (ok) pass++;
+  log.push('<span class="'+(ok?'ok':'bad')+'">'+(ok?'PASS':'FAIL')+'</span> '+name+(ok?'':' → '+detail));
+}
+
+// 1) campusCardText 幂等：已校园化文本重放不再污染
+check('campusCardText 幂等（闪避 重放不变）', campusCardText(campusCardText('闪'))==='闪避', campusCardText(campusCardText('闪')));
+// 2) 整牌名映射
+check('万箭齐发→全场突击', campusCardText('万箭齐发')==='全场突击', campusCardText('万箭齐发'));
+check('诸葛连弩→连发教具', campusCardText('诸葛连弩')==='连发教具', campusCardText('诸葛连弩'));
+// 3) sha nature 前缀（内核硬编码 杀 的拼接路径）
+check('nature 前缀 火杀→火焰攻击', campusCardText('火'+'杀')==='火焰攻击', campusCardText('火杀'));
+// 4) translateProcessKey 幂等
+const lib = { translate:{ shan:'闪避', tao:'桃' } };
+translateProcessKey('shan', lib);
+const idem = !translateProcessKey('shan', lib) && lib.translate.shan==='闪避';
+check('translateProcessKey 幂等（重放 false 且值不污染）', idem, lib.translate.shan);
+
+// 5~7) DOM 兜底过滤（真实 MutationObserver 运行时验证）
+const zone = document.createElement('div');
+zone.id = 'cc-filter-zone';
+document.body.appendChild(zone);
+function insertText(s){
+  const tn = document.createTextNode(s);
+  zone.appendChild(tn);
+  return new Promise(r=>setTimeout(()=>r(tn.nodeValue), 60));
+}
+// 6) 已校园化文本落 DOM 不被二次污染（幂等）
+insertText('闪避').then(v1=>{
+  check('DOM 兜底：已校园化"闪避"落 DOM 不变', v1==='闪避', v1);
+  // 5) 命中原词的文本落 DOM 强制过映射
+  return insertText('杀');
+}).then(v2=>{
+  check('DOM 兜底："杀"落 DOM → 攻击', v2==='攻击', v2);
+  return insertText('使用万箭齐发！');
+}).then(v3=>{
+  check('DOM 兜底："使用万箭齐发！"→ 全场突击', v3==='使用全场突击！', v3);
+  // 7) skip 区（audit 面板等）不受过滤
+  const skip = document.createElement('div');
+  skip.setAttribute('data-cc-skin-skip','');
+  skip.textContent = '原词示例：杀/闪/桃';
+  document.body.appendChild(skip);
+  return new Promise(r=>setTimeout(()=>r(skip.firstChild.nodeValue), 60));
+}).then(v4=>{
+  check('DOM 兜底：data-cc-skin-skip 区不被过滤', v4==='原词示例：杀/闪/桃', v4);
+  // 8) audit 判定逻辑：campusCardText 幂等跳过 → 标记残留
+  const s = '攻击与杀'; // 含"攻击"→"杀"被幂等保护跳过
+  const mapped = campusCardText(s);
+  check('audit 判定："攻击与杀"标记为残留', mapped===s && CC_RAW_RE.test(s), mapped);
+  const header = '===== 结果：' + pass + '/' + total + ' =====';
+  document.getElementById('log').innerHTML = header + '<br>' + log.join('<br>');
+  document.title = pass + '/' + total;
+  window.__testDone = pass + '/' + total;
+});
+</script>
+</body>
+</html>

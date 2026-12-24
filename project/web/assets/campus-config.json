@@ -1,0 +1,22 @@
+{
+  "version": 45,
+  "heroUnlock": { "chen": 600, "xuke": 800, "zhaop": 600, "fangb": 900, "wus": 900, "shuj": 1000, "baix": 1200 },
+  "newbieGuide": { "heroCreditThreshold": 540, "heroTarget": "chen", "cooldownMs": 86400000 },
+  "scene": {
+    "sExclusive": ["qin", "whistle", "torch", "ladle", "badge", "pom", "solver", "redpen", "jersey", "cap", "shu", "cat"],
+    "generic": ["classroom", "corridor", "track", "library", "canteen", "gate"],
+    "hashMod": 9973
+  },
+  "voice": { "maxConcurrent": 1, "priority": { "spirit": 1, "hero": 2, "system": 3 }, "systemStealable": false, "targetLufs": -16, "duck": 0.3 },
+  "balance": { "joinTicketPrice": 200, "joinTicketWeekly": 5, "paidPullSShard": 100, "heroShardDup": 50 },
+  "term": {
+    "current": "2026 秋季学期 · 第一学期",
+    "cadence": "每月新增 1~2 只联动学灵，每学期追加 1 张限定场景与 1 位学伴",
+    "schedule": [
+      { "t": "第 1 月 · 开学季", "d": "联动学灵「钟表匠·时针」与「档案员·卷宗」；学期限定场景「钟楼」", "tag": "进行中" },
+      { "t": "第 2 月 · 期中周", "d": "新增学伴「图书馆管理员」；招新台概率公示刷新", "tag": "预告" },
+      { "t": "第 3 月 · 期末季", "d": "联动学灵「气象员·风铃」；限时场景「天台 · 黄昏」", "tag": "预告" },
+      { "t": "学期末 · 毕业礼", "d": "学期之星专属头像框与校友纪念卡背", "tag": "预告" }
+    ]
+  }
+}

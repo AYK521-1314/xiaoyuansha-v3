@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>校园杀 · 装扮图鉴</title>
+<style>
+:root{--gold:#f7d774;--gold-d:#c99a1f;--gold-l:#ffeaa8;--ink:#1a1206;--paper:#f6ecd2;--line:rgba(247,215,116,.42);--line-soft:rgba(247,215,116,.16);--epic:#8ab4ff;--legend:#ffbf47}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0805;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--paper);user-select:none}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#2a1d0c,#0a0805 60%)}
+.hd{height:110px;display:flex;align-items:center;gap:28px;padding:0 44px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(8,5,2,.9),rgba(8,5,2,.3))}
+.back{font-size:28px;color:var(--gold-l);background:linear-gradient(180deg,#C9973F,#9A6B22);border:1px solid #F0D18A;border-radius:12px;padding:14px 30px;cursor:pointer;min-height:64px}
+.hd h1{font-size:56px;color:var(--gold);letter-spacing:4px;text-shadow:0 2px 10px #000}
+.hd .sub{font-size:24px;color:rgba(246,236,210,.6);margin-left:8px}
+.filters{display:flex;gap:14px;margin-left:auto}
+.f{padding:14px 30px;font-size:24px;min-height:56px;font-weight:700;color:#e9dab8;border:1px solid var(--line);border-radius:24px;cursor:pointer;background:rgba(16,11,5,.8)}
+.f.on{color:var(--ink);background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:transparent}
+.grid{position:absolute;left:0;right:0;top:110px;bottom:0;overflow:auto;padding:28px 44px 60px}
+.grid::-webkit-scrollbar{width:10px}.grid::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:8px}
+.hero{display:flex;gap:26px;align-items:center;padding:22px 0 24px;border-bottom:1px solid var(--line-soft)}
+.heroName{width:190px;flex:0 0 190px}
+.heroName b{display:block;font-size:32px;color:#fff;text-shadow:0 2px 5px #000}
+.heroName span{display:inline-block;margin-top:4px;font-size:24px;padding:4px 14px;border-radius:7px;border:1px solid rgba(255,255,255,.18);color:#d9d3c4}
+.heroName span.rare{color:#8fc7ff;border-color:rgba(143,199,255,.55)}
+.heroName span.epic{color:#d3a7ff;border-color:rgba(211,167,255,.55)}
+.heroName span.legend{color:#ffe08a;border-color:rgba(255,224,138,.7)}
+.heroName i{display:block;margin-top:8px;font-style:normal;font-size:24px;color:rgba(246,236,210,.5)}
+.cards{display:flex;gap:20px;flex:1}
+.card{position:relative;width:264px;height:334px;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid var(--line-soft);background:#140d06;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.7)}
+.card epic,.card .img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.card .mask{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,5,2,.92),transparent 55%)}
+.card .q{position:absolute;top:10px;left:10px;padding:5px 16px;font-size:24px;font-weight:800;border-radius:10px;color:#241a06}
+.card .q.legend{background:linear-gradient(180deg,#ffe08a,#d99a1f)}
+.card .q.epic{background:linear-gradient(180deg,#cfe0ff,#7a9fe0);color:#0a1730}
+.card .nm{position:absolute;left:12px;right:12px;bottom:12px;font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 5px #000}
+.card.locked img{filter:grayscale(1) brightness(.34) contrast(1.05)}
+.card .lockIco{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(10,7,3,.72);border:1.5px solid #F0D18A;box-shadow:0 0 12px rgba(240,209,138,.35)}
+.card .getWay{position:absolute;left:12px;right:12px;bottom:56px;font-size:22px;color:#ffd978;text-shadow:0 2px 5px #000}
+.card .todo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:rgba(246,236,210,.5);background:rgba(10,7,3,.5)}
+/* 详情浮层 */
+.detail{position:absolute;inset:0;z-index:50;display:none;background:rgba(6,4,2,.96)}
+.detail.on{display:flex}
+.dWrap{display:flex;gap:60px;width:100%;height:100%;padding:60px 90px;align-items:center}
+.dArt{position:relative;width:640px;height:880px;border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #000;background:#140d06;flex:0 0 640px}
+.dArt img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.artTab{position:absolute;right:14px;top:14px;display:flex;gap:8px;z-index:4}
+.artTab span{padding:10px 22px;border-radius:20px;background:rgba(10,7,3,.78);border:1px solid var(--line);color:var(--gold-l);font-size:24px;cursor:pointer;min-height:52px}
+.artTab span.on{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:#2a1a04;font-weight:800;border-color:transparent}
+.dArt .q{position:absolute;top:18px;left:18px;padding:8px 22px;font-size:28px;font-weight:800;border-radius:10px;color:#241a06}
+.dArt .q.legend{background:linear-gradient(180deg,#ffe08a,#d99a1f)}
+.dArt .q.epic{background:linear-gradient(180deg,#cfe0ff,#7a9fe0);color:#0a1730}
+.dInfo{flex:1;max-width:820px}
+.dInfo .heroSmall{font-size:28px;color:var(--gold);letter-spacing:2px}
+.dInfo h2{font-size:56px;color:#fff;margin:14px 0 24px;text-shadow:0 3px 12px #000}
+.dInfo .desc{font-size:24px;line-height:1.8;color:rgba(246,236,210,.85);margin-bottom:20px}
+.dInfo .tag{display:inline-block;padding:10px 22px;font-size:24px;border:1px solid var(--line);border-radius:20px;color:var(--gold-l);margin:6px 10px 6px 0}
+.dInfo .btn{margin-top:36px;padding:20px 52px;font-size:28px;min-height:64px;font-weight:800;color:var(--ink);background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border:none;border-radius:12px;cursor:pointer}
+.dClose{position:absolute;top:24px;right:32px;font-size:40px;color:var(--gold-l);background:none;border:none;cursor:pointer}
+.voiceBox{margin:20px 0 6px;padding:18px 22px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:rgba(247,215,116,.06)}
+.voiceLabel{font-size:24px;color:var(--gold);letter-spacing:2px;margin-bottom:10px}
+.voiceText{font-size:28px;line-height:1.6;color:#fff;margin-bottom:14px;min-height:40px}
+.voiceBtn{padding:14px 30px;font-size:24px;min-height:56px;color:var(--gold-l);background:rgba(16,11,5,.9);border:1px solid var(--line);border-radius:22px;cursor:pointer;transition:.2s}
+.voiceBtn:hover{background:var(--gold-d);color:var(--ink)}
+.toast{position:absolute;left:50%;top:130px;transform:translateX(-50%) translateY(-14px);opacity:0;padding:16px 34px;font-size:26px;color:var(--gold-l);background:rgba(8,5,2,.94);border:1px solid var(--line);border-radius:12px;z-index:99;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 超宽屏 UI 水平居中补偿 */
+#stage > .hd,#stage > .filters,#stage > .grid,#stage > .detail{margin-left:var(--cx,0px)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hd">
+    <button class="back" onclick="location.href='lobby.html'">‹ 返回大厅</button>
+    <h1>装扮图鉴</h1><span class="sub">70 位学伴 · 每位史诗 / 传说两款</span>
+    <div class="filters"><div class="f on" data-f="all">全部</div><div class="f" data-f="legend">传说</div><div class="f" data-f="epic">史诗</div></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="detail" id="detail">
+    <button class="dClose" onclick="closeDetail()">×</button>
+    <div class="dWrap">
+      <div class="dArt" id="dArt"></div>
+      <div class="dInfo" id="dInfo"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="quality.js"></script>
+<script src="cosmetic_voices.js"></script>
+<script>
+/* 全屏铺满：左上角锚定，按屏幕高度等比缩放，宽度随屏幕宽高比自然扩展，不锁死 1920 宽 */
+function fit(){var vw=innerWidth,vh=innerHeight,s=vh/1080,w=Math.ceil(vw/s),st=document.getElementById("stage");st.style.left="0";st.style.top="0";st.style.width=w+"px";st.style.height="1080px";st.style.transformOrigin="0 0";st.style.transform="scale("+s+")";document.documentElement.style.setProperty("--cx",((w-1920)/2)+"px");}
+addEventListener('resize',fit);fit();
+const HEROES=[{"id": "cc_xiaozhang", "name": "校长·苏正仁", "short": "苏正仁", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "苏正仁·史诗装扮", "legend": "苏正仁·传说装扮"}, {"id": "cc_jiaodao", "name": "教导主任·陈铁面", "short": "陈铁面", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "陈铁面·史诗装扮", "legend": "陈铁面·传说装扮"}, {"id": "cc_jiaoshou", "name": "教务教授·周敬之", "short": "周敬之", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "周敬之·史诗装扮", "legend": "周敬之·传说装扮"}, {"id": "cc_xizhuren", "name": "系主任·刘宽和", "short": "刘宽和", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "刘宽和·史诗装扮", "legend": "刘宽和·传说装扮"}, {"id": "cc_yuanwei", "name": "院务委员·晏明哲", "short": "晏明哲", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "晏明哲·史诗装扮", "legend": "晏明哲·传说装扮"}, {"id": "cc_shen_guanyu", "name": "传说·逐风学长", "short": "逐风学长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "逐风学长·史诗装扮", "legend": "逐风学长·传说装扮"}, {"id": "cc_shen_zhaoyun", "name": "传说·白龙体委", "short": "白龙体委", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "白龙体委·史诗装扮", "legend": "白龙体委·传说装扮"}, {"id": "cc_shen_lvbu", "name": "传说·竞技队长", "short": "竞技队长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "竞技队长·史诗装扮", "legend": "竞技队长·传说装扮"}, {"id": "cc_shen_liubei", "name": "传说·乐群班长", "short": "乐群班长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "乐群班长·史诗装扮", "legend": "乐群班长·传说装扮"}, {"id": "cc_shen_caocao", "name": "传说·雄才会长", "short": "雄才会长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "雄才会长·史诗装扮", "legend": "雄才会长·传说装扮"}, {"id": "cc_shen_zhugeliang", "name": "传说·妙策学神", "short": "妙策学神", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "妙策学神·史诗装扮", "legend": "妙策学神·传说装扮"}, {"id": "cc_shen_simayi", "name": "传说·沉毅学委", "short": "沉毅学委", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "沉毅学委·史诗装扮", "legend": "沉毅学委·传说装扮"}, {"id": "cc_shen_lvmeng", "name": "传说·泛览书虫", "short": "泛览书虫", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "泛览书虫·史诗装扮", "legend": "泛览书虫·传说装扮"}, {"id": "cc_shen_zhouyu", "name": "传说·音乐才子", "short": "音乐才子", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "音乐才子·史诗装扮", "legend": "音乐才子·传说装扮"}, {"id": "cc_shen_luxun", "name": "传说·温雅辩手", "short": "温雅辩手", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "温雅辩手·史诗装扮", "legend": "温雅辩手·传说装扮"}, {"id": "cc_shen_zhangliao", "name": "传说·迅行队长", "short": "迅行队长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "迅行队长·史诗装扮", "legend": "迅行队长·传说装扮"}, {"id": "cc_shen_ganning", "name": "传说·侠行校草", "short": "侠行校草", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "侠行校草·史诗装扮", "legend": "侠行校草·传说装扮"}, {"id": "cc_leg_dongzhuo", "name": "传说·董主任", "short": "董主任", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "董主任·史诗装扮", "legend": "董主任·传说装扮"}, {"id": "cc_leg_jiaxu", "name": "传说·贾副校长", "short": "贾副校长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "贾副校长·史诗装扮", "legend": "贾副校长·传说装扮"}, {"id": "cc_leg_jiangwei", "name": "传说·姜学长", "short": "姜学长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "姜学长·史诗装扮", "legend": "姜学长·传说装扮"}, {"id": "cc_leg_pangtong", "name": "传说·庞学姐", "short": "庞学姐", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "庞学姐·史诗装扮", "legend": "庞学姐·传说装扮"}, {"id": "cc_leg_xunyu", "name": "传说·荀老师", "short": "荀老师", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "荀老师·史诗装扮", "legend": "荀老师·传说装扮"}, {"id": "cc_leg_taishici", "name": "传说·泰教练", "short": "泰教练", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "泰教练·史诗装扮", "legend": "泰教练·传说装扮"}, {"id": "cc_leg_sunjian", "name": "传说·孙队长", "short": "孙队长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "孙队长·史诗装扮", "legend": "孙队长·传说装扮"}, {"id": "cc_leg_caopi", "name": "传说·曹会长", "short": "曹会长", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "曹会长·史诗装扮", "legend": "曹会长·传说装扮"}, {"id": "cc_leg_menghuo", "name": "传说·孟教官", "short": "孟教官", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "孟教官·史诗装扮", "legend": "孟教官·传说装扮"}, {"id": "cc_leg_zhurong", "name": "传说·祝学姐", "short": "祝学姐", "quality": "传说", "q": "legend", "tag": "常驻", "epic": "祝学姐·史诗装扮", "legend": "祝学姐·传说装扮"}, {"id": "cc_epic_fazheng", "name": "史诗·法才子", "short": "法才子", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "法才子·史诗装扮", "legend": "法才子·传说装扮"}, {"id": "cc_epic_guanzhang", "name": "史诗·双胞胎", "short": "双胞胎", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "双胞胎·史诗装扮", "legend": "双胞胎·传说装扮"}, {"id": "cc_epic_wangyi", "name": "史诗·王心理师", "short": "王心理师", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "王心理师·史诗装扮", "legend": "王心理师·传说装扮"}, {"id": "cc_epic_caozhang", "name": "史诗·曹猛将", "short": "曹猛将", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "曹猛将·史诗装扮", "legend": "曹猛将·传说装扮"}, {"id": "cc_epic_guohuai", "name": "史诗·郭参谋", "short": "郭参谋", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "郭参谋·史诗装扮", "legend": "郭参谋·传说装扮"}, {"id": "cc_epic_zhangchunhua", "name": "史诗·张冷面", "short": "张冷面", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "张冷面·史诗装扮", "legend": "张冷面·传说装扮"}, {"id": "cc_epic_caozhi", "name": "史诗·曹才子", "short": "曹才子", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "曹才子·史诗装扮", "legend": "曹才子·传说装扮"}, {"id": "cc_epic_caochong", "name": "史诗·曹神童", "short": "曹神童", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "曹神童·史诗装扮", "legend": "曹神童·传说装扮"}, {"id": "cc_epic_xunyou", "name": "史诗·荀才子", "short": "荀才子", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "荀才子·史诗装扮", "legend": "荀才子·传说装扮"}, {"id": "cc_epic_xushu", "name": "史诗·徐孝子", "short": "徐孝子", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "徐孝子·史诗装扮", "legend": "徐孝子·传说装扮"}, {"id": "cc_epic_masu", "name": "史诗·策马女将", "short": "策马女将", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "策马女将·史诗装扮", "legend": "策马女将·传说装扮"}, {"id": "cc_epic_zhuran", "name": "史诗·朱守将", "short": "朱守将", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "朱守将·史诗装扮", "legend": "朱守将·传说装扮"}, {"id": "cc_epic_xusheng", "name": "史诗·徐前锋", "short": "徐前锋", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "徐前锋·史诗装扮", "legend": "徐前锋·传说装扮"}, {"id": "cc_epic_wuguotai", "name": "史诗·慈荫学母", "short": "慈荫学母", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "慈荫学母·史诗装扮", "legend": "慈荫学母·传说装扮"}, {"id": "cc_epic_lingtong", "name": "史诗·凌疾行", "short": "凌疾行", "quality": "史诗", "q": "epic", "tag": "常驻", "epic": "凌疾行·史诗装扮", "legend": "凌疾行·传说装扮"}, {"id": "cc_fine_caocao", "name": "稀有·曹雄才", "short": "曹雄才", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "曹雄才·史诗装扮", "legend": "曹雄才·传说装扮"}, {"id": "cc_fine_simayi", "name": "稀有·沉毅学委", "short": "沉毅学委", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "沉毅学委·史诗装扮", "legend": "沉毅学委·传说装扮"}, {"id": "cc_fine_guojia", "name": "稀有·郭才俊", "short": "郭才俊", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "郭才俊·史诗装扮", "legend": "郭才俊·传说装扮"}, {"id": "cc_fine_zhenji", "name": "稀有·照影才女", "short": "照影才女", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "照影才女·史诗装扮", "legend": "照影才女·传说装扮"}, {"id": "cc_fine_xiahoudun", "name": "稀有·烈焰学兄", "short": "烈焰学兄", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "烈焰学兄·史诗装扮", "legend": "烈焰学兄·传说装扮"}, {"id": "cc_fine_zhangliao", "name": "稀有·张奇袭", "short": "张奇袭", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "张奇袭·史诗装扮", "legend": "张奇袭·传说装扮"}, {"id": "cc_fine_xuzhu", "name": "稀有·许猛将", "short": "许猛将", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "许猛将·史诗装扮", "legend": "许猛将·传说装扮"}, {"id": "cc_fine_guanyu", "name": "稀有·义气学长", "short": "义气学长", "quality": "稀有", "q": "rare", "tag": "入学试炼", "epic": "义气学长·史诗装扮", "legend": "义气学长·传说装扮"}, {"id": "cc_fine_zhangfei", "name": "稀有·豪嗓学兄", "short": "豪嗓学兄", "quality": "稀有", "q": "rare", "tag": "入学试炼", "epic": "豪嗓学兄·史诗装扮", "legend": "豪嗓学兄·传说装扮"}, {"id": "cc_fine_zhugeliang", "name": "稀有·观微学究", "short": "观微学究", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "观微学究·史诗装扮", "legend": "观微学究·传说装扮"}, {"id": "cc_fine_zhaoyun", "name": "稀有·无敌学兄", "short": "无敌学兄", "quality": "稀有", "q": "rare", "tag": "入学试炼", "epic": "无敌学兄·史诗装扮", "legend": "无敌学兄·传说装扮"}, {"id": "cc_fine_machao", "name": "稀有·银枪学兄", "short": "银枪学兄", "quality": "稀有", "q": "rare", "tag": "入学试炼", "epic": "银枪学兄·史诗装扮", "legend": "银枪学兄·传说装扮"}, {"id": "cc_fine_huangyueying", "name": "稀有·黄巧匠", "short": "黄巧匠", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "黄巧匠·史诗装扮", "legend": "黄巧匠·传说装扮"}, {"id": "cc_fine_sunquan", "name": "稀有·权衡会长", "short": "权衡会长", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "权衡会长·史诗装扮", "legend": "权衡会长·传说装扮"}, {"id": "cc_fine_ganning", "name": "稀有·甘侠士", "short": "甘侠士", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "甘侠士·史诗装扮", "legend": "甘侠士·传说装扮"}, {"id": "cc_fine_lvmeng", "name": "稀有·素衣学兄", "short": "素衣学兄", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "素衣学兄·史诗装扮", "legend": "素衣学兄·传说装扮"}, {"id": "cc_fine_zhouyu", "name": "稀有·雅量学兄", "short": "雅量学兄", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "雅量学兄·史诗装扮", "legend": "雅量学兄·传说装扮"}, {"id": "cc_fine_luxun", "name": "稀有·谦和学兄", "short": "谦和学兄", "quality": "稀有", "q": "rare", "tag": "常驻", "epic": "谦和学兄·史诗装扮", "legend": "谦和学兄·传说装扮"}, {"id": "cc_com_huanggai", "name": "普通·黄老将", "short": "黄老将", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "黄老将·史诗装扮", "legend": "黄老将·传说装扮"}, {"id": "cc_com_daqiao", "name": "普通·绝色学妹", "short": "绝色学妹", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "绝色学妹·史诗装扮", "legend": "绝色学妹·传说装扮"}, {"id": "cc_com_huatuo", "name": "普通·华神医", "short": "华神医", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "华神医·史诗装扮", "legend": "华神医·传说装扮"}, {"id": "cc_com_lvbu", "name": "普通·傲气新生", "short": "傲气新生", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "傲气新生·史诗装扮", "legend": "傲气新生·传说装扮"}, {"id": "cc_com_diaochan", "name": "普通·月下佳人", "short": "月下佳人", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "月下佳人·史诗装扮", "legend": "月下佳人·传说装扮"}, {"id": "cc_com_huaxiong", "name": "普通·显威新生", "short": "显威新生", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "显威新生·史诗装扮", "legend": "显威新生·传说装扮"}, {"id": "cc_com_yuejin", "name": "普通·乐勇将", "short": "乐勇将", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "乐勇将·史诗装扮", "legend": "乐勇将·传说装扮"}, {"id": "cc_com_ganfuren", "name": "普通·温婉学妹", "short": "温婉学妹", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "温婉学妹·史诗装扮", "legend": "温婉学妹·传说装扮"}, {"id": "cc_com_panfeng", "name": "普通·潘上将", "short": "潘上将", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "潘上将·史诗装扮", "legend": "潘上将·传说装扮"}, {"id": "cc_com_sunshangxiang", "name": "普通·弓马才女", "short": "弓马才女", "quality": "普通", "q": "normal", "tag": "常驻", "epic": "弓马才女·史诗装扮", "legend": "弓马才女·传说装扮"}];
+// 已生成真实装扮的英雄用装扮图，其余占位用立绘
+/* legacy 皮肤（v1.0.16 冻结）：READY 对应的 144 张 assets/cosmetic/*_portrait.webp
+   为旧版画风，本轮保持不变、不重做；新皮肤一律从 V2 CG 母版（assets/char_lizhi/ + char_scene/）图生图派生。
+   技术债登记见 assets/cosmetic/LEGACY.md 与 CHANGELOG。 */
+const READY=new Set(["cc_com_daqiao", "cc_com_diaochan", "cc_com_ganfuren", "cc_com_huanggai", "cc_com_huatuo", "cc_com_huaxiong", "cc_com_lvbu", "cc_com_panfeng", "cc_com_sunshangxiang", "cc_com_yuejin", "cc_epic_caochong", "cc_epic_caozhang", "cc_epic_caozhi", "cc_epic_fazheng", "cc_epic_guanzhang", "cc_epic_guohuai", "cc_epic_lingtong", "cc_epic_masu", "cc_epic_wangyi", "cc_epic_wuguotai", "cc_epic_xunyou", "cc_epic_xusheng", "cc_epic_xushu", "cc_epic_zhangchunhua", "cc_epic_zhuran", "cc_fine_caocao", "cc_fine_ganning", "cc_fine_guanyu", "cc_fine_guojia", "cc_fine_huangyueying", "cc_fine_luxun", "cc_fine_lvmeng", "cc_fine_machao", "cc_fine_simayi", "cc_fine_sunquan", "cc_fine_xiahoudun", "cc_fine_xuzhu", "cc_fine_zhangfei", "cc_fine_zhangliao", "cc_fine_zhaoyun", "cc_fine_zhenji", "cc_fine_zhouyu", "cc_fine_zhugeliang", "cc_jiaodao", "cc_jiaoshou", "cc_leg_caopi", "cc_leg_dongzhuo", "cc_leg_jiangwei", "cc_leg_jiaxu", "cc_leg_menghuo", "cc_leg_pangtong", "cc_leg_sunjian", "cc_leg_taishici", "cc_leg_xunyu", "cc_leg_zhurong", "cc_shen_caocao", "cc_shen_ganning", "cc_shen_guanyu", "cc_shen_liubei", "cc_shen_luxun", "cc_shen_lvbu", "cc_shen_lvmeng", "cc_shen_simayi", "cc_shen_zhangliao", "cc_shen_zhaoyun", "cc_shen_zhouyu", "cc_shen_zhugeliang", "cc_xiaozhang", "cc_xizhuren", "cc_yuanwei"]);
+const ASIC='assets/cosmetic/';
+const LIZHI='assets/char_lizhi/';
+const SCENE='assets/char_scene/';
+function imgFor(id,tier){
+  if(READY.has(id)) return ASIC+id+'_'+tier+'_portrait.webp';
+  return LIZHI+id+'.jpg';
+}
+function isMaster(id){return READY.has(id)}
+let filter='all';
+function render(){
+  const g=document.getElementById('grid');
+  g.innerHTML=HEROES.map(h=>{
+    const showLegend=filter==='all'||filter==='legend';
+    const showEpic=filter==='all'||filter==='epic';
+    let cards='';
+    if(showLegend) cards+=card(h,'legend');
+    if(showEpic) cards+=card(h,'epic');
+    return '<div class="hero"><div class="heroName"><b>'+h.name+'</b><span class="'+(h.q||'normal')+'">学伴 · '+(h.quality||'普通')+'</span><i>获取 · '+h.tag+'</i></div><div class="cards">'+cards+'</div></div>';
+  }).join('');
+}
+function card(h,tier){
+  const q=tier==='legend'?'传说':'史诗';
+  const nm=tier==='legend'?h.legend:h.epic;
+  const m=isMaster(h.id);
+  return '<div class="card locked" onclick="openDetail(\''+h.id+'\',\''+tier+'\')">'+
+    '<img class="img" src="'+imgFor(h.id,tier)+'" loading="lazy">'+
+    '<div class="mask"></div><div class="q '+tier+'">'+q+'</div>'+
+    (m?'':'<div class="todo">装扮待生成</div>')+
+    '<div class="lockIco">🔒</div><div class="getWay">获取 · '+h.tag+'</div><div class="nm">'+nm+'</div></div>';
+}
+function openDetail(id,tier){
+  const h=HEROES.find(x=>x.id===id);
+  const q=tier==='legend'?'传说':'史诗';
+  const nm=tier==='legend'?h.legend:h.epic;
+  const m=isMaster(id);
+  const key='cos_'+id+'_'+tier;
+  const desc=tier==='legend'
+    ? '典藏级传说装扮，完整场景与华丽特效，出场自带专属演出。'
+    : '史诗装扮，精致服饰与专属配色，静态展示亦尽显风采。';
+  document.getElementById('dArt').innerHTML='<img id="dArtImg" src="'+imgFor(id,tier)+'"><div class="q '+tier+'">'+q+'</div>'+
+    '<div class="artTab"><span class="on" data-m="cosmetic" onclick="setArtMode(this,\''+id+'\',\''+tier+'\')">装扮</span>'+
+    '<span data-m="scene" onclick="setArtMode(this,\''+id+'\',\''+tier+'\')">原画</span>'+
+    '<span data-m="lizhi" onclick="setArtMode(this,\''+id+'\',\''+tier+'\')">立绘</span></div>';
+  document.getElementById('dInfo').innerHTML='<div class="heroSmall">'+h.name+'</div><h2>'+nm+'</h2>'+
+    '<div class="desc">'+desc+'</div>'+
+    '<div class="voiceBox"><div class="voiceLabel">装扮台词</div>'+
+      '<div class="voiceText">“'+((typeof COSVOICE!=='undefined'&&COSVOICE[key])||'这名学伴的台词尚在准备中…')+'”</div>'+
+      '<button class="voiceBtn" onclick="playCosVoice(\''+key+'\')">▶ 播放台词</button></div>'+
+    '<span class="tag">学伴品质 · '+h.quality+'</span><span class="tag">装扮品质 · '+q+'</span><span class="tag">获取 · '+h.tag+'</span>'+(m?'<span class="tag">已入手</span>':'<span class="tag">装扮待生成</span>')+
+    '<br><div class="tag" style="color:#ffd978;border-color:#F0D18A">🔒 未解锁 · 可通过 纳贤招募 / 珍宝开盒 / 学阶奖励 / 限时活动 获取</div>'+
+    '<br><button class="btn" style="filter:grayscale(.85) brightness(.62);cursor:not-allowed" onclick="toast(\'该装扮尚未解锁，解锁后可穿戴\')">未解锁 · 暂不可穿戴</button>';
+  document.getElementById('detail').classList.add('on');
+}
+let cosAudio=null;
+function playCosVoice(key){
+  try{if(cosAudio){cosAudio.pause();cosAudio.currentTime=0;}}catch(e){}
+  const src='assets/cosvoice/'+key+'.mp3';
+  cosAudio=new Audio(src);
+  cosAudio.play().then(()=>toast('▶ 播放装扮台词')).catch(()=>toast('配音加载中，请稍候'));
+}
+function setArtMode(el,id,tier){
+  document.querySelectorAll('.artTab span').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  const m=el.getAttribute('data-m'),img=document.getElementById('dArtImg');
+  if(!img)return;
+  if(m==='scene'){img.onerror=function(){this.onerror=null;this.src=LIZHI+id+'.jpg'};img.src=SCENE+id+'.jpg';}
+  else if(m==='lizhi'){img.onerror=null;img.src=LIZHI+id+'.jpg';}
+  else{img.onerror=null;img.src=imgFor(id,tier);}
+}
+function closeDetail(){document.getElementById('detail').classList.remove('on');try{if(cosAudio){cosAudio.pause();cosAudio.currentTime=0;}}catch(e){}}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+document.querySelectorAll('.f').forEach(f=>f.onclick=()=>{document.querySelectorAll('.f').forEach(x=>x.classList.remove('on'));f.classList.add('on');filter=f.getAttribute('data-f');render()});
+render();
+</script>
+</body>
+</html>

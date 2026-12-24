@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">校园杀·课间对决</string>
+    <string name="title_activity_main">校园杀·课间对决</string>
+    <string name="package_name">com.campus.clash</string>
+    <string name="custom_url_scheme">com.campus.clash</string>
+</resources>

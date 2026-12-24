@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.log
+android/.gradle/
+android/local.properties
+android/app/build/
+node_modules/.cache/

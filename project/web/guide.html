@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>新手引导 · 校园杀</title>
+<style>
+:root{--gold:#f7d774;--gold-d:#c99a1f;--gold-l:#ffeaa8;--ink:#1a1206}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#050409;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;user-select:none}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#050409}
+/* 场景背景 */
+.scene{position:absolute;inset:0;background:url('assets/hall_hero.jpg') center 30%/cover no-repeat;filter:brightness(.42) saturate(.85)}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(120,70,20,.38),transparent 62%),linear-gradient(180deg,rgba(4,3,8,.6),rgba(4,3,8,.4) 45%,rgba(4,3,8,.94))}
+/* 顶部 */
+.hd{position:absolute;left:0;right:0;top:0;padding:26px 44px;z-index:20;display:flex;align-items:center;justify-content:space-between}
+.hd .step{font-size:26px;color:var(--gold-l);letter-spacing:3px;text-shadow:0 2px 8px #000}
+.hd .skip{font-size:18px;color:rgba(246,236,210,.65);border:1px solid rgba(247,215,116,.4);padding:8px 20px;border-radius:20px;cursor:pointer;background:rgba(8,5,2,.5)}
+.btn{display:inline-block;padding:18px 54px;font-size:30px;font-weight:900;letter-spacing:4px;color:var(--ink);cursor:pointer;border-radius:12px;
+  background:linear-gradient(180deg,#fff0b8,#f0c24c 46%,#c9931f 100%);border:2px solid #ffe9a0;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 24px rgba(247,215,116,.45)}
+.btn:active{transform:scale(.97)}
+/* ===== 状态0 / 状态4：五虎学伴五卡页 ===== */
+.page{position:absolute;inset:0;z-index:10;display:none}
+.page.on{display:block}
+.title{position:absolute;top:84px;left:0;right:0;text-align:center;z-index:12}
+.title h1{font-family:"STKaiti","KaiTi",serif;font-size:78px;letter-spacing:12px;color:#fff3cf;text-shadow:0 4px 30px #000,0 0 50px rgba(247,215,116,.55)}
+.title p{margin-top:16px;font-size:26px;color:var(--gold-l);letter-spacing:3px;text-shadow:0 2px 8px #000}
+.rays{position:absolute;left:50%;top:50%;width:1500px;height:1500px;transform:translate(-50%,-50%);z-index:9;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(247,215,116,.09) 0deg 8deg,transparent 8deg 18deg);animation:spin 40s linear infinite;border-radius:50%}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.cardRow{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:22px;z-index:12;align-items:center}
+.gain{width:266px;height:566px;border:4px solid rgba(247,215,116,.85);border-radius:16px;overflow:hidden;position:relative;background:#140d06;
+  box-shadow:0 0 0 3px rgba(247,215,116,.22),0 20px 56px rgba(0,0,0,.8),0 0 60px rgba(255,170,50,.22);
+  cursor:pointer;transition:.3s cubic-bezier(.2,.9,.2,1);opacity:0;transform:translateY(50px) scale(.92)}
+.gain.in{opacity:1;transform:translateY(0) scale(1)}
+.gain:hover{transform:translateY(-10px) scale(1.03)}
+.gain img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.gain .ve{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,5,2,.95) 100%)}
+.gain .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 0;text-align:center;font-size:29px;font-weight:900;color:var(--gold-l);text-shadow:0 2px 8px #000}
+.gain .new{position:absolute;top:16px;right:-42px;transform:rotate(45deg);width:168px;text-align:center;padding:6px 0;font-size:18px;font-weight:900;color:#fff;background:#c0392b;box-shadow:0 2px 8px #000}
+.gain .tag{position:absolute;top:0;left:0;right:0;padding:10px 0;text-align:center;font-size:18px;font-weight:900;color:#3a2400;background:linear-gradient(180deg,#ffe9a8,#e8b13c)}
+.gain.pick{border-color:#ffe9a8;box-shadow:0 0 0 5px rgba(247,215,116,.5),0 24px 66px rgba(0,0,0,.85),0 0 70px rgba(255,190,70,.55);transform:translateY(-16px) scale(1.05)}
+.gain.pick .nm{color:#fff6d6}
+.gain.dim{filter:brightness(.72) saturate(.85);border-color:rgba(247,215,116,.35)}
+.gain.dim:hover{transform:translateY(-4px) scale(1.01)}
+.foot{position:absolute;left:0;right:90px;bottom:40px;display:flex;flex-direction:column;align-items:flex-end;gap:14px;z-index:13}
+.foot .hint{font-size:22px;color:#f0e2bd;text-shadow:0 2px 8px #000;letter-spacing:1px}
+.foot .hint b{color:var(--gold-l)}
+/* 竖屏提示 */
+#rotateTip{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#1a1206,#070503 70%);align-items:center;justify-content:center;flex-direction:column;gap:26px;text-align:center;padding:30px}
+#rotateTip .rotIcon{width:110px;height:110px;border:4px solid var(--gold);border-radius:18px;position:relative;animation:rotHint 1.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
+#rotateTip .rotIcon::before{content:"";width:52px;height:84px;border:3px solid var(--gold-l);border-radius:8px}
+#rotateTip h2{font-size:30px;color:var(--gold-l)}
+#rotateTip p{font-size:19px;color:#e8d9b6;line-height:1.7;max-width:340px}
+@keyframes rotHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotateTip{display:flex}}
+
+/* 超宽屏 UI 水平居中补偿：背景层铺满，页面内容居中 */
+#stage > .scene,#stage > .rays{margin-left:0}
+#stage > .page > *{margin-left:var(--cx,0px)}
+</style>
+</head>
+<body>
+<div id="rotateTip"><div class="rotIcon"></div><h2>请横屏体验</h2><p>校园杀 · 课间对决为横屏游戏<br>请将手机旋转至横屏，获得完整体验</p></div>
+<div id="stage">
+  <div class="scene" id="scene"></div>
+  <div class="rays"></div>
+
+  <!-- 状态0：新手引导总入口（五虎学伴预览 + 选择从谁开始） -->
+  <div class="page on" id="s0">
+    <div class="hd"><div class="step">新手引导 · 1/3 选择你的五虎学伴</div><div class="skip" id="skipBtn">跳过引导</div></div>
+    <div class="title"><h1>五虎学伴 · 入学试炼</h1><p id="s0sub">从左到右依次试炼 5 位学伴，通关 5 关 1V1 实战后五位全部入学</p></div>
+    <div class="cardRow" id="pickRow"></div>
+    <div class="foot">
+      <div class="hint" id="pickHint"></div>
+      <div class="btn" id="btnStart">确定开始</div>
+    </div>
+  </div>
+
+  <!-- 状态4：五星学伴一次性发放 -->
+  <div class="page" id="s4">
+    <div class="hd"><div class="step">新手引导 · 五虎学伴全部入学</div><div></div></div>
+    <div class="title"><h1>五星学伴 · 全部入学</h1><p>五位学伴已加入你的班级！</p></div>
+    <div class="cardRow" id="gainRow"></div>
+    <div class="foot">
+      <div class="hint">5 关 1V1 实战全部通过，奖励已发放</div>
+      <div class="btn" id="btnEnter">进入校园大厅</div>
+    </div>
+  </div>
+
+</div>
+<script src="assets/bgm-player.js"></script>
+<script type="module">
+import { defaultRank, migrateRank, addSpirit } from "./progression.js";
+/* 全屏铺满：左上角锚定，按屏幕高度等比缩放，宽度随屏幕宽高比自然扩展，不锁死 1920 宽 */
+function fit(){var vw=innerWidth,vh=innerHeight,s=vh/1080,w=Math.ceil(vw/s),st=document.getElementById("stage");st.style.left="0";st.style.top="0";st.style.width=w+"px";st.style.height="1080px";st.style.transformOrigin="0 0";st.style.transform="scale("+s+")";document.documentElement.style.setProperty("--cx",((w-1920)/2)+"px");}
+addEventListener('resize',fit);fit();
+
+/* 五星学伴数据：后台 key 对应无名杀角色 key，显示用校园化名字/立绘（双层映射） */
+const HEROES=[
+  {key:'guanyu', name:'秦武', title:'武道社长', img:'assets/char_lizhi/cc_fine_guanyu.jpg'},
+  {key:'zhangfei', name:'郝勇', title:'篮球社长', img:'assets/char_lizhi/cc_fine_zhangfei.jpg'},
+  {key:'zhaoyun', name:'林胜', title:'学生会长', img:'assets/char_lizhi/cc_fine_zhaoyun.jpg'},
+  {key:'machao', name:'骆风', title:'田径队长', img:'assets/char_lizhi/cc_fine_machao.jpg'},
+  {key:'huangzhong', name:'程远', title:'射箭社长', img:'assets/char_lizhi/cc_fine_huangzhong.jpg'},
+];
+HEROES.forEach(h=>h.fullName=h.title+'·'+h.name);
+
+let startIdx=0; /* 从哪位学伴开始：0=最左（默认） */
+
+function save(){let s={};try{s=JSON.parse(localStorage.getItem('cc_save_v2')||'{}');}catch(e){}
+  s.flags=s.flags||{};s.wallet=s.wallet||{credit:0,coin:0,voucher:0};
+  s.ledger=s.ledger||[];s.rank=s.rank||defaultRank();migrateRank(s);
+  return s;}
+
+/* ---------- 状态0：五虎学伴选人页 ---------- */
+function renderPick(){
+  var row=document.getElementById('pickRow');
+  /* 5 张卡按固定顺序从左到右展示；默认最左=第 1 关出战；点哪张=从谁开始（之后仍依次试炼 5 位） */
+  row.innerHTML=HEROES.map(function(h,i){
+    var on=(i===startIdx);
+    return '<div class="gain in'+(on?' pick':' dim')+'" data-key="'+h.key+'" style="transition-delay:'+(i*70)+'ms">'+
+      (on?'<div class="tag">第 1 关出战</div>':'<div class="new">NEW</div>')+
+      '<img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div>'+
+      '<div class="nm">'+h.fullName+'</div></div>';
+  }).join('');
+  row.querySelectorAll('.gain').forEach(function(el){
+    el.addEventListener('click',function(){
+      var k=el.getAttribute('data-key');
+      var idx=HEROES.findIndex(function(x){return x.key===k;});
+      if(idx>=0){ startIdx=idx; renderPick(); }
+    });
+  });
+  var cur=HEROES[startIdx];
+  var order=[];for(var j=0;j<HEROES.length;j++)order.push(HEROES[(startIdx+j)%HEROES.length].name);
+  document.getElementById('pickHint').innerHTML='点击学伴可改从谁开始，选好后点确定开始试炼 · 试炼顺序：<b>'+order.join(' → ')+'</b>';
+  document.getElementById('btnStart').textContent='确定开始';
+}
+
+document.getElementById('btnStart').addEventListener('click',function(){
+  var h=HEROES[startIdx];
+  /* 每次从试炼页开始都进入第 1 关；若上次中途退出未完成，这里覆盖为全新试炼 */
+  localStorage.setItem('cc_guide_hero',h.key);
+  localStorage.setItem('cc_guide_level','1');
+  localStorage.setItem('cc_guide_duel','pending');
+  localStorage.setItem('cc_guide_tut','1');
+  /* 跳过内核“模式选择”首屏，直接由 campus-skin / tutorial 接入单挑 1v1 */
+  localStorage.setItem('show_splash_off','true');
+  location.href='index.html';
+});
+
+/* ---------- 状态4：五将一次性获得 ---------- */
+function renderGain(){
+  var row=document.getElementById('gainRow');
+  row.innerHTML=HEROES.map(function(h){
+    return '<div class="gain"><div class="new">NEW</div><img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div><div class="nm">'+h.fullName+'</div></div>';
+  }).join('');
+  row.querySelectorAll('.gain').forEach(function(el,i){setTimeout(function(){el.classList.add('in');},200+150*i);});
+}
+document.getElementById('btnEnter').addEventListener('click',function(){
+  completeGuide(HEROES.map(function(h){return h.key;}));
+  ['cc_guide_duel','cc_guide_hero','cc_guide_level','cc_guide_tut'].forEach(function(k){localStorage.removeItem(k);});
+  location.href='lobby-v3.html';
+});
+
+function skipGuide(){
+  ['cc_guide_duel','cc_guide_hero','cc_guide_level','cc_guide_tut'].forEach(function(k){localStorage.removeItem(k);});
+  completeGuide(HEROES.map(function(h){return h.key;}));
+  location.href='lobby-v3.html';
+}
+document.getElementById('skipBtn').addEventListener('click',skipGuide);
+
+function completeGuide(keys){
+  var s=save();
+  s.flags=s.flags||{}; s.flags.guideDone=true; s.flags.newbieDone=true;
+  s.heroes=Array.from(new Set((s.heroes||[]).concat(keys||[])));
+  s.wallet.credit+=500;s.wallet.voucher+=5;s.wallet.coin+=10;
+  addSpirit(s,1000000);
+  s.ledger.push({t:'新手引导奖励（学灵 +1,000,000）',d:new Date().toISOString()});
+  localStorage.setItem('cc_save_v2',JSON.stringify(s));
+}
+/* BGM 由 assets/bgm-player.js 统一接管 */
+
+/* ---------- 恢复状态：done→状态4；playing/pending→状态0 ---------- */
+(function(){
+  const st=localStorage.getItem('cc_guide_duel');
+  let done=false;
+  try{
+    const sv=JSON.parse(localStorage.getItem('cc_save_v2')||'{}');
+    done=!!(sv.flags&&sv.flags.newbieDone);
+  }catch(e){}
+  if(st==='done'&&!done){
+    document.getElementById('s0').classList.remove('on');
+    document.getElementById('s4').classList.add('on');
+    renderGain();
+  }else if(done){
+    /* 已完成引导（例如重复打开）：直接回大厅 */
+    location.replace('lobby-v3.html');
+  }else{
+    var hk=localStorage.getItem('cc_guide_hero');
+    if(hk){var i=HEROES.findIndex(function(x){return x.key===hk;}); if(i>=0) startIdx=i;}
+    renderPick();
+  }
+})();
+</script>
+</body>
+</html>

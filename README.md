@@ -2,10 +2,39 @@
 
 本游戏为免费非商业性单机二次创作，基于无名杀（Noname）开源内核开发。
 
-- 无名杀开源项目出处：https://github.com/libnoname/noname
-- 本仓库许可证：GPL-3.0
-- 仓库内容：自研脚本、数值配置、资源清单及开源合规说明
-- 安装包与试玩：以各平台官方发布页为准，本仓库仅作源码归档与合规声明
+- 无名杀开源项目出处：<https://github.com/libnoname/noname>
+- 本仓库许可证：GPL-3.0（见 [LICENSE](LICENSE)）
+- 基准版本：无名杀提交 `bb1dbdf61` 的代码快照，归档于 `references/noname-baseline-bb1dbdf61/`
+- 项目版本：构建 #46 · v1.0.27（`versionCode 7`），完整离线版，纯单机无需联网
+- 安装包与试玩：以各平台官方发布页为准，本仓库作源码归档与合规声明
+
+## 仓库结构
+
+| 路径 | 内容 | 说明 |
+|---|---|---|
+| `project/` | 《校园杀 v3.0》全部源码与工程配置 | 对应构建 #46，含 `web/`（完整网页与游戏资源）、`android/`（Capacitor 安卓壳工程）、`scripts/`、`vendor/`、`package.json`、`capacitor.config.json`、`LICENSE`、`NOTICE` |
+| `references/noname-baseline-bb1dbdf61/` | 无名杀基准版本代码快照 | 上游提交 `bb1dbdf61` 的纯代码归档，保留其 `LICENSE`、README 与项目使用约定；936 个文件 |
+| `references/noname-official-archive/` | 上游官方归档与恢复指引 | `noname.core.zip`、`noname.core.zip.sha256`、`noname.full.zip.sha256`、`恢复指引.md` |
+| `references/MANIFEST-卷12.txt`、`MANIFEST-卷13.txt` | 归档清单 | 归档卷的文件条目、体积与生成时间 |
+| `LICENSE` / `NOTICE` | 许可证与出处声明 | GPL-3.0 与上游出处、素材版权说明 |
+
+### 项目源码要点（`project/`）
+
+- `web/theme/lobby/lobby-v3.js`、`lobby-v3.css`、`lobby-v3.html`：校园化大厅与 26 个路由页面
+- `web/theme/lobby/cycle.js`、`web/assets/cycle-config.json`：本地周期调度、S1 月度赛季、排位周结算、活动轮换模板、抵价券闭环与时间控制台（单一结算入口 `CC.cycle.settle()`，无后台常驻轮询；四时间锚点 + 设备时间回退保护）
+- `web/theme/lobby/spirit.js`、`pve.js`、`rank.js`：学灵系统、学期闯关、段位排位与结算钩子
+- `web/assets/game-config.js`、`campus-config.json`：数值、语音优先级、学期节奏等配置表
+- `android/app/build.gradle`：`versionCode 7` / `versionName 1.0.27`
+
+本地重建：在工程根目录执行 `npm install`，将 `project/web/` 作为静态站点或 Capacitor `www/` 使用；安卓工程位于 `project/android/`。进度仅保存在设备本地，不依赖服务端与联网。
 
 ## 开源合规声明
+
 本项目遵循 GPL-3.0 协议，保留无名杀项目代码出处，不用于任何商业用途。
+
+1. 上游代码出处：<https://github.com/libnoname/noname>；上游官网：<https://noname.pub>；上游协议：GPL-3.0。
+2. 依据上游《项目使用约定》与 GPL-3.0 第 4–5 条：打包、二次分发保留代码出处，不用于商业用途；基准版本与官方归档均保留原 LICENSE 与校验文件。
+3. 本项目全部角色立绘、场景美术、界面与牌面素材均为 AI 文生图生成，配音为 TTS 合成，BGM 与音效由 AI 音乐工具辅助创作；字体与第三方风格素材版权归原权利人所有，不因本项目开源而改变。
+4. 纯免费单机：无内购、无账号系统、无服务端、不接入任何真实支付；商店与模拟充值等界面仅为玩法体验，仅消耗游戏内虚拟学分 / 学券。
+
+如你认为任何素材侵犯了你的合法权益，请告知，我们将立即核查并下架处理。

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>v2 牌桌规范 · 逐项验收（引用 campus-skin.js 注入 CSS）</title>
+<style>html,body{margin:0;background:#221a12;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:"PingFang SC","Microsoft YaHei",sans-serif}</style>
+</head>
+<body>
+<div class="sgs-stage" id="stage">
+  <div class="hud-tl">
+    <div class="box"><div class="n">-18 ◇213</div><div class="r">第1轮</div><div class="t">00:27</div></div>
+    <span class="weather"><span class="ico">❄</span><span class="tx">道路结冰·暴</span></span>
+  </div>
+  <div class="hud-tr">
+    <span class="net">41 64<br>37K/s 4G<b>▮▮▮</b></span>
+    <span class="menu"><i></i><i></i><i></i><span>菜单</span></span>
+  </div>
+
+  <!-- 上方并排双敌：40% / 60%，等间距居中 -->
+  <div class="sgs-card seat-top-l" data-seat="top-l">
+    <img class="art" src="../../assets/char_lizhi/cc_fine_zhouyu.jpg" alt="">
+    <span class="faction" style="color:#4ec46e">吴</span>
+    <span class="role enemy">敌</span>
+    <span class="name">周律</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i></span>
+    <span class="foot">三</span>
+  </div>
+  <div class="sgs-card seat-top-r" data-seat="top-r">
+    <img class="art" src="../../assets/char_lizhi/cc_fine_sunquan.jpg" alt="">
+    <span class="faction" style="color:#4ec46e">吴</span>
+    <span class="role enemy">敌</span>
+    <span class="name">孙明</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i></span>
+    <span class="foot">二</span>
+  </div>
+  <!-- 左侧友 -->
+  <div class="sgs-card seat-left" data-seat="left">
+    <img class="art" src="../../assets/char_lizhi/cc_com_lvbu.jpg" alt="">
+    <span class="faction" style="color:#e8443a">群</span>
+    <span class="role ally">友</span>
+    <span class="name">吕强</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb off"></i></span>
+    <span class="foot">四</span>
+  </div>
+  <!-- 右侧（备用位，图二此位空，用 hidden 关掉；规范锚点仍在 DOM 可截图验证） -->
+
+  <!-- 我方右下：唯一红框 +1.06 + 卡外左侧技能标签 -->
+  <div class="sgs-card self seat-self" data-seat="self">
+    <img class="art" src="../../assets/char_lizhi/cc_shen_zhaoyun.jpg" alt="">
+    <span class="faction" style="color:#f0d774">群</span>
+    <span class="role ally">友</span>
+    <span class="name"><small>SP</small>常胜</span>
+    <span class="hp">5</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb off"></i></span>
+    <span class="equip">⚔ 连发教具 A♦</span>
+    <span class="foot">一</span>
+    <div class="sgs-skills">
+      <span class="sgs-skill main">应变</span>
+      <span class="sgs-skill trig">冲阵</span>
+    </div>
+    <div class="sgs-handinfo">
+      <span class="sort">整理手牌</span>
+      <span class="cnt">5<em>/4</em></span>
+    </div>
+  </div>
+
+  <!-- 中央打出的牌 + 来源小字 -->
+  <div class="sgs-played">
+    <span class="rank">2♣</span>
+    <span class="big">攻击</span>
+    <span class="band">基础</span>
+    <span class="src">由「应变」打出</span>
+  </div>
+  <!-- 阶段提示条 -->
+  <div class="sgs-hint">请选择一项发动<div class="bar"><i></i></div></div>
+  <!-- 按钮条 -->
+  <div class="sgs-btns">
+    <span class="sgs-btn">获得手牌</span>
+    <span class="sgs-btn">造成伤害</span>
+    <span class="sgs-btn cancel">取消</span>
+  </div>
+  <!-- 底部手牌 3:4 横排 -->
+  <div class="sgs-hand">
+    <div class="card"><span class="rk">A</span><span class="face sm">全场<br>突击</span><span class="typ">妙计</span><span class="pic"></span><span class="nm">妙计</span></div>
+    <div class="card"><span class="rk">A</span><span class="face sm">连发<br>教具</span><span class="typ">教具</span><span class="pic"></span><span class="nm gray">连发教具</span></div>
+    <div class="card"><span class="rk b">3</span><span class="face">闪避</span><span class="typ">基础</span><span class="pic"></span><span class="nm gray">闪避</span></div>
+    <div class="card sel"><span class="rk b">4</span><span class="face">闪避</span><span class="typ">基础</span><span class="pic"></span><span class="nm gray">闪避</span></div>
+    <div class="card"><span class="rk b">2</span><span class="face">攻击</span><span class="typ">基础</span><span class="pic"></span><span class="nm gray">攻击</span></div>
+  </div>
+</div>
+
+<script type="module">
+// 从产品文件读取真实注入的 CSS（证明验收的就是运行时那份，而非另写副本）
+const css = await (await fetch('../../campus-skin.js')).text();
+const a = css.indexOf('/*__V2_CSS_BEGIN__*/');
+const b = css.indexOf('/*__V2_CSS_END__*/');
+if (a < 0 || b < 0) { document.body.innerHTML = '<h2 style="color:#fff">CSS 标记未找到，无法验收</h2>'; }
+else {
+  const style = document.createElement('style');
+  style.textContent = css.slice(a, b);
+  document.head.appendChild(style);
+  // 锁定基准画布 1428px（cqw 基准），用 transform 整体缩放到视口，保证多分辨率比例不失真
+  const stage = document.getElementById('stage');
+  stage.style.width = '1428px';
+  stage.style.height = '660px';
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'width:1428px;height:660px;transform-origin:top left;';
+  stage.parentNode.insertBefore(wrap, stage);
+  wrap.appendChild(stage);
+  const fit = () => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.min(vw / 1428, vh / 660, 1);
+    wrap.style.transform = 'scale(' + s + ')';
+    wrap.style.marginLeft = ((vw - 1428 * s) / 2) + 'px';
+    wrap.style.marginTop = ((vh - 660 * s) / 2) + 'px';
+  };
+  fit(); window.addEventListener('resize', fit);
+  window.__v2 = { cssLen: (b-a), seats: [...stage.querySelectorAll('.sgs-card')].map(c => c.dataset.seat) };
+  document.title = 'v2 验收就绪';
+}
+</script>
+</body>
+</html>

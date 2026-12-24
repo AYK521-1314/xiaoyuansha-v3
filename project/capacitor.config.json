@@ -1,0 +1,8 @@
+{
+  "appId": "com.campus.clash",
+  "appName": "校园杀·课间对决",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

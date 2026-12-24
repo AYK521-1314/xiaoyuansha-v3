@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>校园杀 · 课间对决</title>
+<style>
+:root{
+  --gold:#f7d774;--gold-d:#c99a1f;--gold-l:#ffeaa8;--ink:#1a1206;--paper:#f6ecd2;
+  --line:rgba(247,215,116,.42);--line-soft:rgba(247,215,116,.18);
+  --panel:rgba(28,20,10,.82);--panel-2:rgba(18,13,7,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0805;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--paper);user-select:none}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#000}
+.bg{position:absolute;inset:0;background:url('assets/hall_hero.jpg') center center/cover no-repeat}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,5,2,.62) 0%,rgba(8,5,2,.05) 26%,rgba(8,5,2,0) 60%,rgba(8,5,2,.55) 100%),linear-gradient(90deg,rgba(8,5,2,.5),transparent 24%,transparent 74%,rgba(8,5,2,.5))}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 58% 46%,rgba(255,150,40,.18),transparent 46%)}
+/* 顶栏 */
+.topbar{position:absolute;left:0;top:0;width:100%;height:104px;display:flex;align-items:center;gap:20px;padding:0 34px;z-index:10;background:linear-gradient(180deg,rgba(6,4,2,.86),rgba(6,4,2,.28) 78%,transparent)}
+.player{display:flex;align-items:center;gap:14px;min-width:300px;cursor:pointer}
+.pavatar{width:74px;height:74px;border-radius:50%;padding:3px;border:2px solid var(--gold);box-shadow:0 0 16px rgba(247,215,116,.5);background:#1a1206;overflow:hidden}
+.pavatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pmeta .pname{font-size:25px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000;display:flex;align-items:center;gap:10px}
+.pmeta .psub{font-size:16px;color:#e8d9b6;margin-top:3px;text-shadow:0 1px 4px #000}
+.pmeta .psub b{color:var(--gold-l)}
+.res{display:flex;gap:14px;margin-left:auto}
+.resi{display:flex;align-items:center;gap:8px;min-width:150px;height:50px;padding:0 14px;background:rgba(10,7,3,.66);border:1px solid var(--line);border-radius:26px;cursor:pointer}
+.resi img{width:32px;height:32px;object-fit:contain}
+.resi b{font-size:22px;color:#fff;min-width:62px;text-align:right}
+.resi .plus{width:28px;height:28px;line-height:25px;text-align:center;font-size:22px;font-weight:800;color:var(--ink);background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-radius:50%}
+.topact{display:flex;gap:12px;margin-left:14px}
+.tabtn{height:50px;padding:0 22px;font-size:19px;font-weight:700;color:var(--gold-l);background:rgba(10,7,3,.66);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.tabtn.pay{color:#3a2400;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:transparent}
+/* 左侧竖排 */
+.leftbar{position:absolute;left:26px;top:150px;display:flex;flex-direction:column;gap:18px;z-index:10}
+.play{position:relative;width:118px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.play .dia{position:relative;width:96px;height:96px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:linear-gradient(145deg,rgba(40,28,12,.92),rgba(16,11,5,.92));box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 0 18px rgba(247,215,116,.12)}
+.play .dia>span{transform:rotate(-45deg);font-size:24px;font-weight:900;color:var(--gold-l);line-height:1.06;text-align:center;letter-spacing:2px}
+.play .sub{margin-top:12px;font-size:17px;color:#f0e2bd;text-shadow:0 2px 5px #000;font-weight:700}
+.play.main .dia{border-color:var(--gold);background:linear-gradient(145deg,rgba(120,70,16,.95),rgba(60,34,8,.95));box-shadow:0 0 26px rgba(255,170,50,.55),inset 0 0 22px rgba(255,190,80,.35)}
+.play.main .dia>span{color:#fff3cf;font-size:26px}
+/* 右侧竖排 */
+.rightbar{position:absolute;right:26px;top:132px;display:flex;flex-direction:column;align-items:flex-end;gap:16px;z-index:10}
+.showcase{position:relative;width:190px;height:268px;border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.7);cursor:pointer;background:#140d06}
+.showcase img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.showcase .stag{position:absolute;top:0;left:0;right:0;padding:5px 0;text-align:center;font-size:14px;color:#3a2400;font-weight:800;background:linear-gradient(180deg,var(--gold-l),var(--gold-d))}
+.showcase .sname{position:absolute;bottom:0;left:0;right:0;padding:12px 0 8px;text-align:center;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000;background:linear-gradient(0deg,rgba(8,5,2,.9),transparent)}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:230px}
+.mini{position:relative;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:10px;background:rgba(16,11,5,.8);cursor:pointer}
+.mini .ico{width:34px;height:34px;line-height:32px;text-align:center;font-size:18px;font-weight:800;color:var(--gold-l);border:1.5px solid var(--line);border-radius:50%}
+.mini .tx{font-size:14px;color:#efe0bb}
+/* 中部模式条 */
+.center{position:absolute;left:0;right:0;bottom:196px;display:flex;flex-direction:column;align-items:center;gap:16px;z-index:10}
+.modebar{display:flex;gap:8px;padding:8px;background:rgba(10,7,3,.62);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 22px rgba(0,0,0,.6)}
+.mtab{padding:12px 30px;font-size:23px;font-weight:800;color:#e9dab8;border-radius:10px;cursor:pointer;text-shadow:0 2px 5px #000;position:relative}
+.mtab.on{color:#3a2400;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));text-shadow:none;box-shadow:0 0 18px rgba(247,215,116,.6)}
+.mtab.locked{filter:grayscale(.7) brightness(.62);cursor:not-allowed}
+.lockLv{position:absolute;top:-14px;right:-8px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(180deg,#8a6b2a,#5a4210);border:1px solid var(--gold);padding:1px 7px;border-radius:9px;box-shadow:0 2px 6px #000;white-space:nowrap}
+.lockIc{position:absolute;top:-10px;left:-8px;font-size:15px;filter:none}
+.season{font-size:19px;color:#f0e2bd;text-shadow:0 2px 6px #000}
+.season b{color:var(--gold-l);font-size:24px}
+/* 跑马灯 */
+.ticker{position:absolute;left:26px;bottom:118px;display:flex;align-items:center;gap:10px;width:560px;height:44px;padding:0 14px;background:rgba(10,7,3,.72);border:1px solid var(--line);border-radius:22px;z-index:10;overflow:hidden}
+.ticker .horn{font-size:22px}
+.ticker .win{display:flex;gap:60px;font-size:16px;color:#efe0bb;white-space:nowrap;animation:marquee 16s linear infinite}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* 底部导航 */
+.nav{position:absolute;left:0;right:0;bottom:0;height:104px;display:flex;align-items:center;justify-content:space-around;padding:0 40px;z-index:10;background:linear-gradient(0deg,rgba(6,4,2,.96),rgba(6,4,2,.72) 70%,transparent);border-top:2px solid rgba(247,215,116,.28)}
+.navitem{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;cursor:pointer}
+.navitem .ico{width:54px;height:54px;line-height:50px;text-align:center;font-size:24px;font-weight:800;color:var(--gold-l);border:2px solid var(--line);border-radius:12px;background:rgba(28,20,10,.8)}
+.navitem .txt{font-size:18px;color:#efe0bb;font-weight:700;text-shadow:0 2px 5px #000}
+/* 通用锁角标（功能入口） */
+.locked-badge{position:absolute;top:-6px;right:-6px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(180deg,#8a6b2a,#5a4210);border:1px solid var(--gold);padding:1px 6px;border-radius:9px;box-shadow:0 2px 6px #000;white-space:nowrap;z-index:3}
+.ent-locked{filter:grayscale(.6) brightness(.7)}
+/* toast */
+.toast{position:absolute;left:50%;top:130px;transform:translateX(-50%) translateY(-14px);opacity:0;padding:14px 30px;font-size:20px;color:var(--gold-l);background:rgba(8,5,2,.94);border:1px solid var(--line);border-radius:12px;z-index:9000;pointer-events:none;transition:.25s;text-align:center;max-width:70%}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 功能页浮层 */
+.hallOv{position:absolute;inset:0;z-index:5000;display:none;flex-direction:column;background:linear-gradient(155deg,rgba(22,15,7,.98),rgba(12,8,4,.99))}
+.hallOv.on{display:flex}
+.hovHd{height:96px;flex:0 0 96px;display:flex;align-items:center;gap:24px;padding:0 40px;border-bottom:1px solid var(--line);background:rgba(8,5,2,.7)}
+.hovBack{font-size:21px;color:var(--gold-l);background:none;border:1px solid var(--line);border-radius:10px;padding:10px 22px;cursor:pointer}
+.hovTitle b{font-size:40px;color:var(--gold);letter-spacing:3px}
+.hovTitle span{font-size:18px;color:rgba(246,236,210,.6);margin-left:18px}
+.hovBody{flex:1;overflow:auto;padding:34px 56px}
+.hovBody::-webkit-scrollbar{width:10px}.hovBody::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:8px}
+.hpage{display:none}.hpage.on{display:block}
+.hpage h3{font-size:26px;color:var(--gold-l);margin-bottom:22px}
+/* ===== v2.2 学录（将灵底座）· 沿用 v2.1 场景底板 + 玻璃卡 + 字号阶梯 ===== */
+.xlWrap{max-width:1100px;margin:0 auto;padding:4px 8px 40px}
+.xlHero{padding:28px 32px;margin-bottom:18px;text-align:center}
+.xlHeroT{font-size:24px;letter-spacing:3px;color:var(--gold-l);margin-bottom:8px}
+.xlHeroN{font-size:56px;font-weight:900;letter-spacing:2px;color:var(--gold);line-height:1.1;text-shadow:0 2px 16px rgba(247,215,116,.35)}
+.xlHeroSub{font-size:24px;color:rgba(246,236,210,.8);margin-top:10px}
+.xlBar{height:14px;border-radius:999px;margin:16px auto 6px;max-width:720px;overflow:hidden;border:1.5px solid var(--gold);background:rgba(8,5,2,.75)}
+.xlBar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l))}
+.xlCols{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.xlCard{flex:1 1 380px;padding:22px 26px;max-height:440px;overflow:auto}
+.xlCard h4{font-size:32px;color:var(--gold-l);margin:0 0 16px;font-weight:800}
+.xlRow{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;font-size:24px;border-bottom:1px dashed rgba(247,215,116,.18)}
+.xlRow span{color:rgba(246,236,210,.9)}
+.xlRow b{color:var(--gold-l);font-weight:800;white-space:nowrap}
+.xlRow b.xlInc{color:#8ce0a0}.xlRow b.xlDec{color:#f0a07a}
+.xlNote{font-size:24px;line-height:1.6;color:rgba(246,236,210,.72);margin:18px 2px}
+.xlClear{margin-top:6px;padding:12px 34px;font-size:24px;font-weight:800;color:#3a2400;cursor:pointer;border-radius:999px;border:1.5px solid var(--gold-l);background:linear-gradient(180deg,var(--gold-l),var(--gold-d))}
+.xlClear:hover{filter:brightness(1.08)}
+.tip{margin-top:24px;font-size:17px;color:rgba(246,236,210,.6);line-height:1.7}
+.primary{display:block;margin:26px auto 0;min-width:280px;padding:16px 32px;font-size:22px;font-weight:800;color:var(--ink);background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border:none;border-radius:10px;cursor:pointer}
+.primary:disabled{background:rgba(246,236,210,.18);color:rgba(246,236,210,.5);cursor:default}
+/* 签到 */
+.ckGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.ckCell{padding:22px 10px;text-align:center;border:1px solid var(--line-soft);border-radius:16px;background:rgba(255,255,255,.03)}
+.ckCell.done{border-color:var(--gold-d);background:rgba(201,154,31,.16)}
+.ckCell.today{border-color:var(--gold);box-shadow:0 0 0 2px rgba(247,215,116,.4)}
+.ckDay{font-size:17px;color:rgba(246,236,210,.75)}
+.ckIco{width:60px;height:60px;margin:12px auto;line-height:60px;border-radius:50%;font-size:26px;font-weight:800;color:var(--gold);border:2px solid var(--gold);background:rgba(247,215,116,.1)}
+.ckAmt{font-size:17px}
+/* 任务/成就 */
+.tList{display:flex;flex-direction:column;gap:14px}
+.tRow,.aRow{display:flex;align-items:center;gap:22px;padding:20px 26px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.03)}
+.tInfo,.aInfo{flex:1;display:flex;flex-direction:column;gap:5px}
+.tInfo b,.aInfo b{font-size:21px}.tInfo span,.aInfo span{font-size:16px;color:rgba(246,236,210,.6)}
+.tRew,.aRep{font-size:18px;color:var(--gold);min-width:150px;text-align:right}
+.tBtn{min-width:120px;padding:11px 18px;font-size:18px;border-radius:9px;cursor:pointer;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:rgba(246,236,210,.6)}
+.tBtn.ready{color:var(--ink);background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border:none;font-weight:800}
+.tBtn.done{color:rgba(246,236,210,.5)}
+.aMedal{width:58px;height:58px;line-height:58px;text-align:center;font-size:30px;color:var(--gold);border:2px solid var(--gold);border-radius:50%;background:rgba(247,215,116,.08)}
+/* 书包 */
+.bagGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.bagCard{border:1px solid var(--line-soft);border-radius:16px;padding:24px;background:rgba(255,255,255,.03)}
+.bagHd{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.bagIco{width:44px;height:44px;line-height:42px;text-align:center;border-radius:50%;color:var(--gold);border:2px solid var(--gold);font-weight:800;font-size:20px}
+.bagBal{margin-left:auto;font-size:30px;font-weight:800;color:var(--gold)}
+.bagLeds{margin-top:14px;display:flex;flex-direction:column;gap:10px;max-height:200px;overflow:auto}
+.bagLed{display:flex;justify-content:space-between;font-size:17px;color:rgba(246,236,210,.75)}
+.bagLed .plus{color:#7fd8a0}.bagLed .minus{color:#e07a5f}
+/* 学阶 */
+.rankBox{display:flex;align-items:center;gap:36px;padding:32px 40px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);max-width:1000px}
+.rankMedal{width:170px;height:170px;flex:0 0 170px;line-height:170px;text-align:center;font-size:76px;color:var(--ink);background:linear-gradient(145deg,var(--gold-l),var(--gold-d));border-radius:50%;box-shadow:0 0 40px rgba(247,215,116,.4)}
+.rankInfo{flex:1}
+.rankInfo h2{font-size:44px;color:var(--gold-l);margin-bottom:8px}
+.rankInfo .rl{font-size:20px;color:rgba(246,236,210,.7);margin-bottom:18px}
+.expBar{height:22px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.4);overflow:hidden}
+.expBar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l));transition:width .4s}
+.expTxt{margin-top:10px;font-size:18px;color:var(--gold-l)}
+/* 通用卡片网格（招生/商店/珍藏/特权/班级） */
+.cardGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.ccard{border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;background:#140d06;cursor:pointer;position:relative;transition:.2s}
+.ccard:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.7)}
+.ccard img{width:100%;height:240px;object-fit:cover;object-position:top center;display:block}
+.ccard .lab{padding:12px;text-align:center;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(0deg,rgba(8,5,2,.95),transparent)}
+.ccard .own{position:absolute;top:8px;right:8px;padding:3px 10px;font-size:13px;font-weight:800;color:var(--ink);background:var(--gold-l);border-radius:8px}
+.ccard .cost{position:absolute;top:8px;left:8px;padding:3px 10px;font-size:13px;font-weight:800;color:#fff;background:rgba(10,7,3,.8);border:1px solid var(--line);border-radius:8px}
+/* 品质角标（普通/稀有/史诗/传说，与 assets 前缀及 quality.js 词表一一对应） */
+.ccard .qtag{position:absolute;left:8px;bottom:46px;padding:2px 9px;font-size:12px;font-weight:800;border-radius:7px;border:1px solid rgba(255,255,255,.18);color:#d9d3c4;background:rgba(8,5,2,.74);letter-spacing:1px}
+.ccard .qtag.rare{color:#8fc7ff;border-color:rgba(143,199,255,.55)}
+.ccard .qtag.epic{color:#d3a7ff;border-color:rgba(211,167,255,.55)}
+.ccard .qtag.legend{color:#ffe08a;border-color:rgba(255,224,138,.7);background:rgba(60,38,6,.82)}
+.infoRow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 24px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:12px;font-size:19px}
+.infoRow b{color:var(--gold-l)}
+.infoRow .ok{color:#7fd8a0}
+.infoRow .no{color:rgba(246,236,210,.4)}
+/* 设置 */
+.setRow{display:flex;align-items:center;justify-content:space-between;max-width:680px;padding:20px 4px;border-bottom:1px solid var(--line-soft);font-size:21px}
+.setRow input[type=checkbox]{width:30px;height:30px;accent-color:var(--gold-d)}
+.setBtn{padding:11px 20px;color:#ffd7cf;border:1px solid #c0392b;background:rgba(192,57,43,.15);border-radius:9px;cursor:pointer;font-size:18px}
+
+/* 学阶树 */
+.rankQ{width:34px;height:34px;margin-left:12px;vertical-align:middle;border-radius:50%;border:1px solid var(--gold);background:rgba(247,215,116,.12);color:var(--gold-l);font-family:inherit;font-size:19px;font-weight:900;cursor:pointer}
+.segPill{margin-left:14px;padding:4px 14px;border-radius:999px;font-size:17px;color:#2a1a04;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));vertical-align:middle}
+.seatPill{margin-left:10px;padding:4px 12px;border-radius:999px;font-size:15px;color:var(--gold-l);border:1px solid var(--line);vertical-align:middle}
+.honor{margin-left:28px;color:rgba(246,236,210,.78)}
+.honor b{color:var(--gold-l)}
+.expTxt b{color:#fff3cf}
+.rkRail{margin-top:24px;padding:20px 18px 16px;border:1px solid var(--line-soft);border-radius:18px;background:rgba(255,255,255,.025)}
+.rkSegRow{margin-bottom:14px}
+.rkSeg{text-align:center;font-size:15px;color:rgba(246,236,210,.62);letter-spacing:2px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.rkNodes{position:relative}
+.rkNodes::before{content:"";position:absolute;left:6%;right:6%;top:32px;height:3px;background:linear-gradient(90deg,var(--gold-d),rgba(247,215,116,.28));border-radius:2px}
+.rkNode{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 12px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(14,10,5,.88);text-align:center;min-height:152px}
+.rkNum{width:44px;height:44px;line-height:42px;border-radius:50%;font-size:20px;font-weight:900;color:var(--gold-l);border:2px solid var(--line);background:rgba(20,14,7,.9)}
+.rkName{font-size:17px;font-weight:800;color:#fff}
+.rkNode.cur{border-color:var(--gold);box-shadow:0 0 0 2px rgba(247,215,116,.32),0 0 24px rgba(247,215,116,.32);background:rgba(40,28,12,.94)}
+.rkNode.cur .rkNum{color:#2a1a04;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:#fff3cf}
+.rkNode.done .rkNum{color:#2a1a04;background:linear-gradient(180deg,#ffe9a8,#c99a1f);border-color:#ffe9a8}
+.rkNode.lock{filter:grayscale(.55) brightness(.72)}
+.rkChips{display:flex;flex-direction:column;gap:4px;align-items:center}
+.rkChips span{font-size:12px;padding:2px 8px;border-radius:8px;color:#ffe9a8;background:rgba(247,215,116,.1);border:1px solid rgba(247,215,116,.28);white-space:nowrap}
+.rkSeats{display:flex;gap:3px}
+.rkSeat{font-size:12px;padding:2px 5px;border-radius:7px;border:1px solid rgba(247,215,116,.35);color:rgba(246,236,210,.8);cursor:pointer;white-space:nowrap}
+.rkSeat.on{color:#2a1a04;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:transparent;font-weight:800}
+.rankTipBox{margin-top:16px;font-size:17px;line-height:1.8;color:rgba(246,236,210,.7)}
+/* 学阶说明弹窗（1.5 文案） */
+.rankHelp{position:absolute;inset:0;z-index:6000;display:none;align-items:center;justify-content:center;background:rgba(4,3,2,.72)}
+.rankHelp.on{display:flex}
+.rankHelpCard{width:820px;max-width:82%;padding:34px 40px;border-radius:18px;border:1.5px solid var(--gold);background:linear-gradient(160deg,rgba(34,24,11,.98),rgba(14,10,5,.99));box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.rankHelpCard h3{font-size:30px;color:var(--gold-l);margin-bottom:18px;letter-spacing:3px}
+.rankHelpCard p{font-size:21px;line-height:1.9;color:var(--paper)}
+.rankHelpCard .primary{margin-top:24px}
+/* 图鉴锁定与禁用 */
+.ccard.locked{cursor:not-allowed;border-color:rgba(246,236,210,.14)}
+.ccard.locked img{filter:grayscale(1) brightness(.3) contrast(1.05);transform:scale(1.02)}
+.ccard.locked:hover{transform:none;border-color:rgba(246,236,210,.2);box-shadow:none}
+.ccard.locked .lab{color:rgba(246,236,210,.45)}
+.lockMask{position:absolute;left:0;right:0;top:0;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(246,236,210,.85);font-size:17px;font-weight:700;letter-spacing:2px;background:radial-gradient(circle at 50% 45%,rgba(8,5,2,.2),rgba(8,5,2,.55))}
+.lockMask .lockIco{font-size:30px}
+.ccard .own.ban{background:#9c4a36;color:#ffe9d8}
+.cardFoot{margin-top:8px;display:flex;justify-content:center}
+.banBtn{padding:6px 16px;font-size:15px;font-weight:800;border-radius:8px;cursor:pointer;color:#ffe9a8;background:rgba(247,215,116,.1);border:1px solid rgba(247,215,116,.45);font-family:inherit}
+.banBtn.on{color:#2a1a04;background:linear-gradient(180deg,#ffb199,#e0533a);border-color:transparent}
+.banBtn.dis,.banBtn:disabled{opacity:.38;cursor:not-allowed}
+.banInfo{margin:-8px 0 18px;font-size:17px;color:rgba(246,236,210,.72);line-height:1.7}
+.banInfo b{color:var(--gold-l)}
+.ccard.gold{border-color:#ffd34d;box-shadow:0 0 0 2px rgba(255,211,77,.3),0 0 18px rgba(255,211,77,.38)}
+/* 竖屏旋转提示 */
+#rotateTip{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#1a1206,#070503 70%);align-items:center;justify-content:center;flex-direction:column;gap:26px;text-align:center;padding:30px}
+#rotateTip .rotIcon{width:110px;height:110px;border:4px solid var(--gold);border-radius:18px;position:relative;animation:rotHint 1.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
+#rotateTip .rotIcon::before{content:"";width:52px;height:84px;border:3px solid var(--gold-l);border-radius:8px}
+#rotateTip h2{font-size:30px;color:var(--gold-l);letter-spacing:2px}
+#rotateTip p{font-size:19px;color:#e8d9b6;line-height:1.7;max-width:340px}
+@keyframes rotHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotateTip{display:flex}}
+/* ===== 新手福利 / 首充（校园化，对照一将成名 图3-6、图13） ===== */
+.tabtn{position:relative}
+.tabtn .dot{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a78,#d92b1c);border:2px solid #1a1008;box-shadow:0 0 8px rgba(255,90,50,.85);display:none}
+.tabtn .dot.on{display:block}
+.wfOv{position:absolute;inset:0;z-index:6500;display:none;flex-direction:column;background:radial-gradient(circle at 52% 42%,#3a2312 0%,#1c1008 62%,#0c0704 100%)}
+.wfOv.on{display:flex}
+.wfHd{height:86px;flex:0 0 86px;display:flex;align-items:center;gap:24px;padding:0 34px;background:linear-gradient(180deg,rgba(8,5,2,.72),rgba(8,5,2,.12));border-bottom:1px solid rgba(247,215,116,.25)}
+.wfBack{font-size:20px;color:#ffe9a8;background:rgba(10,7,3,.55);border:1px solid var(--line);border-radius:10px;padding:10px 22px;cursor:pointer;font-family:inherit}
+.wfTitle{font-size:34px;font-weight:900;color:var(--gold-l);letter-spacing:4px;text-shadow:0 2px 8px #000}
+.wfTitle span{font-size:16px;font-weight:600;color:rgba(246,236,210,.6);letter-spacing:1px;margin-left:18px}
+.wfMain{flex:1;display:flex;gap:22px;padding:20px 34px 28px;min-height:0}
+.wfSide{flex:0 0 178px;display:flex;flex-direction:column;gap:12px}
+.wfTab{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid rgba(247,215,116,.2);background:rgba(28,18,9,.62);cursor:pointer;color:#e9d8b4;font-size:19px;font-weight:800}
+.wfTab .ic{width:40px;height:40px;line-height:38px;text-align:center;border-radius:50%;border:1.5px solid rgba(247,215,116,.45);color:var(--gold-l);font-size:19px;background:rgba(247,215,116,.08)}
+.wfTab.on{background:linear-gradient(90deg,rgba(160,104,28,.9),rgba(84,50,14,.82));border-color:var(--gold);color:#fff3cf;box-shadow:0 0 18px rgba(247,215,116,.28)}
+.wfTab.on .ic{color:#2a1a04;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:#fff3cf}
+.wfTab .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;line-height:20px;padding:0 5px;border-radius:11px;font-size:13px;font-weight:900;text-align:center;color:#fff;background:#d43a22;border:2px solid #2a1608;display:none}
+.wfTab.has-dot .badge{display:block}
+.wfPanel{flex:1;min-width:0;border-radius:16px;border:1.5px solid rgba(247,215,116,.55);background:linear-gradient(180deg,#f6ead0,#ecdcb9);box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;position:relative;color:#4a3418}
+.wfPage{position:absolute;inset:0;display:none;padding:20px 24px;overflow:auto;box-sizing:border-box}
+.wfPage.on{display:block}
+.wfPage::-webkit-scrollbar{width:8px}.wfPage::-webkit-scrollbar-thumb{background:#b78d4a;border-radius:6px}
+.wfH3{font-size:22px;font-weight:900;color:#6b3f14;letter-spacing:2px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.wfH3::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(180deg,#e0b552,#9a6b22)}
+.wfRow{display:flex;align-items:center;gap:16px;padding:12px 16px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(150,105,45,.25);background:linear-gradient(180deg,rgba(255,250,236,.72),rgba(240,222,186,.72))}
+.wfRow .ico{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;background:radial-gradient(circle at 35% 30%,#8d6cd8,#4a2c8f);border:2px solid #d8c38a;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.wfRow .ico.gold{background:radial-gradient(circle at 35% 30%,#ffd76e,#b07812)}
+.wfRow .ico.green{background:radial-gradient(circle at 35% 30%,#8fd88a,#2f7a3a)}
+.wfRow .info{flex:1;min-width:0}
+.wfRow .info b{display:block;font-size:18px;color:#4a2f10;font-weight:800}
+.wfRow .info span{display:block;font-size:14px;color:#8a6a3c;margin-top:2px}
+.wfProg{font-weight:800;color:#a8641a}
+.wfBtn{padding:8px 20px;min-width:96px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid #c99a4a;background:linear-gradient(180deg,#fbe7b4,#d9ae62);color:#5a3410}
+.wfBtn.ready{background:linear-gradient(180deg,#ffd978,#d99a1f);border-color:#fff0b8;color:#3a2004;box-shadow:0 3px 10px rgba(180,120,20,.4)}
+.wfBtn.done,.wfBtn.lock{background:#e6dac1;color:#a08a66;border-color:#cdbb98;cursor:default}
+.wfGrowth{display:flex;gap:22px;height:calc(100% - 60px);min-height:520px}
+.wfHeroCard{position:relative;flex:0 0 250px;border-radius:14px;overflow:hidden;border:2px solid rgba(201,154,74,.7);box-shadow:0 8px 22px rgba(80,50,10,.35);background:#2a1a0c}
+.wfHeroCard img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.wfHeroTag{position:absolute;left:10px;top:12px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:8px;background:linear-gradient(180deg,rgba(40,25,10,.88),rgba(16,10,4,.9));border:1px solid rgba(247,215,116,.5)}
+.wfHeroTag .q{font-size:12px;font-weight:900;padding:1px 7px;border-radius:6px;color:#2a1a04;background:linear-gradient(180deg,#ffd978,#d99a1f)}
+.wfHeroTag b{writing-mode:vertical-rl;text-orientation:upright;font-size:16px;letter-spacing:2px;color:#fff3cf;white-space:nowrap}
+.wfHeroTag.epic .q{background:linear-gradient(180deg,#e3b6ff,#9b5de5);color:#200c33}
+.wfHeroTag.legend .q{background:linear-gradient(180deg,#ffd978,#e0602a);color:#fff}
+.wfRight{flex:1;min-width:0}
+.wfProgressBox{padding:13px 18px;border-radius:12px;border:1px solid rgba(150,105,45,.3);background:linear-gradient(90deg,rgba(224,181,82,.35),rgba(255,244,220,.5));margin-bottom:14px;font-size:17px;font-weight:800;color:#6b3f14;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wfDays{display:flex;gap:8px;margin-bottom:14px}
+.wfDay{flex:1;text-align:center;padding:9px 0;border-radius:9px;border:1px solid rgba(150,105,45,.3);background:#e9d9b8;color:#7b5a2c;font-weight:800;font-size:16px;cursor:pointer}
+.wfDay.on{background:linear-gradient(180deg,#8a3a1c,#5c2110);color:#ffe9a8;border-color:#c99a4a}
+.wfDay.locked{opacity:.45}
+.wfScore{margin-top:10px;padding:14px 16px 10px;border-radius:12px;border:1px solid rgba(150,105,45,.3);background:rgba(255,248,235,.6)}
+.wfScoreBar{position:relative;height:8px;border-radius:4px;background:#d8c49c;margin:30px 14px 36px}
+.wfScoreBar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#c99a1f,#ffd76e)}
+.wfMile{position:absolute;top:-6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:2px solid #b78d4a;background:#f6ead0;box-sizing:border-box}
+.wfMile.reached{border-color:#c99a1f;background:linear-gradient(180deg,#ffe9a8,#e0b552)}
+.wfMile.claimed{background:linear-gradient(180deg,#8fd88a,#2f7a3a);border-color:#245e2c}
+.wfMileLbl{position:absolute;top:-25px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#7b5a2c;white-space:nowrap}
+.wfMileRw{position:absolute;bottom:-31px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#8a4c12;white-space:nowrap;text-align:center}
+.wfLoginWrap{display:flex;gap:20px;height:100%}
+.wfLoginBig{flex:1;min-width:0;display:flex;flex-direction:column}
+.wfLoginBody{flex:1;display:flex;gap:18px;min-height:0}
+.wfLoginArt{flex:0 0 290px;border-radius:14px;overflow:hidden;border:2px solid rgba(201,154,74,.7);position:relative;box-shadow:0 8px 22px rgba(80,50,10,.35)}
+.wfLoginArt img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.wfLoginTitle{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px}
+.wfLoginTitle h2{font-size:46px;font-weight:900;color:#8a2f12;letter-spacing:4px;line-height:1.15;text-shadow:0 2px 0 rgba(255,230,160,.7)}
+.wfLoginTitle p{margin-top:16px;font-size:19px;color:#6b3f14;font-weight:700;line-height:1.7}
+.wfLoginTitle p b{color:#b03a12}
+.wfLoginDays{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px;flex:0 0 auto}
+.wfLdCard{position:relative;text-align:center;padding:7px 5px 8px;display:flex;flex-direction:column;border-radius:10px;border:1px solid rgba(150,105,45,.35);background:linear-gradient(180deg,#fbf2df,#eddbb8);cursor:pointer}
+.wfLdCard .d{font-size:14px;font-weight:900;color:#7b5a2c}
+.wfLdCard .rw{margin-top:5px;font-size:13px;font-weight:800;color:#5a3410;line-height:1.25;min-height:30px}
+.wfLdCard .st{margin-top:4px;font-size:11px;font-weight:800;color:#a08a66}
+.wfLdCard.ready{border-color:#d99a1f;box-shadow:0 0 0 2px rgba(217,154,31,.3);background:linear-gradient(180deg,#fff4cf,#f2d896)}
+.wfLdCard.ready .st{color:#b03a12}
+.wfLdCard.done{background:#e9dec7;color:#a08a66}
+.wfLdCard.done .st{color:#2f7a3a}
+.wfSpecial{display:flex;gap:22px;height:calc(100% - 48px);min-height:470px}
+.wfSpCard{flex:1;position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(201,154,74,.7);box-shadow:0 8px 22px rgba(80,50,10,.35);background:#1e1208}
+.wfSpCard img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.wfSpCard .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,2,0) 42%,rgba(10,6,2,.78) 100%)}
+.wfSpCard .tag{position:absolute;left:14px;top:16px;display:flex;align-items:center;gap:8px}
+.wfSpCard .tag .q{font-size:14px;font-weight:900;padding:2px 10px;border-radius:7px;color:#2a1a04;background:linear-gradient(180deg,#ffd978,#d99a1f)}
+.wfSpCard .tag.epic .q{background:linear-gradient(180deg,#e3b6ff,#9b5de5);color:#200c33}
+.wfSpCard .tag b{font-size:18px;color:#fff3cf;text-shadow:0 2px 6px #000}
+.wfSpCard .foot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 16px;text-align:center}
+.wfSpCard .foot p{font-size:15px;color:#ffe9c8;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #000;margin-bottom:10px}
+.wfSpCard .foot p b{color:#ffd76e}
+.wfSend{display:flex;gap:22px;height:calc(100% - 60px);min-height:500px}
+/* 首充有礼 */
+.fpOv{position:absolute;inset:0;z-index:7000;display:none;background:radial-gradient(circle at 62% 46%,#1d2c4a 0%,#0e1626 48%,#060a12 100%)}
+.fpOv.on{display:block}
+.fpBgArt{position:absolute;left:-2%;top:0;bottom:0;width:46%;background:url('assets/char_scene/cc_fine_ganning.jpg') 50% 18%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 100%);mask-image:linear-gradient(90deg,#000 58%,transparent 100%)}
+.fpBgArt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,18,.25),rgba(6,10,18,.05) 40%,rgba(6,10,18,.72) 100%)}
+.fpClose{position:absolute;right:26px;top:22px;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(247,215,116,.6);background:rgba(10,14,22,.6);color:#ffe9a8;font-size:26px;line-height:44px;text-align:center;cursor:pointer;z-index:5;font-family:inherit}
+.fpLeftTag{position:absolute;left:46px;top:24%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;border-radius:10px;background:linear-gradient(180deg,rgba(28,20,10,.8),rgba(10,8,4,.86));border:1px solid rgba(247,215,116,.55)}
+.fpLeftTag .q{font-size:14px;font-weight:900;padding:2px 10px;border-radius:6px;color:#2a1a04;background:linear-gradient(180deg,#ffd978,#d99a1f)}
+.fpLeftTag b{writing-mode:vertical-rl;text-orientation:upright;font-size:22px;letter-spacing:3px;color:#fff3cf;text-shadow:0 2px 6px #000}
+.fpLeftBtn{position:absolute;left:46px;bottom:70px;z-index:4;padding:10px 24px;border-radius:8px;border:1px solid rgba(247,215,116,.65);background:rgba(12,20,36,.82);color:#ffe9a8;font-weight:800;font-size:17px;cursor:pointer;font-family:inherit}
+.fpRight{position:absolute;left:35%;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 30px 26px;z-index:3}
+.fpTitle{font-size:82px;font-weight:900;letter-spacing:8px;line-height:1;background:linear-gradient(180deg,#fff6d0 0%,#ffd978 42%,#d58f1e 72%,#8a4c12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));transform:rotate(-3deg) skewX(-4deg);font-family:"STKaiti","KaiTi","PingFang SC",serif}
+.fpSub{margin-top:10px;font-size:16px;color:#e9d9b4;letter-spacing:2px;font-weight:700}
+.fpStrip{display:flex;gap:12px;margin-top:22px;padding:16px 18px;width:100%;max-width:920px;justify-content:center;box-sizing:border-box;border-radius:12px;background:linear-gradient(180deg,rgba(24,38,64,.86),rgba(12,20,36,.92));border:1.5px solid rgba(247,215,116,.6);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.fpDay{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;border:1px solid rgba(247,215,116,.35);background:rgba(10,16,28,.55)}
+.fpDay .vlab{display:flex;justify-content:center;align-items:center;padding:8px 7px;background:linear-gradient(180deg,#f6dfae,#c99a52);color:#3a2408;font-size:13px;font-weight:900;writing-mode:vertical-rl;letter-spacing:2px;white-space:nowrap}
+.fpDay .box{display:flex;align-items:center;gap:10px;padding:9px 10px;min-width:176px;flex:1}
+.fpDay .box img{width:62px;height:62px;border-radius:8px;object-fit:cover;object-position:50% 20%;border:1.5px solid rgba(247,215,116,.55);flex:0 0 62px}
+.fpDay .box .ico{width:62px;height:62px;flex:0 0 62px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#2a1a04;background:radial-gradient(circle at 35% 30%,#ffe3a0,#d09a2a);border:1.5px solid rgba(247,215,116,.7)}
+.fpDay .box .txt{display:flex;flex-direction:column;gap:4px}
+.fpDay .box .txt b{font-size:14px;color:#ffe9a8;font-weight:800;line-height:1.25}
+.fpDay .box .txt span{font-size:12px;color:#cfc3a6}
+.fpDay .getbtn{width:56px;margin:0;padding:0;font-size:12px;line-height:1.2;font-weight:900;border:none;border-left:1px solid rgba(247,215,116,.35);background:linear-gradient(180deg,#ffe9a8,#d99a1f);color:#3a2004;cursor:pointer;font-family:inherit;white-space:normal}
+.fpDay .getbtn.lock{background:rgba(246,236,210,.08);color:rgba(246,236,210,.45);cursor:default}
+.fpDay .getbtn.done{background:linear-gradient(180deg,#a9d99d,#3f8a4a);color:#10300f;cursor:default}
+.fpBenefit{margin-top:16px;display:flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:linear-gradient(90deg,rgba(12,22,40,.92),rgba(26,42,72,.86));border:1px solid rgba(247,215,116,.45);color:#ffe9c8;font-size:15px;font-weight:800;white-space:nowrap}
+.fpBenefit span{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:rgba(247,215,116,.14);border:1px solid rgba(247,215,116,.35);font-size:13px;color:#ffe9a8}
+.fpMainBtn{margin-top:18px;min-width:300px;padding:14px 40px;border-radius:999px;border:1.5px solid #fff0b8;background:linear-gradient(180deg,#ffe9a8 0%,#f0c056 45%,#c58a1c 100%);color:#3a2004;font-weight:900;font-size:24px;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 24px rgba(247,215,116,.3)}
+.fpMainBtn.done{background:linear-gradient(180deg,#a9d99d,#3f8a4a);border-color:#e6f5df;color:#10300f;cursor:default}
+.fpNote{margin-top:10px;font-size:12px;color:rgba(246,236,210,.5)}
+.first-badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:900;color:#3a2004;background:linear-gradient(180deg,#ffe9a8,#e0b03a);vertical-align:middle;box-shadow:0 0 10px rgba(247,215,116,.5)}
+.pavatar.paid{border-color:#ffe08a;box-shadow:0 0 22px rgba(255,208,90,.85),0 0 0 2px rgba(255,240,190,.6)}
+
+/* ===== v1.0.20 高级感改版：AG 免费生图底板 + 书法大标题 + 大字号（文字/交互全部 UI 层叠） ===== */
+.wfHd{height:96px;flex:0 0 96px}
+.wfTitle{font-size:42px}
+.wfTitle span{font-size:19px}
+.wfBack{font-size:23px;padding:12px 26px}
+.wfMain{padding:22px 38px 30px;gap:26px}
+.wfSide{flex:0 0 196px;gap:14px}
+.wfTab{font-size:22px;padding:16px 14px}
+.wfTab .ic{width:48px;height:48px;line-height:46px;font-size:22px}
+.wfTab .badge{min-width:26px;height:26px;line-height:24px;font-size:15px}
+.wfPanel{border-radius:18px;border:2px solid rgba(247,215,116,.7);background:#2a1a0c;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+.wfPage{padding:22px 28px;background-size:cover;background-position:center}
+#wf-growth,#wf-send{background-image:url('assets/ui/bg_wf_growth.jpg')}
+#wf-login{background-image:url('assets/ui/bg_wf_login.jpg')}
+#wf-seven{background-image:url('assets/ui/bg_wf_seven.jpg')}
+#wf-special{background-image:url('assets/ui/bg_wf_growth.jpg');background-position:50% 65%}
+.wfPage::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(30,16,6,.62) 0%,rgba(40,22,8,.30) 36%,rgba(255,240,210,.10) 62%,rgba(255,238,208,.22) 100%);pointer-events:none;z-index:0}
+.wfPage>*{position:relative;z-index:1}
+.wfBigTitle{font-family:"STKaiti","KaiTi","PingFang SC",serif;font-size:58px;font-weight:900;letter-spacing:6px;line-height:1.1;background:linear-gradient(180deg,#fff6d0 0%,#ffd978 42%,#d58f1e 72%,#8a4c12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.55))}
+.wfBigSub{margin-top:8px;font-size:18px;font-weight:700;color:#ffe9c8;line-height:1.75;text-shadow:0 1px 5px rgba(0,0,0,.85)}
+.wfBigSub b{color:#ffd76e}
+.wfPlate{border-radius:16px;border:2px solid rgba(217,176,98,.85);background:linear-gradient(180deg,rgba(255,247,229,.94),rgba(238,217,178,.92));box-shadow:0 14px 36px rgba(40,22,6,.45);padding:18px 22px;color:#4a3418}
+.wfH3{font-size:25px;color:#6b3f14}
+.wfRow{gap:18px;padding:13px 18px;margin-bottom:11px;border-color:rgba(180,130,60,.35);background:linear-gradient(180deg,rgba(255,250,238,.88),rgba(242,226,194,.88))}
+.wfRow .info b{font-size:20px}
+.wfRow .info span{font-size:16px}
+.wfBtn{font-size:17px;padding:10px 24px;min-width:112px}
+.wfGrowth{display:flex;gap:26px;height:100%;align-items:stretch}
+.wfHeroCard{flex:0 0 300px;border-radius:16px;border:2.5px solid rgba(222,178,102,.85)}
+.wfHeroTag{left:12px;top:14px;padding:10px 8px}
+.wfHeroTag .q{font-size:15px}
+.wfHeroTag b{font-size:19px}
+.wfQuality{position:absolute;right:14px;bottom:12px;font-family:"STKaiti","KaiTi",serif;font-size:40px;font-weight:900;color:#fff3cf;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(255,215,120,.6)}
+.wfRight{flex:1;min-width:0}
+.wfProgressBox{font-size:19px;padding:14px 20px}
+.wfDays{gap:10px;margin-bottom:14px}
+.wfDay{font-size:18px;padding:11px 0;border-radius:10px;background:linear-gradient(180deg,rgba(255,246,226,.92),rgba(232,208,166,.92));color:#7b5a2c}
+.wfDay.on{background:linear-gradient(180deg,#8a3a1c,#5c2110);color:#ffe9a8}
+.wfScore{padding:16px 18px 12px}
+.wfScoreBar{height:10px;margin:34px 18px 40px}
+.wfMile{width:24px;height:24px}
+.wfMileLbl{font-size:14px;top:-28px}
+.wfMileRw{font-size:12px;bottom:-34px}
+.wfLoginWrap{gap:24px;height:100%}
+.wfLoginArt{flex:0 0 320px;border:none;border-radius:14px;box-shadow:0 12px 34px rgba(30,16,6,.5)}
+.wfLoginArt img{object-position:50% 12%}
+.wfLoginRight{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.wfLoginDays{width:100%;gap:10px;margin-top:22px}
+.wfLdCard{padding:9px 7px 10px;border-radius:12px;border:1.5px solid rgba(217,176,98,.8);background:linear-gradient(180deg,rgba(255,248,232,.96),rgba(238,216,176,.95))}
+.wfLdCard .d{font-size:17px}
+.wfLdCard .rw{font-size:15px;min-height:36px}
+.wfLdCard .st{font-size:13px}
+.wfSevenWrap{display:flex;gap:24px;height:100%}
+.wfSevenHero{flex:0 0 330px;position:relative;border-radius:16px;overflow:hidden;border:2.5px solid rgba(222,178,102,.85);box-shadow:0 12px 34px rgba(30,16,6,.5)}
+.wfSevenHero img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.wfSevenCalli{position:absolute;left:0;right:0;bottom:10px;text-align:center;padding:10px}
+.wfSevenCalli .wfBigTitle{font-size:52px}
+.wfSevenRight{flex:1;min-width:0;display:flex;flex-direction:column}
+.wfSpCard .tag .q{font-size:16px}
+.wfSpCard .tag b{font-size:22px}
+.wfSpCard .foot p{font-size:18px}
+.wfSend{gap:26px;height:calc(100% - 120px)}
+.fpOv{background:#0e1626 url('assets/ui/bg_fp_night.jpg') center/cover no-repeat}
+.fpOv::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,10,18,.55) 0%,rgba(8,12,22,.25) 30%,rgba(10,16,28,.45) 62%,rgba(8,12,22,.72) 100%);pointer-events:none}
+.fpBgArt{z-index:2}
+.fpClose{z-index:6}
+.fpRight{left:33%;z-index:3}
+.fpTitle{font-size:112px;letter-spacing:12px}
+.fpSub{font-size:23px;letter-spacing:3px}
+.fpStrip{max-width:1220px;margin-top:26px;padding:20px 24px;gap:18px}
+.fpDay .vlab{font-size:17px;padding:12px 9px;letter-spacing:3px}
+.fpDay .box{min-width:252px;gap:12px;padding:12px}
+.fpDay .box img,.fpDay .box .ico{width:74px;height:74px;flex:0 0 74px}
+.fpDay .box .txt b{font-size:18px;white-space:nowrap}
+.fpDay .box .txt span{font-size:14px;white-space:nowrap}
+.fpDay .getbtn{width:84px;font-size:14px;padding:0 4px}
+.fpBenefit{margin-top:20px;font-size:21px;padding:14px 26px;gap:12px}
+.fpBenefit span{font-size:17px;padding:3px 14px}
+.fpMainBtn{margin-top:22px;min-width:420px;padding:18px 72px;font-size:32px;letter-spacing:5px;background:url('assets/ui/ic_btn_gold.jpg') center/100% 100% no-repeat;border-color:#f7dfa0}
+.fpMainBtn.done{background:linear-gradient(180deg,#a9d99d,#3f8a4a);border-color:#e6f5df}
+.fpNote{font-size:16px;margin-top:12px}
+.fpLeftTag .q{font-size:17px}
+.fpLeftTag b{font-size:30px}
+.fpLeftBtn{font-size:22px;padding:13px 30px}
+
+/* ===== v1.0.21 二轮修正：沉浸感暗金玻璃化（透出全幅底板）+ 奖励图标逐格补齐；文字仍全部 UI 层叠 ===== */
+.wfPage::before{background:linear-gradient(100deg,rgba(16,8,3,.52) 0%,rgba(18,10,4,.20) 42%,rgba(12,6,2,.36) 100%)}
+.fpOv::before{background:radial-gradient(120% 100% at 50% 45%,rgba(6,10,18,.16) 0%,rgba(6,10,18,.50) 72%,rgba(4,6,12,.78) 100%)}
+.wfPanel{background:#170e07}
+.wfPlate{color:#f5e8c8;background:linear-gradient(180deg,rgba(30,20,10,.60),rgba(16,10,5,.72));border-color:rgba(222,178,102,.62);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,230,170,.18)}
+.wfH3{color:#ffd978}
+.wfRow{background:linear-gradient(180deg,rgba(255,230,180,.13),rgba(200,150,70,.10));border-color:rgba(217,176,98,.34)}
+.wfRow .info b{color:#fff3d8}
+.wfRow .info span{color:#d9c294}
+.wfProg{color:#ffd76e}
+.wfProgressBox{background:linear-gradient(90deg,rgba(224,181,82,.22),rgba(255,244,220,.10));border-color:rgba(217,176,98,.34);color:#ffe2a6}
+.wfDay{background:linear-gradient(180deg,rgba(255,236,196,.16),rgba(190,140,70,.14));color:#f0dcb4;border-color:rgba(217,176,98,.4)}
+.wfDay.on{background:linear-gradient(180deg,#a8542a,#6a2a12);color:#ffe9a8;border-color:#e8b56a}
+.wfScore{background:rgba(255,240,200,.10);border-color:rgba(217,176,98,.34)}
+.wfLdCard{background:linear-gradient(180deg,rgba(32,22,11,.62),rgba(18,12,6,.72));border-color:rgba(222,178,102,.62);color:#f5e8c8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.wfLdCard .d{color:#ffd978}
+.wfLdCard .rw{color:#f0dcb4}
+.wfLdCard .st{color:#c9b184}
+.wfLdCard.ready{border-color:#ffcf6e;box-shadow:0 0 22px rgba(255,190,70,.42),0 0 0 2px rgba(255,200,90,.28);background:linear-gradient(180deg,rgba(70,44,18,.78),rgba(42,26,10,.84))}
+.wfLdCard.ready .st{color:#ffd76e}
+.wfLdCard.done{opacity:.68}
+.wfLdCard.done .st{color:#9ed98f}
+.wfLdCard.hero{border-color:#ffd76e;box-shadow:0 0 26px rgba(255,190,70,.5)}
+.wfLoginTitle h2{color:#ffe9b8}
+.wfLoginTitle p{color:#e6d2a8}
+.wfLoginTitle p b{color:#ffd76e}
+.wfIcoTile{width:100%;height:76px;object-fit:cover;border-radius:10px;border:1.5px solid rgba(222,178,102,.65);box-shadow:0 4px 12px rgba(0,0,0,.45);display:block;background:#241708}
+.rwSlot{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;border-radius:12px;border:1px solid rgba(222,178,102,.42);background:rgba(255,225,170,.12);flex:0 0 auto}
+.rwSlot img{width:46px;height:46px;border-radius:9px;border:1.5px solid rgba(222,178,102,.6);object-fit:cover;display:block}
+.rwSlot b{font-size:14px;color:#ffe2a6;font-weight:800;white-space:nowrap}
+.wfScoreBar{background:rgba(60,40,18,.7);height:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);margin:76px 34px 64px}
+.wfScoreBar>i{background:linear-gradient(90deg,#e0a92c,#ffd76e);box-shadow:0 0 14px rgba(255,200,90,.75)}
+.wfMile{width:22px;height:22px}
+.wfMileIco{position:absolute;bottom:19px;left:50%;transform:translateX(-50%);width:46px;height:46px;border-radius:10px;object-fit:cover;border:1.5px solid rgba(222,178,102,.68);box-shadow:0 5px 14px rgba(0,0,0,.5);background:#241708}
+.wfMile.reached .wfMileIco,.wfMile.claimed .wfMileIco{border-color:#ffd76e;box-shadow:0 0 16px rgba(255,200,90,.6)}
+.wfMile.top .wfMileIco{border-color:#ffe9a8;box-shadow:0 0 26px rgba(255,215,110,.95);width:52px;height:52px}
+.wfMileLbl{top:auto;bottom:-22px;font-size:13px;color:#ffd978}
+.wfMileRw{bottom:-44px;font-size:11px;color:#e0c896}
+.fpStrip{background:linear-gradient(180deg,rgba(20,32,54,.62),rgba(12,20,36,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fpDay{background:rgba(10,16,28,.5)}
+.fpDay .box{position:relative}
+.fpDay .box .ico{padding:0;overflow:visible;position:relative;background:#241708}
+.fpDay .box .ico>img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
+.fpDay .box img.fpCoinChip{position:absolute;right:-7px;bottom:-7px;width:32px;height:32px;flex:none;border-radius:9px;object-fit:cover;border:1.5px solid rgba(247,215,116,.8);box-shadow:0 3px 9px rgba(0,0,0,.55)}
+.fpBenefit{background:linear-gradient(90deg,rgba(12,22,40,.72),rgba(26,42,72,.66));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+
+/* ===== v1.0.22 界面可读性重做：字号阶梯 token + 按钮语言统一 + 裁切修复（文字/交互全部 UI 层叠） ===== */
+:root{
+  --fs-hero:52px; --fs-h1:36px; --fs-h2:30px; --fs-body:26px; --fs-aux:22px; --fs-nav:28px;
+  --btn-gold-a:#C9973F; --btn-gold-b:#9A6B22; --btn-gold-ring:#F0D18A;
+  --btn-sub-bg:rgba(58,42,20,.8); --btn-sub-ring:#8A7355;
+}
+/* —— A 全局字号阶梯（1920 基准，硬下限 aux 22px / 正文按钮 26px） —— */
+.pmeta .pname{font-size:var(--fs-h2)}
+.pmeta .psub{font-size:var(--fs-aux)}
+.resi b{font-size:var(--fs-body)}
+.resi .plus{font-size:var(--fs-body)}
+.tabtn{font-size:var(--fs-nav);height:56px;padding:0 26px}
+.play .dia>span{font-size:var(--fs-body)}
+.play .sub{font-size:var(--fs-aux)}
+.play.main .dia>span{font-size:var(--fs-h2)}
+.showcase .stag{font-size:var(--fs-aux);padding:8px 0}
+.showcase .sname{font-size:var(--fs-body);padding:14px 0 10px}
+.mini .ico{width:48px;height:48px;line-height:44px;font-size:var(--fs-body)}
+.mini .tx{font-size:var(--fs-aux)}
+.mtab{font-size:var(--fs-nav);padding:14px 32px}
+.lockLv{font-size:var(--fs-aux);top:-16px;right:-10px}
+.season{font-size:var(--fs-body)}
+.season b{font-size:var(--fs-h2)}
+.ticker .horn{font-size:var(--fs-body)}
+.ticker .win{font-size:var(--fs-aux);gap:70px}
+.navitem .ico{width:60px;height:60px;line-height:56px;font-size:var(--fs-body)}
+.navitem .txt{font-size:var(--fs-nav)}
+.locked-badge{font-size:var(--fs-aux)}
+.toast{font-size:var(--fs-body);padding:18px 36px}
+.hovBack{font-size:var(--fs-body);padding:14px 28px;min-height:56px}
+.hovTitle b{font-size:var(--fs-hero)}
+.hovTitle span{font-size:var(--fs-aux)}
+.hpage h3{font-size:var(--fs-h2)}
+.tip{font-size:var(--fs-aux)}
+/* 主按钮=金棕渐变+柔金内描边+外发光；次按钮/禁用=深棕半透明；禁亮黄 */
+.primary,.wfBtn,.fpMainBtn,.fpLeftBtn,.tBtn.ready,.rwBtn{
+  background:linear-gradient(180deg,var(--btn-gold-a),var(--btn-gold-b));
+  border:1px solid var(--btn-gold-ring);
+  color:#2a1a04;
+  box-shadow:0 0 12px rgba(240,209,138,.45),inset 0 1px 0 rgba(255,240,200,.55);
+}
+.primary:hover,.wfBtn:hover,.fpMainBtn:hover{filter:brightness(1.07)}
+.tBtn,.wfBtn[disabled],.primary[disabled],.banBtn{
+  background:var(--btn-sub-bg);border:1px solid var(--btn-sub-ring);color:#e8d5b0;
+  box-shadow:none;filter:none;
+}
+.primary{min-height:56px;font-size:var(--fs-body);padding:16px 36px;border-radius:14px}
+.ckDay{font-size:var(--fs-aux)}
+.ckIco{width:72px;height:72px;line-height:68px;font-size:var(--fs-h2)}
+.ckAmt{font-size:var(--fs-body)}
+.tRow,.aRow{min-height:64px;padding:20px 24px;gap:24px}
+.tInfo b,.aInfo b{font-size:var(--fs-body)}
+.tInfo span,.aInfo span{font-size:var(--fs-aux)}
+.tRew,.aRep{font-size:var(--fs-body);min-width:170px}
+.tBtn{min-width:140px;min-height:56px;padding:14px 22px;font-size:var(--fs-body);border-radius:12px}
+.aMedal{width:64px;height:64px;line-height:60px;font-size:var(--fs-h2)}
+.bagIco{width:52px;height:52px;line-height:48px;font-size:var(--fs-body)}
+.bagBal{font-size:var(--fs-h1)}
+.bagLed{font-size:var(--fs-aux)}
+.rankMedal{width:180px;height:180px;flex-basis:180px;line-height:180px}
+.rankInfo h2{font-size:var(--fs-hero)}
+.rankInfo .rl{font-size:var(--fs-body)}
+.expTxt{font-size:var(--fs-body)}
+.ccard .lab{font-size:var(--fs-body);padding:14px}
+.ccard .own,.ccard .cost{font-size:var(--fs-aux);padding:5px 12px}
+.ccard .qtag{font-size:var(--fs-aux);padding:4px 11px;bottom:52px}
+.infoRow{font-size:var(--fs-body);padding:20px 24px;min-height:64px}
+.setRow{font-size:var(--fs-body);padding:22px 6px}
+.setBtn{font-size:var(--fs-body);min-height:56px;padding:14px 24px}
+.rankQ{width:40px;height:40px;font-size:var(--fs-body)}
+.segPill{font-size:var(--fs-aux);padding:6px 16px}
+.seatPill{font-size:var(--fs-aux);padding:6px 14px}
+.rkSeg{font-size:var(--fs-aux)}
+.rkNum{width:52px;height:52px;line-height:48px;font-size:var(--fs-body)}
+.rkName{font-size:var(--fs-body)}
+.rkChips span{font-size:var(--fs-aux);padding:4px 10px}
+.rkSeat{font-size:var(--fs-aux);padding:4px 9px}
+.rankTipBox{font-size:var(--fs-aux)}
+.rankHelpCard h3{font-size:var(--fs-h1)}
+.rankHelpCard p{font-size:var(--fs-body)}
+.lockMask{font-size:var(--fs-aux)}
+.lockMask .lockIco{font-size:var(--fs-h1)}
+.banBtn{font-size:var(--fs-aux);min-height:48px;padding:10px 18px}
+.banInfo{font-size:var(--fs-aux)}
+#rotateTip h2{font-size:var(--fs-h1)}
+#rotateTip p{font-size:var(--fs-body)}
+/* —— 福利面板字号 —— */
+.wfBack{font-size:var(--fs-nav);min-height:56px;padding:14px 28px}
+.wfTitle{font-size:var(--fs-hero)}
+.wfTitle span{font-size:var(--fs-aux)}
+.wfTab{font-size:var(--fs-nav);padding:18px 16px}
+.wfTab .ic{width:52px;height:52px;line-height:48px;font-size:var(--fs-body)}
+.wfTab .badge{font-size:var(--fs-aux);min-width:30px;height:30px;line-height:28px}
+.wfH3{font-size:var(--fs-h2)}
+.wfRow{min-height:64px;padding:16px 24px;gap:20px}
+.wfRow .ico{width:56px;height:56px;flex-basis:56px;font-size:var(--fs-body)}
+.wfRow .info b{font-size:var(--fs-body)}
+.wfRow .info span{font-size:var(--fs-aux)}
+.wfBtn{min-height:56px;min-width:132px;padding:14px 26px;font-size:var(--fs-body);border-radius:12px}
+.wfHeroTag .q{font-size:var(--fs-aux);padding:3px 10px}
+.wfHeroTag b{font-size:var(--fs-body)}
+.wfProgressBox{font-size:var(--fs-body);padding:18px 24px}
+.wfDay{font-size:var(--fs-body);padding:14px 0}
+.wfMileLbl{font-size:var(--fs-aux);top:-32px}
+.wfMileRw{font-size:var(--fs-aux);bottom:-40px}
+.wfLoginTitle h2{font-size:var(--fs-hero)}
+.wfLoginTitle p{font-size:var(--fs-body)}
+.wfLdCard .d{font-size:var(--fs-body)}
+.wfLdCard .rw{font-size:var(--fs-aux);min-height:44px}
+.wfLdCard .st{font-size:var(--fs-aux)}
+.wfBigSub{font-size:var(--fs-body)}
+.wfSpCard .tag .q{font-size:var(--fs-aux)}
+.wfSpCard .tag b{font-size:var(--fs-h2)}
+.wfSpCard .foot p{font-size:var(--fs-body)}
+.rwSlot b{font-size:var(--fs-aux)}
+.rwSlot img{width:48px;height:48px}
+.wfScoreBar{height:16px}
+.wfMileIco{width:48px;height:48px}
+.wfMile.top .wfMileIco{width:56px;height:56px}
+/* —— 首充礼字号 + “支持6元”金棕胶囊（去黑夹黄三明治） —— */
+.fpTitle{font-size:96px}
+.fpSub{font-size:var(--fs-h2);margin-top:14px}
+.fpDay .vlab{font-size:var(--fs-aux);padding:10px 9px}
+.fpDay .box .ico{width:72px;height:72px;flex-basis:72px;font-size:var(--fs-h2)}
+.fpDay .box .txt b{font-size:var(--fs-body)}
+.fpDay .box .txt span{font-size:var(--fs-aux)}
+.fpDay .getbtn{width:72px;font-size:var(--fs-aux);padding:8px}
+.fpBenefit{font-size:var(--fs-body);padding:14px 24px}
+.fpBenefit span{font-size:var(--fs-aux);padding:4px 12px}
+.fpMainBtn{font-size:var(--fs-h2);min-height:64px;padding:18px 48px;min-width:340px;letter-spacing:3px;
+  background:linear-gradient(180deg,var(--btn-gold-a),var(--btn-gold-b));
+  border:1px solid var(--btn-gold-ring);
+  box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 16px rgba(240,209,138,.45),inset 0 1px 0 rgba(255,240,200,.55);
+  position:relative;overflow:visible;
+}
+/* 上下 8~16px 羽化过渡：一体化金棕胶囊顶部/底部渐隐 */
+.fpMainBtn::before,.fpMainBtn::after{content:"";position:absolute;left:8%;right:8%;height:12px;pointer-events:none}
+.fpMainBtn::before{top:-10px;background:linear-gradient(180deg,transparent,rgba(201,151,63,.35))}
+.fpMainBtn::after{bottom:-10px;background:linear-gradient(0deg,transparent,rgba(154,107,34,.35))}
+.fpMainBtn.done{background:linear-gradient(180deg,#7fae74,#3f7a48);border-color:#cfe8c4}
+.fpMainBtn.done::before{background:linear-gradient(180deg,transparent,rgba(127,174,116,.3))}
+.fpMainBtn.done::after{background:linear-gradient(0deg,transparent,rgba(63,122,72,.3))}
+.fpNote{font-size:var(--fs-aux);margin-top:14px}
+.fpClose{width:56px;height:56px;line-height:52px;font-size:var(--fs-h2)}
+.fpLeftTag .q{font-size:var(--fs-aux)}
+.fpLeftTag b{font-size:var(--fs-h1)}
+.fpLeftBtn{font-size:var(--fs-body);min-height:56px;padding:14px 30px}
+.first-badge{font-size:var(--fs-aux);padding:3px 12px}
+/* —— B 按钮裁切修复：弹性布局 + 底安全 padding≥24px + 禁裁切 + 高≥56px + 超高内部滚动按钮浮底 —— */
+.wfPanel{overflow:visible}
+.wfPage{overflow-y:auto;overflow-x:hidden;padding-bottom:28px}
+.wfPage.on{display:flex;flex-direction:column}
+.wfPage>*{flex-shrink:0}
+.fpOv .fpStrip{overflow:visible;padding-bottom:28px}
+.hpage{padding-bottom:32px}
+.rwSlot{padding:8px 16px 8px 8px}
+.rwSlot img{width:48px;height:48px}
+/* 福利奖励格 ≥48×48 */
+.wfRow .rw img,.wfRow .rwSlot img{width:48px;height:48px}
+
+
+/* ===== v1.0.22 学阶徽章树（弃黑块行）：全屏实景 + 蛇形圆徽章节点 + 双轨横幅；文字全部 UI 层叠 ===== */
+#hp-rank{margin:-34px -56px 0;height:920px;position:relative;overflow:hidden;border-radius:0}
+.rkScene{position:absolute;inset:0;background:url('assets/ui/rank_bg_clean.webp') center/cover no-repeat}
+.rkScene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,2,.42) 0%,rgba(10,6,2,.12) 30%,rgba(10,6,2,.18) 62%,rgba(8,5,2,.66) 100%)}
+.rkTop{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+.rkTop .rkTitle{font-size:var(--fs-h1);font-weight:900;color:#ffe9a8;letter-spacing:5px;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.rkTopChip{position:absolute;right:34px;top:16px;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 10px;border-radius:999px;
+  background:rgba(20,13,6,.82);border:1px solid rgba(247,215,116,.55);z-index:6;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.rkTopChip img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #f0d18a}
+.rkTopChip .tx{display:flex;flex-direction:column;line-height:1.2}
+.rkTopChip .tx small{font-size:var(--fs-aux);color:#c9b184}
+.rkTopChip .tx b{font-size:var(--fs-h2);color:#ffe9a8}
+/* 蛇形徽章树画布 */
+.rkCanvas{position:absolute;left:0;right:0;top:84px;height:620px;z-index:4}
+.rkLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rkNodeWrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;z-index:3}
+.rkBadge{width:80px;height:80px;border-radius:50%;object-fit:cover;display:block;
+  border:3px solid rgba(146,120,86,.85);background:#1a1206;
+  box-shadow:0 6px 18px rgba(0,0,0,.55);transition:transform .25s,filter .25s}
+.rkNodeWrap.done .rkBadge{border-color:#f0d18a;filter:saturate(1.05) brightness(1.04);
+  box-shadow:0 0 18px rgba(247,215,116,.55),0 6px 18px rgba(0,0,0,.55)}
+.rkNodeWrap.cur .rkBadge{border-color:#fff3cf;transform:scale(1.1);
+  box-shadow:0 0 26px rgba(255,220,120,.85),0 0 54px rgba(247,215,116,.4),0 8px 22px rgba(0,0,0,.6);
+  animation:rkBreathe 1.6s ease-in-out infinite}
+@keyframes rkBreathe{0%,100%{transform:scale(1.1)}50%{transform:scale(1.17)}}
+.rkNodeWrap.lock .rkBadge{filter:grayscale(.72) brightness(.55);border-color:#4a4038}
+.rkPlate{min-width:112px;padding:6px 14px;border-radius:10px;text-align:center;
+  background:linear-gradient(180deg,#4a3218,#33220f);border:1px solid #8a7355;
+  color:#ffe2a6;font-size:var(--fs-aux);font-weight:800;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.rkNodeWrap.cur .rkPlate{border-color:#f0d18a;color:#fff3cf;box-shadow:0 0 14px rgba(247,215,116,.4)}
+.rkNodeWrap.lock .rkPlate{opacity:.72}
+.rkPlate small{display:block;font-size:var(--fs-aux);opacity:.8;font-weight:600}
+/* 校务委员：三枚小徽章金框组 */
+.rkCouncil{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.rkCouncilRow{display:flex;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid #c9a45c;
+  background:rgba(22,15,7,.72);box-shadow:0 6px 20px rgba(0,0,0,.55)}
+.rkCouncilRow img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #f0d18a;background:#1a1206}
+.rkCouncil.lock .rkCouncilRow img{filter:grayscale(.72) brightness(.55);border-color:#4a4038}
+.rkCouncil.cur .rkCouncilRow img{border-color:#fff3cf;box-shadow:0 0 18px rgba(255,220,120,.7)}
+.rkCouncil.done .rkCouncilRow img{filter:saturate(1.05)}
+/* 顶阶大徽章 */
+.rkBig{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+.rkBig img{width:168px;height:168px;border-radius:50%;object-fit:cover;border:4px solid #f0d18a;background:#120b05;
+  box-shadow:0 0 34px rgba(255,215,120,.55),0 10px 28px rgba(0,0,0,.65)}
+.rkBig.lock img{filter:grayscale(.7) brightness(.55);border-color:#4a4038;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.rkBig.cur img{animation:rkBreathe 1.6s ease-in-out infinite}
+/* 底部横幅：当前阶 + 双轨进度 */
+.rkBanner{position:absolute;left:26px;right:26px;bottom:16px;height:196px;z-index:5;display:flex;align-items:center;gap:28px;
+  padding:18px 34px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(28,19,9,.88),rgba(14,9,4,.92));
+  border:1px solid rgba(222,178,102,.6);box-shadow:0 12px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,170,.16)}
+.rkBanner>img.rkBnPlate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
+.rkBanner .rkBnBadge{position:relative;width:120px;height:120px;border-radius:50%;object-fit:cover;flex:0 0 120px;
+  border:3px solid #f0d18a;box-shadow:0 0 22px rgba(247,215,116,.5)}
+.rkBanner .rkBnMain{position:relative;flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.rkBanner .rkBnName{display:flex;align-items:baseline;gap:16px}
+.rkBanner .rkBnName b{font-size:var(--fs-h1);color:#fff3cf;letter-spacing:2px}
+.rkBanner .rkBnName span{font-size:var(--fs-body);color:#d9c294}
+.rkBar{display:flex;align-items:center;gap:14px}
+.rkBar .lb{flex:0 0 92px;font-size:var(--fs-body);font-weight:800;color:#e8d5b0}
+.rkBar .tr{flex:1;height:22px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(247,215,116,.35);overflow:hidden}
+.rkBar .tr>i{display:block;height:100%;border-radius:12px;transition:width .4s}
+.rkBar.gold .tr>i{background:linear-gradient(90deg,#c8931f,#ffd76e);box-shadow:0 0 12px rgba(255,200,90,.6)}
+.rkBar.blue .tr>i{background:linear-gradient(90deg,#2c6fb0,#7fc4f2);box-shadow:0 0 12px rgba(110,180,240,.5)}
+.rkBar .vv{flex:0 0 360px;white-space:nowrap;text-align:right;font-size:var(--fs-aux);color:#cbb488}
+.rkBanner .rkBnState{position:relative;flex:0 0 260px;text-align:center;padding:16px 12px;border-radius:14px;
+  background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.4)}
+.rkBanner .rkBnState b{display:block;font-size:var(--fs-h2);color:#ffe9a8}
+.rkBanner .rkBnState span{font-size:var(--fs-aux);color:#d9c294}
+/* 节点权益浮层 */
+.rkNodeOv{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,3,8,.72)}
+.rkNodeOv.on{display:flex}
+.rkNodeCard{width:640px;max-width:86%;padding:32px 38px;border-radius:18px;border:1.5px solid var(--gold);
+  background:linear-gradient(160deg,rgba(34,24,11,.98),rgba(14,10,5,.99));box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.rkNodeCard h3{font-size:var(--fs-h1);color:var(--gold-l);margin-bottom:6px;letter-spacing:2px}
+.rkNodeCard .sub{font-size:var(--fs-body);color:#d9c294;margin-bottom:18px}
+.rkNodeCard .row{display:flex;justify-content:space-between;gap:18px;padding:12px 4px;border-bottom:1px solid var(--line-soft);font-size:var(--fs-body)}
+.rkNodeCard .row small{color:rgba(246,236,210,.6);font-size:var(--fs-aux)}
+.rkNodeCard .chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.rkNodeCard .chips span{font-size:var(--fs-aux);padding:6px 14px;border-radius:9px;color:#ffe9a8;background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.3)}
+.rkNodeCard .st{font-size:var(--fs-body);font-weight:800;margin:10px 0 4px}
+.rkNodeCard .st.ok{color:#9ed98f}.rkNodeCard .st.no{color:#e0a08a}
+.rkNodeCard .btnRow{display:flex;gap:16px;justify-content:flex-end;margin-top:20px}
+
+
+/* ===== v1.0.22 学伴图鉴详情页（对标一将成名学伴页结构；文字全部 UI 层叠） ===== */
+.ccard{transition:transform .16s,box-shadow .16s,outline-color .16s;outline:2px solid transparent;outline-offset:2px}
+.ccard:active{transform:scale(.96)}
+.ccard.picked{outline-color:#F0D18A;box-shadow:0 0 18px rgba(240,209,138,.55)}
+.heroOv{position:absolute;inset:0;z-index:6000;display:none;align-items:center;justify-content:center;background:rgba(4,3,8,.72);opacity:0;transition:opacity .22s}
+.heroOv.on{display:flex;opacity:1}
+.heroCard{width:1560px;max-width:94%;height:880px;max-height:92%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;
+  border:1.5px solid var(--gold);background:linear-gradient(160deg,#241708,#150d05);box-shadow:0 24px 70px rgba(0,0,0,.72);
+  transform:translateY(24px) scale(.98);transition:transform .22s}
+.heroOv.on .heroCard{transform:none}
+.heroHd{flex:0 0 320px;display:flex;gap:28px;padding:26px 32px;position:relative;overflow:hidden;
+  background:linear-gradient(100deg,rgba(30,19,8,.94) 0%,rgba(30,19,8,.55) 46%,rgba(30,19,8,.2) 100%)}
+.heroHd .art{position:absolute;right:0;top:0;bottom:0;width:56%;overflow:hidden}
+.heroHd .art img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.heroHd .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#241708 0%,rgba(36,23,8,.45) 30%,transparent 70%)}
+.heroHd .art.locked img{filter:grayscale(.9) brightness(.42)}
+.heroHd .meta{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:42%;margin-top:44px}
+.heroHd .qline{display:flex;align-items:center;gap:12px}
+.heroHd .qtag2{padding:6px 16px;border-radius:10px;font-size:var(--fs-aux);font-weight:900;letter-spacing:2px;
+  color:#2a1a04;background:linear-gradient(180deg,#ffd978,#d99a1f)}
+.heroHd .qtag2.legend{background:linear-gradient(180deg,#ffe9a8,#c9973f);box-shadow:0 0 14px rgba(255,215,120,.5)}
+.heroHd .qtag2.normal{background:linear-gradient(180deg,#cfc3a6,#8a7355);color:#241708}
+.heroHd h2{font-size:var(--fs-hero);color:#fff3cf;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.heroHd .duty{font-size:var(--fs-h2);color:#ffd978}
+.heroHd .subline{font-size:var(--fs-body);color:#d9c294}
+.heroClose{position:absolute;right:20px;top:18px;width:56px;height:56px;border-radius:50%;z-index:5;
+  border:1.5px solid rgba(247,215,116,.6);background:rgba(10,14,22,.72);color:#ffe9a8;font-size:var(--fs-h2);cursor:pointer;font-family:inherit}
+.heroBack{position:absolute;left:20px;top:18px;z-index:5;min-height:56px;padding:12px 26px;border-radius:12px;
+  border:1px solid var(--btn-sub-ring);background:var(--btn-sub-bg);color:#e8d5b0;font-size:var(--fs-body);cursor:pointer;font-family:inherit}
+.heroBd{flex:1;overflow-y:auto;padding:22px 32px 12px;display:flex;flex-direction:column;gap:18px}
+.heroBd::-webkit-scrollbar{width:10px}.heroBd::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:8px}
+.hSec{border:1px solid var(--line-soft);border-radius:14px;padding:18px 22px;background:rgba(255,240,200,.03)}
+.hSec h3{font-size:var(--fs-h2);color:var(--gold-l);margin-bottom:14px;letter-spacing:2px;display:flex;align-items:center;gap:12px}
+.hSec h3 .num{width:38px;height:38px;line-height:36px;text-align:center;border-radius:50%;font-size:var(--fs-aux);
+  background:rgba(247,215,116,.14);border:1px solid var(--gold-d);color:#ffe9a8}
+.skillRow{padding:14px 4px;border-bottom:1px solid var(--line-soft)}
+.skillRow:last-child{border-bottom:none}
+.skillRow .head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.skillRow .skName{font-size:var(--fs-h2);font-weight:900;color:#fff3cf}
+.skillRow .skType{padding:4px 12px;border-radius:8px;font-size:var(--fs-aux);font-weight:800;color:#ffe9a8;
+  background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.32)}
+.skillRow .skType.lock{color:#e0c896;background:rgba(138,115,85,.18);border-color:rgba(138,115,85,.5)}
+.skillRow .skType.awake{color:#ffd0a8;background:rgba(224,120,60,.16);border-color:rgba(224,120,60,.5)}
+.skillRow .skType.lord{color:#ffe9a8;background:rgba(201,151,63,.22);border-color:rgba(240,209,138,.55)}
+.skillRow .skDesc{font-size:var(--fs-body);line-height:1.75;color:#f0e2bd}
+.voiceRow{display:flex;align-items:center;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line-soft)}
+.voiceRow:last-child{border-bottom:none}
+.voiceRow .playBtn{flex:0 0 56px;width:56px;height:56px;border-radius:50%;border:1px solid var(--btn-gold-ring);
+  background:var(--btn-sub-bg);color:#e8d5b0;font-size:var(--fs-body);cursor:pointer;font-family:inherit}
+.voiceRow .playBtn:disabled{opacity:.45;cursor:default}
+.voiceRow .vtx{font-size:var(--fs-aux);line-height:1.7;color:#e8d5b0}
+.voiceRow .vtx b{color:#ffd978;font-size:var(--fs-aux)}
+.infoGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.infoGrid .cell{display:flex;justify-content:space-between;gap:16px;padding:12px 6px;border-bottom:1px solid var(--line-soft);font-size:var(--fs-body)}
+.infoGrid .cell small{color:rgba(246,236,210,.55);font-size:var(--fs-aux)}
+.infoGrid .cell b{color:#ffe2a6;text-align:right}
+.infoGrid .cell b.ok{color:#9ed98f}.infoGrid .cell b.no{color:#e0a08a}
+.heroFt{flex:0 0 96px;display:flex;align-items:center;gap:18px;justify-content:flex-end;padding:16px 32px;
+  border-top:1px solid var(--line-soft);background:rgba(12,8,3,.88)}
+.heroFt .hint{margin-right:auto;font-size:var(--fs-aux);color:#c9b184}
+
+
+/* ===== v1.0.22 逐界面比例重排：新人特惠 立绘:文字=4:6；送学伴 立绘:列表=3:7 ===== */
+.wfSpCard{display:flex;flex-direction:column;overflow:hidden}
+.wfSpCard>img{flex:0 0 40%;height:40%;object-fit:cover;object-position:50% 20%}
+.wfSpCard .shade{display:none}
+.wfSpCard .tag{position:static;margin:0;padding:12px 16px 0;background:none}
+.wfSpCard .foot{position:static;flex:1;padding:12px 16px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.wfSpCard .foot p{margin-bottom:0}
+.wfSend .wfHeroCard{flex:0 0 30%;max-width:30%}
+.wfSend .wfRight{flex:0 0 70%;max-width:70%}
+
+
+/* ===== v1.0.23 学阶树蛇形重排（对标官阶树版式；配色/背景/徽章素材全部沿用） ===== */
+/* 主干连线：亮绿实线(已达成) / 暗绿虚线(未达成)，转角 90° 直角，线宽一致（SVG 属性渲染，不用 CSS filter） */
+/* 节点名签统一尺寸 */
+.rkPlate{min-width:132px;padding:7px 16px}
+.rkBig .rkPlate{min-width:220px;font-size:var(--fs-body)}
+/* 校务委员组框：半透明金边矩形 + 顶部标题条，整框=单节点 */
+.rkCouncilBox{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:24px 22px 14px;border:2px solid #c9a45c;border-radius:16px;
+  background:rgba(22,15,7,.74);box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,170,.14)}
+.rkCouncilTitle{position:absolute;top:-17px;left:50%;transform:translateX(-50%);padding:4px 22px;white-space:nowrap;
+  border-radius:999px;background:linear-gradient(180deg,#4a3218,#33220f);border:1px solid #c9a45c;
+  font-size:var(--fs-aux);font-weight:900;color:#ffe2a6;letter-spacing:2px}
+.rkCouncil.lock .rkCouncilBox{border-color:#4a4038}
+.rkCouncil.cur .rkCouncilBox{border-color:#fff3cf;box-shadow:0 0 22px rgba(255,220,120,.6),0 8px 24px rgba(0,0,0,.55)}
+.rkSeats{display:flex;gap:8px}
+.rkSeat{font-size:var(--fs-aux);padding:4px 12px;border-radius:8px;color:#d9c294;background:rgba(247,215,116,.08);border:1px solid rgba(247,215,116,.22)}
+.rkSeat.on{color:#ffe9a8;border-color:#f0d18a;background:rgba(247,215,116,.18)}
+/* 底部横幅：右侧改金棕主按钮（升阶中/晋升） */
+.rkBanner .rkBnState{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:none;padding:0;flex:0 0 320px}
+.rkBnBtn{min-width:230px;min-height:64px;border-radius:14px;font-family:inherit;cursor:default;letter-spacing:4px;
+  font-size:var(--fs-h2);font-weight:900;color:#fff3cf;padding:12px 30px;
+  background:linear-gradient(180deg,#C9973F,#9A6B22);border:1px solid #F0D18A;
+  box-shadow:0 0 18px rgba(201,151,63,.4),inset 0 1px 0 rgba(255,230,170,.5)}
+.rkBnBtn.max{filter:saturate(1.1);box-shadow:0 0 26px rgba(255,215,120,.55),inset 0 1px 0 rgba(255,230,170,.5)}
+.rkBanner .rkBnState span{font-size:var(--fs-aux);color:#d9c294;text-align:center}
+
+/* ===== v1.0.23 学伴详情重排（对标学伴详情：左立绘满高 + 右信息分栏 + 最右竖排切换栏） ===== */
+.heroCard{width:86%;height:82%;flex-direction:column;gap:0;padding:0;position:relative}
+.heroTopBar{flex:0 0 64px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line-soft);background:rgba(12,8,3,.6)}
+.heroTopBar .heroBack{position:static;min-height:48px;padding:10px 22px}
+.heroTopBar .tt{font-size:var(--fs-h2);font-weight:900;color:#ffe9a8;letter-spacing:3px}
+.heroTopBar .heroClose{position:static;margin-left:auto;width:48px;height:48px;line-height:44px}
+.heroMain{flex:1;min-height:0;display:flex}
+.heroL{flex:0 0 38%;min-width:0;padding:22px 0 22px 26px;display:flex}
+.heroArtCard{position:relative;flex:1;border-radius:18px;overflow:hidden;cursor:pointer;
+  border:1.5px solid var(--gold);background:#1a1206;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.heroArtCard img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block;transition:filter .2s}
+.heroArtCard.locked img{filter:grayscale(.9) brightness(.42)}
+.heroArtCard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,6,2,.5) 0%,transparent 24%,transparent 62%,rgba(8,5,2,.82) 100%)}
+.heroArtTop{position:absolute;top:16px;left:18px;right:18px;z-index:2;display:flex;flex-direction:column;gap:4px}
+.heroArtTop b{font-size:var(--fs-h1);color:#fff3cf;letter-spacing:2px;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.heroArtTop span{font-size:var(--fs-body);color:#ffd978;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.heroArtBottom{position:absolute;bottom:16px;left:18px;right:18px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between}
+.hpRow{display:flex;gap:8px;margin-bottom:14px}
+.hpRow i{width:16px;height:16px;border-radius:50%;background:#67c23a;box-shadow:0 0 8px rgba(103,194,58,.7),inset 0 -2px 3px rgba(0,0,0,.35)}
+.hpRow i.off{background:rgba(110,120,100,.3);box-shadow:none}
+.heroQBig{padding:6px 20px;border-radius:999px;font-size:var(--fs-h2);font-weight:900;letter-spacing:4px;
+  color:#ff8a68;border:2px solid #ff8a68;background:rgba(26,8,4,.62);text-shadow:0 0 10px rgba(255,110,70,.4)}
+.heroSegChip{position:absolute;left:18px;bottom:76px;z-index:2;width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-aux);font-weight:900;color:#ffe9a8;
+  background:rgba(20,13,6,.85);border:2px solid #f0d18a;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.heroArtHint{position:absolute;top:16px;right:18px;z-index:2;font-size:var(--fs-aux);color:rgba(255,233,168,.85);
+  padding:6px 14px;border-radius:999px;background:rgba(10,6,2,.55);border:1px solid rgba(247,215,116,.35)}
+.heroR{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 20px 0 24px}
+.heroToolBar{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.heroToolBar .pill{padding:7px 16px;border-radius:999px;font-size:var(--fs-aux);font-weight:800;color:#ffe9a8;
+  background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.32);white-space:nowrap}
+.heroHorn{margin-left:auto;flex:0 0 56px;width:56px;height:56px;border-radius:50%;cursor:pointer;font-family:inherit;
+  border:1px solid var(--btn-gold-ring);background:var(--btn-sub-bg);color:#ffe9a8;font-size:var(--fs-h2)}
+.heroLocBar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:12px 18px;
+  border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,240,200,.03)}
+.heroLocBar .locTags{display:flex;gap:10px;flex-wrap:wrap}
+.heroLocBar .locTags span{font-size:var(--fs-aux);padding:5px 14px;border-radius:8px;color:#e0c896;
+  background:rgba(138,115,85,.16);border:1px solid rgba(138,115,85,.45)}
+.heroLocBar .heroRate{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.heroLocBar .heroRate span{font-size:var(--fs-aux);color:#c9b184}
+.heroLocBar .heroRate b{font-size:var(--fs-h2);color:#ffd978;letter-spacing:3px}
+.heroPane{flex:1;min-height:0;overflow-y:auto;display:none;margin-top:14px;padding-right:4px}
+.heroPane.on{display:block}
+.heroPane::-webkit-scrollbar{width:10px}.heroPane::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:8px}
+/* 技能卡片化 */
+#pane-skills .skillRow{border:1px solid var(--line-soft);border-radius:14px;background:rgba(10,6,2,.5);
+  padding:16px 20px;margin-bottom:14px}
+#pane-skills .skillRow:last-child{margin-bottom:0}
+#pane-skills .infoGrid{margin-top:14px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(10,6,2,.5);padding:6px 20px}
+/* 故事 / 配音面板 */
+.storyTxt{border:1px solid var(--line-soft);border-radius:14px;background:rgba(10,6,2,.5);
+  padding:22px 26px;font-size:var(--fs-body);line-height:1.9;color:#f0e2bd}
+.storyTxt b{color:#ffd978}
+/* 最右竖排切换栏：技能/故事/配音 */
+.heroTabs{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:0 14px 26px 0;margin-left:6px}
+.hTab{writing-mode:vertical-rl;letter-spacing:8px;min-height:128px;padding:18px 12px;border-radius:14px;cursor:pointer;
+  font-family:inherit;font-size:var(--fs-body);font-weight:900;color:#e8d5b0;
+  border:1px solid var(--btn-sub-ring);background:var(--btn-sub-bg)}
+.hTab.on{color:#fff3cf;border-color:#F0D18A;
+  background:linear-gradient(180deg,#C9973F,#9A6B22);box-shadow:0 0 16px rgba(201,151,63,.4)}
+
+/* ===== v1.0.24 全面对标一将成名：①全局二次放大 ②场景化铁律 ③五大系统重建（皮肤/背景沿用，只升级观感） ===== */
+:root{
+  --fs-hero:56px; --fs-h1:40px; --fs-h2:32px; --fs-body:28px; --fs-aux:24px; --fs-nav:32px;
+}
+/* ① 全局字号/尺寸二次放大（硬下限 24，正文按钮 28） */
+#hp-settings .setRow{margin-left:auto;margin-right:auto}
+#hp-settings{padding-top:110px}
+
+.hpage>h3{font-size:var(--fs-h1)}
+.tip,.hpage .tip{font-size:var(--fs-aux)}
+.ccard{min-width:216px}
+.ccard .nm{font-size:var(--fs-h2)}
+.ccard img{height:78%}
+.resi img{width:52px;height:52px}
+.resi b{font-size:var(--fs-h2)}
+.navitem .ico{width:64px;height:64px;line-height:60px;font-size:var(--fs-h2)}
+.tabtn{height:64px;padding:0 30px}
+.primary,.tBtn,.wfBtn{min-height:64px;font-size:var(--fs-body)}
+.mini .ico{width:56px;height:56px;line-height:52px}
+.sceneBg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sceneBg img{width:100%;height:100%;object-fit:cover;opacity:.5}
+.sceneBg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,2,.55),rgba(10,6,2,.25) 40%,rgba(10,6,2,.72))}
+.hpage{position:relative}
+.hpage>*:not(.sceneBg){position:relative;z-index:1}
+.glass{background:linear-gradient(180deg,rgba(30,20,8,.78),rgba(16,10,4,.82));border:1px solid rgba(240,209,138,.35);
+  border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.glassTitle{font-size:var(--fs-h2);font-weight:900;color:#ffd978;letter-spacing:2px}
+
+
+/* 超宽屏 UI 水平居中补偿：仅主界面布局，全屏遮罩不动 */
+#stage > .topbar,#stage > .leftbar,#stage > .rightbar,#stage > .center,#stage > .modebar,#stage > .season,#stage > .ticker{margin-left:var(--cx,0px)}
+</style>
+</head>
+<body>
+<div id="rotateTip">
+  <div class="rotIcon"></div>
+  <h2>请横屏体验</h2>
+  <p>校园杀 · 课间对决为横屏游戏<br>请将手机旋转至横屏，获得完整体验</p>
+</div>
+<div id="stage">
+  <div class="bg"></div><div class="glow"></div>
+
+  <div class="topbar">
+    <div class="player" id="player">
+      <div class="pavatar"><img src="assets/avatar.jpg" alt="头像"></div>
+      <div class="pmeta">
+        <div class="pname" id="pname">新同学</div>
+        <div class="psub">学阶 <b id="rankName">1阶 · 新生</b> · 学号 <span id="stuNo">—</span></div>
+      </div>
+    </div>
+    <div class="res" id="res"></div>
+    <div class="topact">
+      <button class="tabtn" data-hall="checkin">签到</button>
+      <button class="tabtn" id="welfareBtn" data-wf-open="1">新手福利<span class="dot" id="wfDot"></span></button>
+      <button class="tabtn" id="firstPayBtn" data-fp-open="1">会员<span class="dot" id="fpDot"></span></button>
+      <button class="tabtn" data-hall="settings">设置</button>
+      <button class="tabtn pay" data-hall="shop">商店</button>
+    </div>
+  </div>
+
+  <div class="leftbar" id="leftbar"></div>
+
+  <div class="rightbar">
+    <div class="showcase" id="showcase" data-hall="collection">
+      <div class="stag" id="showTag">本期主题</div>
+      <img id="showImg" src="assets/showcase.jpg" alt="展示学伴">
+      <div class="sname" id="showName">学伴</div>
+    </div>
+    <div class="minis" id="minis"></div>
+  </div>
+
+  <div class="center">
+    <div class="modebar" id="modebar"></div>
+    <div class="season">赛季剩余 <b>25</b> 天</div>
+  </div>
+
+  <div class="ticker"><span class="horn">📢</span><div class="win"><span>系统公告：欢迎来到校园杀 · 课间对决</span><span>完成每日签到，领取学分开局奖励</span><span>积累学灵提升学阶，解锁学伴池与选将框</span><span>系统公告：欢迎来到校园杀 · 课间对决</span><span>完成每日签到，领取学分开局奖励</span><span>积累学灵提升学阶，解锁学伴池与选将框</span></div></div>
+
+  <div class="nav" id="nav"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 功能页浮层 -->
+  <div class="hallOv" id="hallOv">
+    <div class="hovHd">
+      <button class="hovBack" id="hovBack">‹ 返回大厅</button>
+      <div class="hovTitle"><b id="hovTitle">功能</b><span id="hovSub"></span></div>
+    </div>
+    <div class="hovBody">
+      <div class="hpage" id="hp-checkin"><h3>7 日循环奖励 · 连续签到 <span id="ckStreak">0</span> 天</h3><div class="ckGrid" id="ckGrid"></div><button class="primary" id="ckBtn">签到领奖</button><p class="tip">每日签到领取学分与学灵，连续 7 天循环重置。学灵可提升学阶，解锁更多模式与功能。</p></div>
+      <div class="hpage" id="hp-tasks"><h3>学业任务 · 完成领学分与学灵</h3><div class="tList" id="taskList"></div></div>
+      <div class="hpage" id="hp-achievements"><h3>荣誉墙 · 达成条件领学灵奖励</h3><div class="tList" id="achList"></div></div>
+      <div class="hpage" id="hp-bag"><div class="sceneBg"><img src="assets/ui/bag_bg.webp" alt=""></div><h3>书包 · 货币余额与最近流水</h3><div class="bagGrid" id="bagGrid"></div></div>
+      <div class="hpage" id="hp-rank">
+        <div class="rkScene">
+          <div class="rkTop"><div class="rkTitle">学阶 · 学阶树与权益</div>
+            <div class="rkTopChip"><img id="rkTopBadge" src="assets/ui/badge_01_sun.png" alt=""><div class="tx"><small>当前总阶</small><b id="rkTopTier">1 阶</b></div></div>
+            <button class="rankQ" id="rankQBtn" data-rankhelp="1" title="学阶说明" style="position:absolute;left:34px;top:18px">?</button>
+          </div>
+          <div class="rkCanvas" id="rankTree"></div>
+          <div class="rkBanner" id="rankBox">
+            <img class="rkBnPlate" src="assets/ui/banner_plate.png" alt="">
+            <img class="rkBnBadge" id="rkBnBadge" src="assets/ui/badge_01_sun.png" alt="">
+            <div class="rkBnMain">
+              <div class="rkBnName"><b id="rkBnTitle">新生</b><span id="rkBnSub">小阶 1 / 38</span></div>
+              <div class="rkBar gold"><span class="lb">总学值</span><div class="tr"><i id="rkBarGold" style="width:0%"></i></div><span class="vv" id="rkGoldV">0 / 0</span></div>
+              <div class="rkBar blue"><span class="lb">将　灵</span><div class="tr"><i id="rkBarBlue" style="width:0%"></i></div><span class="vv" id="rkBlueV">0 / 0</span></div>
+            </div>
+            <div class="rkBnState"><button class="rkBnBtn" id="rkBnBtn" type="button">升阶中</button><span id="rkBnStateSub">双门槛达标自动升阶</span></div>
+          </div>
+          <div class="rkNodeOv" id="rkNodeOv"><div class="rkNodeCard" id="rkNodeCard"></div></div>
+        </div>
+        <p class="rankTipBox" id="rankTip">学阶 = 38 小阶 / 10 大阶单线递进；总学值（累计荣誉）只增不减，将灵为子资源池（上限 1,340 万）。点任意徽章节点可查看该阶所需门槛与解锁权益。</p>
+      </div>
+      <div class="hpage" id="hp-companions"><h3>学伴图鉴 · 已收录 <span id="compCount">0</span> 位</h3><div class="banInfo" id="compBanInfo"></div><div class="cardGrid" id="compGrid"></div></div>
+      <div class="hpage" id="hp-recruit"><div class="sceneBg"><img src="assets/ui/nx_hall_bg.webp" alt=""></div><h3>招生 · 消耗挑战券招募学伴</h3><div id="recruitBox"></div><button class="primary" id="recruitBtn">招募一位学伴（1 挑战券）</button><p class="tip">每次招募随机获得一位学伴，已拥有的学伴会转化为学分。招生可获得学灵，用于提升学阶。</p></div>
+      <div class="hpage" id="hp-shop"><h3>商店 · 用学分兑换物资</h3><div class="tList" id="shopList"></div></div>
+      <div class="hpage" id="hp-xuelu"><div class="sceneBg"><img src="assets/ui/rank_bg_clean.webp" alt=""></div><h3>学录 · 将灵底座</h3><div id="xueluRoot"></div></div>
+      <div class="hpage" id="hp-collection"><div class="sceneBg"><img src="assets/ui/zb_vault_bg.webp" alt=""></div><h3>珍藏 · 稀有学伴一览</h3><div class="cardGrid" id="collGrid"></div></div>
+      <div class="hpage" id="hp-privileges"><h3>学生会特权 · 学阶权益</h3><div id="privList"></div></div>
+      <div class="hpage" id="hp-settings"><div class="sceneBg"><img src="assets/ui/vip_hall_bg.webp" alt=""></div>
+        <h3>设置 · 本地设置与存档管理</h3>
+        <label class="setRow"><span>音效</span><input type="checkbox" checked></label>
+        <label class="setRow"><span>背景音乐</span><input type="checkbox" checked id="bgmToggle"></label>
+        <div class="setRow"><span>存档</span><button class="setBtn" id="resetBtn">清空存档并重载</button></div>
+        <p class="tip">设置与进度仅保存在本机。清空存档会删除学阶、学灵、货币与所有进度，且不可恢复。</p>
+      </div>
+    </div>
+  </div>
+  <!-- 新手福利（校园化：成长之路 / 七日任务 / 新手登录 / 新人特惠 / 送学伴） -->
+  <div class="wfOv" id="wfOv">
+    <div class="wfHd">
+      <button class="wfBack" id="wfBack">‹ 返回大厅</button>
+      <div class="wfTitle">新手福利 <span>成长之路 · 七日任务 · 新手登录 · 新人特惠 · 送学伴</span></div>
+    </div>
+    <div class="wfMain">
+      <div class="wfSide" id="wfSide">
+        <div class="wfTab on" data-wf-tab="growth"><span class="ic">路</span><b>成长之路</b><span class="badge"></span></div>
+        <div class="wfTab" data-wf-tab="seven"><span class="ic">七</span><b>七日任务</b><span class="badge"></span></div>
+        <div class="wfTab" data-wf-tab="login"><span class="ic">登</span><b>新手登录</b><span class="badge"></span></div>
+        <div class="wfTab" data-wf-tab="special"><span class="ic">惠</span><b>新人特惠</b><span class="badge"></span></div>
+        <div class="wfTab" data-wf-tab="send"><span class="ic">伴</span><b>送学伴</b><span class="badge"></span></div>
+      </div>
+      <div class="wfPanel" id="wfPanel">
+        <div class="wfPage on" id="wf-growth"></div>
+        <div class="wfPage" id="wf-seven"></div>
+        <div class="wfPage" id="wf-login"></div>
+        <div class="wfPage" id="wf-special"></div>
+        <div class="wfPage" id="wf-send"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 首充有礼（校园化，模拟充值不产生真实扣费） -->
+  <div class="fpOv" id="fpOv"></div>
+  <!-- 学阶说明弹窗（总规 1.5） -->
+  <div class="rankHelp" id="rankHelpOv">
+    <div class="rankHelpCard">
+      <h3>学阶说明</h3>
+      <p id="rankHelpTxt"></p>
+      <button class="primary" id="rankHelpClose">知道了</button>
+    </div>
+  </div>
+  <!-- v1.0.23 学伴详情页（左立绘满高 + 右信息分栏 + 最右竖排技能/故事/配音；数据驱动 companion_data.js） -->
+  <div class="heroOv" id="heroOv">
+    <div class="heroCard">
+      <div class="heroTopBar">
+        <button class="heroBack" id="heroBack">‹ 返回图鉴</button>
+        <span class="tt">学伴详情</span>
+        <button class="heroClose" id="heroClose">×</button>
+      </div>
+      <div class="heroMain">
+      <div class="heroL">
+        <div class="heroArtCard" id="heroArtCard" title="点击查看原画">
+          <img id="heroImg" src="" alt="立绘">
+          <div class="heroArtTop"><b id="heroName">—</b><span id="heroDuty">—</span></div>
+          <div class="heroSegChip" id="heroSegChip">新</div>
+          <div class="heroArtBottom">
+            <div class="hpRow"><i></i><i></i><i class="off"></i></div>
+            <span class="heroQBig" id="heroQ">稀有</span>
+          </div>
+          <div class="heroArtHint" id="heroArtHint">点击查看原画</div>
+        </div>
+      </div>
+      <div class="heroR">
+        <div class="heroToolBar">
+          <span class="pill" id="heroTag">常驻</span>
+          <span class="pill" id="heroQ2">稀有</span>
+          <button class="heroHorn" id="heroHorn" type="button" title="查看配音台词">♪</button>
+        </div>
+        <div class="heroLocBar">
+          <div class="locTags" id="heroLocTags"></div>
+          <div class="heroRate"><span>强度评级</span><b id="heroStars">★★★☆☆</b></div>
+        </div>
+        <div class="heroPane on" id="pane-skills">
+          <div id="heroSkills"></div>
+          <div class="infoGrid" id="heroInfo"></div>
+        </div>
+        <div class="heroPane" id="pane-story"><div class="storyTxt" id="heroStory"></div></div>
+        <div class="heroPane" id="pane-voice"><div id="heroVoices"></div></div>
+        <div class="heroFt">
+          <div class="hint" id="heroHint"></div>
+          <div id="heroActions"></div>
+        </div>
+      </div>
+      <div class="heroTabs">
+        <button class="hTab on" data-hpane="skills" type="button">技能</button>
+        <button class="hTab" data-hpane="story" type="button">故事</button>
+        <button class="hTab" data-hpane="voice" type="button">配音</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/bgm-player.js"></script>
+<script src="quality.js"></script>
+<script type="module">
+import { RANK_TIERS, RANK_STAGES, RANK_SEGMENTS, RANK_HELP, HONOR_GATE, SPIRIT_POOL_CAP, MAX_BOXES, BASE_BOXES, MIN_KEEP, SEASON_POOLS, ADV_POOLS, MATCH_MODES, migrateRank, rankInfo, addSpirit, defaultRank, 可禁用, 学阶加框数, 进阶池已解锁, toggleBan, banQuota, getBanned, assertRankInvariants } from './progression.js';
+import { COMPANIONS, COMPANION_BY_ID } from './companion_data.js';
+import { migrateXuelu, xueluView, recordSpirit, clearRecords } from './xuelu.js';
+
+/* ===== 适配 16:9 ===== */
+/* 全屏铺满：左上角锚定，按屏幕高度等比缩放，宽度随屏幕宽高比自然扩展，不锁死 1920 宽 */
+function fit(){var vw=innerWidth,vh=innerHeight,s=vh/1080,w=Math.ceil(vw/s),st=document.getElementById("stage");st.style.left="0";st.style.top="0";st.style.width=w+"px";st.style.height="1080px";st.style.transformOrigin="0 0";st.style.transform="scale("+s+")";document.documentElement.style.setProperty("--cx",((w-1920)/2)+"px");}
+addEventListener('resize',fit);fit();
+
+/* ===== BGM ===== */
+const BGM_LIST=['bgm_hall_main','bgm_hall_calm','bgm_hall_fresh','bgm_hall_lively','bgm_hall_event','bgm_hall_night'];
+let bgmIdx=0;
+function startBgm(){if(window.CCBgm)window.CCBgm.unlock();}
+function switchBgm(i){bgmIdx=((i% BGM_LIST.length)+BGM_LIST.length)%BGM_LIST.length;if(window.CCBgm)window.CCBgm.setTrack(BGM_LIST[bgmIdx]);}
+
+/* ===== 存档：单一事实源 ===== */
+const SKEY='cc_save_v2';
+function def(){return{
+  wallet:{credit:0,coin:0,voucher:1},
+  ledger:[],
+  flags:{checkin:{date:'',streak:0,lastDay:-1},guideDone:false},
+  rank:defaultRank(),
+  banned:{'1v1':[]},
+  tempOwned:[],
+  heroes:[],
+  checkinDay:-1,
+  taskDone:[],
+  achievements:[],
+  cosmetics:[],
+  stuNo:'',
+  stats:{matches:0,wins:0},
+  daily:{date:'',matches:0},
+  privilege:null,
+  welfare:null,
+  xuelu:{version:1,records:[]}
+}}
+function migrate(s){
+  const d=def();
+  s.wallet=Object.assign({},d.wallet,s.wallet||{});
+  s.ledger=s.ledger||[];
+  s.flags=Object.assign({},d.flags,s.flags||{});
+  s.flags.checkin=Object.assign({},d.flags.checkin,s.flags.checkin||{});
+  s.rank=Object.assign({},d.rank,s.rank||{});
+  migrateRank(s);
+  s.banned=(s.banned&&!Array.isArray(s.banned))?s.banned:{'1v1':[]};
+  if(!Array.isArray(s.banned['1v1']))s.banned['1v1']=[];
+  s.tempOwned=Array.isArray(s.tempOwned)?s.tempOwned:[];
+  if(typeof s.flags.guideDone!=='boolean')s.flags.guideDone=false;
+  s.heroes=s.heroes||[];
+  if(typeof s.checkinDay!=='number')s.checkinDay=-1;
+  s.taskDone=s.taskDone||[];s.achievements=s.achievements||[];s.cosmetics=s.cosmetics||[];
+  s.stuNo=s.stuNo||'';
+  s.stats=Object.assign({matches:0,wins:0},s.stats||{});
+  s.daily=Object.assign({date:'',matches:0},s.daily||{});
+  if(!s.privilege||typeof s.privilege!=='object')s.privilege={firstPaid:false,firstDate:'',claims:[false,false,false],extraBoxes:0,spiritRate:0,mark:false};
+  if(!Array.isArray(s.privilege.claims)||s.privilege.claims.length<3)s.privilege.claims=[!!(s.privilege.claims&&s.privilege.claims[0]),!!(s.privilege.claims&&s.privilege.claims[1]),!!(s.privilege.claims&&s.privilege.claims[2])];
+  if(typeof s.privilege.extraBoxes!=='number')s.privilege.extraBoxes=0;
+  if(typeof s.privilege.spiritRate!=='number')s.privilege.spiritRate=0;
+  const wd={firstDate:'',lastDate:'',loginDays:0,growth:{claimed:[]},seven:{},sevenSel:1,score:0,scoreClaimed:[],loginClaims:[],specialClaims:[],sendClaims:[]};
+  s.welfare=Object.assign(wd,s.welfare||{});
+  s.welfare.growth=Object.assign({claimed:[]},s.welfare.growth||{});
+  if(!Array.isArray(s.welfare.growth.claimed))s.welfare.growth.claimed=[];
+  if(!s.welfare.seven||typeof s.welfare.seven!=='object')s.welfare.seven={};
+  ['scoreClaimed','loginClaims','specialClaims','sendClaims'].forEach(function(k){if(!Array.isArray(s.welfare[k]))s.welfare[k]=[];});
+  migrateXuelu(s);
+  return s;
+}
+function load(){
+  try{const raw=localStorage.getItem(SKEY);if(raw)return migrate(JSON.parse(raw));}catch(e){}
+  try{localStorage.removeItem('cc_save_v1');}catch(e){}
+  return migrate(def());
+}
+function save(s){localStorage.setItem(SKEY,JSON.stringify(s));}
+function addExp(n){
+  const s=load();
+  let amt=n||0;
+  // 首充权益：学灵获取 +10%（只作用于大厅成长体系，不改牌局逻辑）
+  if(s.privilege&&s.privilege.spiritRate)amt=Math.round(amt*(1+s.privilege.spiritRate));
+  const r=recordSpirit(s,amt,'学灵成长');
+  save(s);
+  if(r.up){
+    const info=rankInfo(s);
+    setTimeout(()=>toast('学阶提升！晋升「'+info.name+'」'+info.level+'阶'),1200);
+  }
+  return r.up;
+}
+function addMoney(k,n,desc){
+  const s=load();s.wallet[k]=(s.wallet[k]||0)+n;
+  s.ledger.push({t:desc,k:k,v:(n>=0?'+':'')+n,d:new Date().toISOString()});
+  if(s.ledger.length>60)s.ledger=s.ledger.slice(-60);
+  save(s);
+}
+
+/* ===== 学伴数据（与内核校园化映射一致） ===== */
+const HEROES=[
+  /* 五虎学伴（新手引导发放） */
+  {k:'guanyu',n:'武道社长·秦武',t:'武道社长',im:'assets/char_lizhi/cc_fine_guanyu.jpg',r:'稀有',q:'rare',tag:'入学试炼'},
+  {k:'zhangfei',n:'篮球社长·郝勇',t:'篮球社长',im:'assets/char_lizhi/cc_fine_zhangfei.jpg',r:'稀有',q:'rare',tag:'入学试炼'},
+  {k:'zhaoyun',n:'学生会长·林胜',t:'学生会长',im:'assets/char_lizhi/cc_fine_zhaoyun.jpg',r:'稀有',q:'rare',tag:'入学试炼'},
+  {k:'machao',n:'田径队长·骆风',t:'田径队长',im:'assets/char_lizhi/cc_fine_machao.jpg',r:'稀有',q:'rare',tag:'入学试炼'},
+  {k:'huangzhong',n:'射箭社长·程远',t:'射箭社长',im:'assets/char_lizhi/cc_fine_huangzhong.jpg',r:'稀有',q:'rare',tag:'入学试炼'},
+  /* 赛季学伴池（1v1） */
+  {k:'caocao',n:'校长·苏正仁',t:'校长',im:'assets/char_lizhi/cc_fine_caocao.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'simayi',n:'教导主任·陈铁面',t:'教导主任',im:'assets/char_lizhi/cc_fine_simayi.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'xiahoudun',n:'体育委员·夏侯壮',t:'体育委员',im:'assets/char_lizhi/cc_fine_xiahoudun.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'zhangliao',n:'疾风队长·张锐',t:'疾风队长',im:'assets/char_lizhi/cc_fine_zhangliao.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'xuzhu',n:'纪律委员·许铁面',t:'纪律委员',im:'assets/char_lizhi/cc_fine_xuzhu.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'guojia',n:'谋略学神·郭奇才',t:'谋略学神',im:'assets/char_lizhi/cc_fine_guojia.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'sunquan',n:'学生会顾问·孙明',t:'学生会顾问',im:'assets/char_lizhi/cc_fine_sunquan.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'ganning',n:'游侠校草·甘风',t:'游侠校草',im:'assets/char_lizhi/cc_fine_ganning.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'lvmeng',n:'图书委员·吕书虫',t:'图书委员',im:'assets/char_lizhi/cc_fine_lvmeng.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'huanggai',n:'后勤主任·黄劳模',t:'后勤主任',im:'assets/char_lizhi/cc_com_huanggai.jpg',r:'普通',q:'normal',tag:'常驻'},
+  {k:'huatuo',n:'校医·华神医',t:'校医',im:'assets/char_lizhi/cc_com_huatuo.jpg',r:'普通',q:'normal',tag:'常驻'},
+  /* 进阶学伴池（学阶达到「学生会部长」后解锁） */
+  {k:'zhenji',n:'文学社长·甄洛',t:'文学社长',im:'assets/char_lizhi/cc_fine_zhenji.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'zhugeliang',n:'学习委员·诸葛明',t:'学习委员',im:'assets/char_lizhi/cc_fine_zhugeliang.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'huangyueying',n:'科技社长·黄巧匠',t:'科技社长',im:'assets/char_lizhi/cc_fine_huangyueying.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'zhouyu',n:'音乐社长·周律',t:'音乐社长',im:'assets/char_lizhi/cc_fine_zhouyu.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'luxun',n:'辩论队长·陆儒',t:'辩论队长',im:'assets/char_lizhi/cc_fine_luxun.jpg',r:'稀有',q:'rare',tag:'常驻'},
+  {k:'daqiao',n:'文艺社长·乔婉',t:'文艺社长',im:'assets/char_lizhi/cc_com_daqiao.jpg',r:'普通',q:'normal',tag:'常驻'},
+  {k:'sunshangxiang',n:'辩论副队·孙菱',t:'辩论副队',im:'assets/char_lizhi/cc_com_sunshangxiang.jpg',r:'普通',q:'normal',tag:'常驻'},
+  {k:'lvbu',n:'无双校霸·吕强',t:'无双校霸',im:'assets/char_lizhi/cc_com_lvbu.jpg',r:'普通',q:'normal',tag:'常驻'},
+  {k:'diaochan',n:'文艺委员·任婵',t:'文艺委员',im:'assets/char_lizhi/cc_com_diaochan.jpg',r:'普通',q:'normal',tag:'常驻'},
+  {k:'menghuo',n:'校卫队长·孟虎',t:'校卫队长',im:'assets/char_lizhi/cc_leg_menghuo.jpg',r:'传说',q:'legend',tag:'常驻'},
+  {k:'zhurong',n:'舞蹈社长·祝娜',t:'舞蹈社长',im:'assets/char_lizhi/cc_leg_zhurong.jpg',r:'传说',q:'legend',tag:'常驻'},
+  {k:'sunjian',n:'校友会长·孙拓',t:'校友会长',im:'assets/char_lizhi/cc_leg_sunjian.jpg',r:'传说',q:'legend',tag:'常驻'},
+  {k:'jiangwei',n:'接力队长·姜远',t:'接力队长',im:'assets/char_lizhi/cc_leg_jiangwei.jpg',r:'传说',q:'legend',tag:'常驻'},
+];
+const HERO_BY_K={};HEROES.forEach(h=>HERO_BY_K[h.k]=h);
+const STARTER=['guanyu','zhangfei','zhaoyun','machao','huangzhong'];
+
+/* ===== 学阶解锁配置（全部门槛按「学阶」判定） ===== */
+const MODE_KEYS=['kewen','jinji','yanxue','jiangxue','kaifang'];
+const MODES=MODES_NAMES();
+function MODES_NAMES(){return ['课间赛','晋级赛','研学场','奖学金场','开房间'];}
+const MODE_UNLOCK=[1,2,4,6,8];           // 课间赛/晋级赛/研学场/奖学金场/开房间 所需学阶
+const FEAT_UNLOCK={
+  collection:2, recruit:2, xuelu:3, shop:4, privileges:3
+};
+function tierName(n){return (RANK_TIERS[Math.max(0,Math.min(RANK_TIERS.length-1,n-1))]||RANK_TIERS[0]).name;}
+function unlockTip(n){return '「'+tierName(n)+'」（大阶 '+n+'）开放';}
+/** 大阶号 1-10（v1.0.22：rank.level=1-38 小阶，门槛判断一律走大阶） */
+function tierNoOf(s){return rankInfo(s).tierIndex+1;}
+const HALL_META={
+  checkin:['每日签到','连续签到 7 日循环，领学分与学灵'],
+  tasks:['学业任务','完成领取学分与学灵'],
+  achievements:['荣誉墙','达成条件领学灵奖励'],
+  bag:['书包','货币余额与最近流水'],
+  settings:['设置','本地设置与存档管理'],
+  rank:['学阶','学阶树、学灵与成长权益'],
+  companions:['学伴图鉴','查看已收录的学伴'],
+  recruit:['招生','消耗挑战券招募学伴'],
+  shop:['商店','用学分兑换物资'],
+  xuelu:['学录','将灵底座 · 将灵收支与学阶概览'],
+  collection:['珍藏','稀有学伴一览'],
+  privileges:['学生会特权','学阶权益一览']
+};
+
+/* ===== 数据定义 ===== */
+const CURS=[{k:'credit',ico:'credit.png',label:'学分'},{k:'coin',ico:'ticket_unbound.png',label:'升学币'},{k:'voucher',ico:'ticket_entry.png',label:'挑战券'}];
+const LEFT=[
+  {dia:'课间<br>对决',sub:'开始对局',act:'start',main:true},
+  {dia:'学伴',sub:'学伴图鉴',hall:'companions'},
+  {dia:'闯关',sub:'PVE 闯关',act:'start'},
+  {dia:'特权',sub:'学生会',hall:'privileges',feat:'privileges'},
+  {dia:'任务',sub:'学业任务',hall:'tasks'},
+];
+const MINIS=[
+  {ico:'招',tx:'招生',hall:'recruit',feat:'recruit'},
+  {ico:'费',tx:'书包',hall:'bag'},
+  {ico:'珍',tx:'珍藏',hall:'collection',feat:'collection'},
+  {ico:'级',tx:'学阶',hall:'rank'},
+  {ico:'装',tx:'装扮',url:'cosmetics.html'},
+  {ico:'誉',tx:'荣誉',hall:'achievements'},
+];
+const NAV=[
+  {ico:'阶',tx:'学阶',hall:'rank'},{ico:'伴',tx:'学伴',hall:'companions'},
+  {ico:'装',tx:'装扮',url:'cosmetics.html'},{ico:'录',tx:'学录',hall:'xuelu',feat:'xuelu'},
+  {ico:'商',tx:'商店',hall:'shop',feat:'shop'},{ico:'招',tx:'招生',hall:'recruit',feat:'recruit'},
+  {ico:'包',tx:'书包',hall:'bag'},{ico:'更',tx:'更多',hall:'settings'},
+];
+
+/* ===== 渲染 ===== */
+function renderRes(){const s=load();document.getElementById('res').innerHTML=CURS.map(c=>
+  '<div class="resi" data-hall="bag"><img src="assets/'+c.ico+'" alt="'+c.label+'"><b>'+(s.wallet[c.k]|0)+'</b></div>').join('');
+  const ri=rankInfo(s);
+  document.getElementById('rankName').textContent='小阶 '+ri.level+' · '+ri.name;
+  document.getElementById('pname').textContent='同学 · '+ri.name;
+  if(!s.stuNo){s.stuNo='XS'+new Date().toISOString().slice(0,10).replace(/-/g,'');save(s);}
+  document.getElementById('stuNo').textContent=s.stuNo;}
+function renderShow(){const s=load();
+  const own=(s.heroes||[]).map(k=>HEROES.find(h=>h.k===k)||STARTER.find(x=>x===k)).filter(Boolean);
+  const h=HEROES.find(x=>own.some(o=>(o.k||o)===x.k))||HEROES[0];
+  document.getElementById('showImg').src=h.im;
+  document.getElementById('showName').textContent=h.n;
+  document.getElementById('showTag').textContent='我的学伴 · '+h.r;}
+function renderLeft(){const lv=tierNoOf(load());
+  document.getElementById('leftbar').innerHTML=LEFT.map(o=>{
+    const need=o.feat?FEAT_UNLOCK[o.feat]:0;const locked=lv<need;
+    const attr=o.act?'data-start="1" data-mode-key="kewen"':(o.hall?('data-hall="'+o.hall+'"'):'');
+    return '<div class="play'+(o.main?' main':'')+(locked?' ent-locked':'')+'" '+attr+'>'+
+      (locked?'<span class="locked-badge">'+tierName(need)+'开放</span>':'')+
+      '<div class="dia"><span>'+o.dia+'</span></div><div class="sub">'+o.sub+'</div></div>';
+  }).join('');}
+function renderMinis(){const lv=tierNoOf(load());
+  document.getElementById('minis').innerHTML=MINIS.map(o=>{
+    const need=o.feat?FEAT_UNLOCK[o.feat]:0;const locked=lv<need;
+    const attr=o.url?('data-url="'+o.url+'"'):(o.hall?('data-hall="'+o.hall+'"'):'');
+    return '<div class="mini'+(locked?' ent-locked':'')+'" '+attr+'>'+
+      (locked?'<span class="locked-badge">'+tierName(need)+'</span>':'')+
+      '<span class="ico">'+o.ico+'</span><span class="tx">'+o.tx+'</span></div>';
+  }).join('');}
+function renderModes(){const lv=tierNoOf(load());
+  document.getElementById('modebar').innerHTML=MODES.map((m,i)=>{
+    const need=MODE_UNLOCK[i];const locked=lv<need;
+    const badge=locked?'<span class="lockLv">🔒 '+tierName(need)+'开放</span>':'';
+    return '<div class="mtab'+(locked?' locked':'')+'" '+(locked?'data-locked="'+need+'"':'data-start="1" data-mode-key="'+MODE_KEYS[i]+'"')+'>'+m+badge+'</div>';
+  }).join('');}
+function renderNav(){const lv=tierNoOf(load());
+  document.getElementById('nav').innerHTML=NAV.map(o=>{
+    const need=o.feat?FEAT_UNLOCK[o.feat]:0;const locked=lv<need;
+    const attr=o.url?('data-url="'+o.url+'"'):(o.hall?('data-hall="'+o.hall+'"'):'');
+    return '<div class="navitem'+(locked?' ent-locked':'')+'" '+attr+'>'+
+      (locked?'<span class="locked-badge">'+tierName(need)+'</span>':'')+
+      '<span class="ico">'+o.ico+'</span><span class="txt">'+o.tx+'</span></div>';
+  }).join('');}
+function renderCheckin(){const days=[[100,'学分×100','分',800000],[200,'学分×200','分',900000],[1,'挑战券×1','券',1000000],[400,'学分×400','分',1100000],[5,'升学币×5','币',1200000],[2,'挑战券×2','券',1300000],[1000,'学分×1000','分',1600000]];
+  const s=load();const done=(s.checkinDay>=0);
+  document.getElementById('ckGrid').innerHTML=days.map((d,i)=>'<div class="ckCell '+(i<s.checkinDay?'done':'')+(i===s.checkinDay?' today':'')+'"><div class="ckDay">第'+(i+1)+'天</div><div class="ckIco">'+d[2]+'</div><div class="ckAmt">'+d[1]+'</div></div>').join('');
+  document.getElementById('ckStreak').textContent=(s.flags.checkin.streak||0);
+  const btn=document.getElementById('ckBtn');
+  const today=new Date().toISOString().slice(0,10);
+  if(s.flags.checkin.date===today){btn.disabled=true;btn.textContent='今日已签到';}
+  else{btn.disabled=false;btn.textContent='签到领奖';}
+  document.getElementById('hp-checkin').dataset.days=JSON.stringify(days);}
+function renderTasks(){
+  const s=load();
+  const T=[
+    {id:'daily',t:'每日到校',d:'登录游戏大厅',r:'学分×50',exp:200000,ready:true},
+    {id:'signin',t:'签到打卡',d:'完成一次每日签到',r:'学分×80',exp:300000,ready:s.flags.checkin.date===new Date().toISOString().slice(0,10)},
+    {id:'comp',t:'博览学伴',d:'打开学伴图鉴浏览',r:'挑战券×1',exp:300000,ready:(s.taskDone.indexOf('compOpen')>=0)},
+    {id:'rank',t:'查看学阶',d:'打开一次学阶面板',r:'学分×60',exp:200000,ready:(s.taskDone.indexOf('rankOpen')>=0)},
+  ];
+  document.getElementById('taskList').innerHTML=T.map(t=>{
+    const done=s.taskDone.indexOf('task_'+t.id)>=0;
+    return '<div class="tRow"><div class="tInfo"><b>'+t.t+'</b><span>'+t.d+' · 学灵+'+fmt(t.exp)+'</span></div><div class="tRew">'+t.r+'</div>'+
+      '<button class="tBtn '+(done?'done':t.ready?'ready':'')+'" data-task="'+t.id+'" '+(done||!t.ready?'disabled':'')+'>'+(done?'已领取':t.ready?'领取':'未完成')+'</button></div>';
+  }).join('');}
+function renderAch(){
+  const s=load();
+  const A=[
+    {id:'first',t:'初入校园',d:'完成首次签到',r:'学分×100 · 学灵+'+fmt(300000),ok:s.checkinDay>=0,ic:'✓'},
+    {id:'hero5',t:'五星学伴',d:'集齐五位初始学伴',r:'学灵+'+fmt(500000),ok:STARTER.every(k=>(s.heroes||[]).indexOf(k)>=0),ic:'★'},
+    {id:'lv10',t:'品学兼优',d:'学阶达到 10 阶（名誉校长）',r:'学灵+'+fmt(2000000),ok:s.rank.level>=38,ic:'☆'},
+    {id:'collect',t:'学伴收藏家',d:'收录 10 位学伴',r:'学灵+'+fmt(800000),ok:(s.heroes||[]).length>=10,ic:'☆'},
+  ];
+  document.getElementById('achList').innerHTML=A.map(a=>{
+    const got=s.achievements.indexOf('ach_'+a.id)>=0;
+    return '<div class="aRow"><div class="aMedal">'+a.ic+'</div><div class="aInfo"><b>'+a.t+'</b><span>'+a.d+'</span></div><div class="aRep">'+a.r+'</div>'+
+      '<button class="tBtn '+(got?'done':a.ok?'ready':'')+'" data-ach="'+a.id+'" '+(got||!a.ok?'disabled':'')+'>'+(got?'已领取':a.ok?'领取':'未达成')+'</button></div>';
+  }).join('');}
+function renderBag(){const s=load();
+  document.getElementById('bagGrid').innerHTML=CURS.map(c=>{
+    const led=(s.ledger||[]).filter(x=>x.k===c.k).slice(-4).reverse();
+    const ledHtml=led.length?led.map(l=>{const what=(l.t==null||l.t==='undefined'||l.t==='')?'系统/活动':String(l.t);let v=l.v;if(v==null||String(v)==='undefined'||String(v)==='')v='±0';v=String(v).replace('undefined','0');return '<div class="bagLed"><span>'+what+'</span><b class="'+(v.indexOf('+')===0?'plus':'minus')+'">'+v+'</b></div>';}).join(''):'<div class="bagLed"><span>暂无流水</span></div>';
+    return '<div class="bagCard"><div class="bagHd"><span class="bagIco">'+c.label[0]+'</span><b>'+c.label+'</b><span class="bagBal">'+(s.wallet[c.k]|0)+'</span></div><div class="bagLeds">'+ledHtml+'</div></div>';
+  }).join('');}
+function fmt(n){return Number(n||0).toLocaleString('en-US');}
+/* v1.0.22 学阶徽章树：10 大阶圆徽章蛇形排布 + 38 小阶双轨数据；文字全部 UI 层叠 */
+const TIER_BADGES=['assets/ui/badge_01_sun.png','assets/ui/badge_02_clover.png','assets/ui/badge_03_book.png','assets/ui/badge_04_shield.png','assets/ui/badge_05_star.png','assets/ui/badge_06_crown.png','assets/ui/badge_07_key.png','assets/ui/badge_08_sword.png','assets/ui/badge_09_council.png','assets/ui/badge_10_laurel.png'];
+function renderRank(){
+  const s=load();const ri=rankInfo(s);
+  const seat=(s.rank&&s.rank.seat)||'风纪';
+  const next=ri.next;
+  // 顶部右上当前总阶小徽章
+  document.getElementById('rkTopBadge').src=TIER_BADGES[ri.tierIndex];
+  document.getElementById('rkTopTier').textContent=(ri.tierIndex+1)+' 阶 · '+ri.name;
+  // 底部横幅：当前阶大徽章 + 双轨进度
+  document.getElementById('rkBnBadge').src=TIER_BADGES[ri.tierIndex];
+  document.getElementById('rkBnTitle').textContent=ri.name;
+  document.getElementById('rkBnSub').textContent='小阶 '+ri.level+' / 38 · '+ri.seg;
+  const gp=next?Math.max(0,Math.min(100,(ri.honor/next.total)*100)):100;
+  const bp=Math.max(0,Math.min(100,(ri.spirit/SPIRIT_POOL_CAP)*100));
+  document.getElementById('rkBarGold').style.width=gp.toFixed(1)+'%';
+  document.getElementById('rkBarBlue').style.width=bp.toFixed(1)+'%';
+  document.getElementById('rkGoldV').textContent=fmt(ri.honor)+' / '+(next?fmt(next.total):'—')+' · 下一阶门槛';
+  document.getElementById('rkBlueV').textContent=fmt(ri.spirit)+' / '+fmt(SPIRIT_POOL_CAP)+' · 池上限';
+  if(ri.maxed){
+    document.getElementById('rkBnBtn').textContent='已达顶阶';
+    document.getElementById('rkBnBtn').classList.add('max');
+    document.getElementById('rkBnStateSub').textContent='名誉校长 · 金色面板与专属牌面';
+  }else{
+    const dg=next.total-ri.honor, ds=Math.max(0,next.spirit-ri.spirit);
+    document.getElementById('rkBnBtn').textContent='升阶中';
+    document.getElementById('rkBnBtn').classList.remove('max');
+    document.getElementById('rkBnStateSub').textContent=ds>0
+      ? '还差总学值 '+fmt(dg)+' · 将灵 '+fmt(ds)
+      : '还差总学值 '+fmt(dg)+'（将灵门槛已满）';
+  }
+  renderRankTree(s,ri);
+}
+/* v1.0.23 学阶树蛇形重排：S 形分层主干一条线（列1自下而上→顶转→列2自上而下→底转→委员组框→终点大徽章）；
+   已达成段亮绿实线 / 未达成段暗绿虚线，转角全部 90° 直角；文字全部 UI 层叠 */
+function renderRankTree(s,ri){
+  const cur=ri.tierIndex;const seat=(s.rank&&s.rank.seat)||'风纪';
+  // 画布 viewBox 1920×620。行距 160（节点列高 ~122，主路空隙 ~38px 露出）：y=70/230/390/550；列距均匀：x=180/610/1040/终点1570
+  const ROWS=[70,230,390,550];
+  const COL1=180, COL2=610, COL3=1040, COLBIG=1570;
+  // 大阶节点中心（蛇形：列1自下而上 0→3，列2自上而下 4→7，委员组 8，顶阶 9）
+  const POS=[
+    {x:COL1,y:ROWS[3]},{x:COL1,y:ROWS[2]},{x:COL1,y:ROWS[1]},{x:COL1,y:ROWS[0]},
+    {x:COL2,y:ROWS[0]},{x:COL2,y:ROWS[1]},{x:COL2,y:ROWS[2]},{x:COL2,y:ROWS[3]}
+  ];
+  const COUNCIL={x:COL3,y:304}, BIG={x:COLBIG,y:304};
+  // 主干直角折线段（一条线不回头不交叉）：每段 = 相邻两节点间的 90° 走向
+  const SEGS=[
+    [POS[0],POS[1]],[POS[1],POS[2]],[POS[2],POS[3]],   // 列1 上行
+    [POS[3],POS[4]],                                    // 顶部右转
+    [POS[4],POS[5]],[POS[5],POS[6]],[POS[6],POS[7]],   // 列2 下行
+    [POS[7],{x:COL3,y:ROWS[3]}],[{x:COL3,y:ROWS[3]},COUNCIL], // 底部右转 + 上行入组框
+    [COUNCIL,BIG]                                       // 终点
+  ];
+  // 每段点亮条件：目标大阶序号（1..10）已达成
+  const SEG_TIER=[1,2,3,4,5,6,7,8,8,9];
+  let lines='';
+  SEGS.forEach(function(sg,i){
+    const a=sg[0],b=sg[1];
+    // 折线拆成 H/V 直角段（同轴则单段）
+    const pts=[];if(a.y===b.y||a.x===b.x){pts.push([a,b]);}else{pts.push([{x:a.x,y:a.y},{x:b.x,y:a.y}],[{x:b.x,y:a.y},{x:b.x,y:b.y}]);}
+    const lit=cur>=SEG_TIER[i];
+    pts.forEach(function(p){
+      lines+=lit
+        ?'<line x1="'+p[0].x+'" y1="'+p[0].y+'" x2="'+p[1].x+'" y2="'+p[1].y+'" stroke="#7ee08a" stroke-width="9" filter="url(#rkGlow2)" stroke-linecap="round"/>'
+        :'<line x1="'+p[0].x+'" y1="'+p[0].y+'" x2="'+p[1].x+'" y2="'+p[1].y+'" stroke="#5a6142" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round"/>';
+    });
+  });
+  // 8 个常规节点：圆徽章 + 正下方统一棕红名签
+  let nodes='';
+  for(let i=0;i<8;i++){
+    const t=RANK_TIERS[i];
+    const st=i<cur?'done':i===cur?'cur':'lock';
+    nodes+='<div class="rkNodeWrap '+st+'" data-rank-tier="'+i+'" style="left:'+POS[i].x+'px;top:'+POS[i].y+'px">'+
+      '<img class="rkBadge" src="'+TIER_BADGES[i]+'" alt="">'+
+      '<div class="rkPlate">'+t.name+'</div></div>';
+  }
+  // 校务委员：半透明金边组框（标题条+三徽章+三席），整框=第9阶单节点
+  const tc=RANK_TIERS[8];
+  const cst=8<cur?'done':8===cur?'cur':'lock';
+  nodes+='<div class="rkCouncil '+cst+'" data-rank-tier="8" style="left:'+COUNCIL.x+'px;top:'+COUNCIL.y+'px">'+
+    '<div class="rkCouncilBox"><div class="rkCouncilTitle">校务委员 · 三席并列</div>'+
+    '<div class="rkCouncilRow"><img src="'+TIER_BADGES[8]+'" alt=""><img src="'+TIER_BADGES[8]+'" alt=""><img src="'+TIER_BADGES[8]+'" alt=""></div>'+
+    '<div class="rkSeats">'+tc.sub.map(function(x){return '<span class="rkSeat'+(seat===x?' on':'')+'" data-seat="'+x+'">'+x+'</span>';}).join('')+'</div></div>'+
+    '<div class="rkPlate">校务委员</div></div>';
+  // 名誉校长：主干终点最大徽章 + 宽名签
+  const hst=cur>=9?'cur':'lock';
+  nodes+='<div class="rkBig '+(cur>9?'done':hst)+'" data-rank-tier="9" style="left:'+BIG.x+'px;top:'+BIG.y+'px">'+
+    '<img src="'+TIER_BADGES[9]+'" alt="">'+
+    '<div class="rkPlate">名誉校长 · 专属牌面</div></div>';
+  document.getElementById('rankTree').innerHTML=
+    '<svg class="rkLines" viewBox="0 0 1920 620" preserveAspectRatio="none">'+
+      '<defs><filter id="rkGlow2" filterUnits="userSpaceOnUse" x="-40" y="-40" width="2000" height="700">'+
+      '<feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+      lines+'</svg>'+nodes;
+}
+/* ===== v1.0.23 学伴详情：左立绘满高 + 右信息分栏 + 最右竖排技能/故事/配音（数据不变，只改展示结构） ===== */
+function heroStoryOf(c){
+  const sk=c.skills[0]||{};
+  let t='「'+c.name+'」，'+c.seg+c.quality+'学伴，现任<b>'+c.duty+'</b>。'+c.unlock+'。获取途径：<b>'+c.tag+'</b>。';
+  t+='在课桌与黑板之间，'+c.duty+'以【'+(sk.name||'…')+'】闻名全校——同学间流传的一句话是：「'+(sk.voice||'…')+'」。';
+  if(c.skills[1])t+='此外，【'+c.skills[1].name+'】也是 TA 的招牌本领：「'+c.skills[1].voice+'」。';
+  if(c.die)t+='即便离场，也只留下一句：「'+c.die+'」。';
+  return t;
+}
+function openHeroDetail(k){
+  const c=COMPANION_BY_ID[k];if(!c)return;
+  const s=load();const own=(s.heroes||[]).indexOf(k)>=0;
+  const banned=getBanned(s,'1v1').indexOf(k)>=0;
+  const canBan=可禁用(s);
+  const gold=tierNoOf(s)>=10;
+  document.querySelectorAll('.ccard').forEach(x=>x.classList.toggle('picked',x.getAttribute('data-hero')===k));
+  // 左栏：满高立绘卡（名字/职务/体力点/品质大字角标/学段徽标；整卡可点切换原画）
+  const artCard=document.getElementById('heroArtCard');
+  const img=document.getElementById('heroImg');
+  const sceneSrc=c.im.replace('char_lizhi','char_scene');
+  let showingScene=false;
+  img.src=c.im;
+  artCard.classList.toggle('locked',!own);
+  document.getElementById('heroArtHint').textContent=own?'点击查看原画':'未解锁 · 剪影预览';
+  artCard.onclick=function(){
+    if(!own)return;
+    showingScene=!showingScene;
+    img.src=showingScene?sceneSrc:c.im;
+    document.getElementById('heroArtHint').textContent=showingScene?'点击返回立绘':'点击查看原画';
+  };
+  document.getElementById('heroName').textContent=c.name;
+  document.getElementById('heroDuty').textContent=c.duty;
+  document.getElementById('heroSegChip').textContent=(c.seg||'').replace(/学段$/,'').slice(0,2);
+  const q=document.getElementById('heroQ');q.textContent=c.quality;
+  // 右栏工具条 + 定位条
+  document.getElementById('heroTag').textContent='获取标签 · '+c.tag;
+  document.getElementById('heroQ2').textContent=c.quality;
+  const starN=c.q==='legend'?5:c.q==='epic'?4:c.q==='rare'?3:2;
+  document.getElementById('heroStars').textContent='★★★★★'.slice(0,starN)+'☆☆☆☆☆'.slice(0,5-starN);
+  document.getElementById('heroLocTags').innerHTML=
+    '<span>'+c.seg+'</span><span>'+(own?'已拥有':'未拥有')+'</span><span>解锁：'+c.unlock+'</span>';
+  // 技能卡片（技能名 h2 + 类型标签 + 完整描述 body）
+  document.getElementById('heroSkills').innerHTML=c.skills.map(function(sk){
+    const cls=sk.type==='锁定技'?'lock':sk.type==='觉醒技'?'awake':sk.type==='班长技'||sk.type==='主公技'?'lord':'';
+    return '<div class="skillRow"><div class="head"><span class="skName">'+sk.name+'</span>'+
+      '<span class="skType '+cls+'">'+sk.type+'</span></div>'+
+      '<div class="skDesc">'+sk.desc+'</div></div>';
+  }).join('')||'<div class="skDesc">暂无技能数据</div>';
+  // 基础信息（并入技能面板底部）
+  const disReason=!own?'未拥有，不可装备':(!canBan?'1 阶不可用（学阶达到课代表后可管理禁用）':(banned?'已设为禁用（不进选将框）':'可出战'));
+  document.getElementById('heroInfo').innerHTML=
+    '<div class="cell"><small>是否已拥有</small><b class="'+(own?'ok':'no')+'">'+(own?'✓ 已拥有':'✗ 未拥有')+'</b></div>'+
+    '<div class="cell"><small>禁用状态</small><b class="'+(own&&!banned?'ok':'no')+'">'+disReason+'</b></div>'+
+    '<div class="cell"><small>品质词表</small><b>'+c.quality+'（普通/稀有/史诗/传说）</b></div>'+
+    '<div class="cell"><small>退场台词</small><b>'+c.die+'</b></div>';
+  // 故事面板（现有字段模板拼装，不新增数据）
+  document.getElementById('heroStory').innerHTML=heroStoryOf(c);
+  // 配音面板（台词列表 + 播放钮位）
+  const vrows=c.skills.map(function(sk){
+    return '<div class="voiceRow"><button class="playBtn" disabled title="语音待接入">▶</button>'+
+      '<div class="vtx"><b>'+sk.name+'台词</b>　'+sk.voice+'</div></div>';
+  });
+  vrows.push('<div class="voiceRow"><button class="playBtn" disabled title="语音待接入">▶</button>'+
+    '<div class="vtx"><b>退场台词</b>　'+c.die+'</div></div>');
+  document.getElementById('heroVoices').innerHTML=vrows.join('');
+  // 底部主次按钮（金棕主按钮=试用，深棕次按钮=禁用管理；未拥有灰态）
+  const acts=[];
+  if(own){
+    acts.push('<button class="tBtn" data-hero-ban="'+k+'">'+(banned?'启用（恢复出战）':'设为禁用')+'</button>');
+    acts.push('<button class="primary" data-hero-try="1">前往试用</button>');
+    document.getElementById('heroHint').textContent=banned?'该学伴已禁用，不会出现在选将框':'该学伴可出战 · 点「设为禁用」可移出选将框';
+  }else{
+    acts.push('<button class="tBtn" disabled>查看解锁条件</button>');
+    document.getElementById('heroHint').textContent='未解锁：'+c.unlock+'（不可装备）';
+  }
+  document.getElementById('heroActions').innerHTML=acts.join('');
+  // 默认回到技能面板
+  switchHeroPane('skills');
+  document.getElementById('heroOv').classList.add('on');
+}
+function switchHeroPane(name){
+  document.querySelectorAll('.hTab').forEach(x=>x.classList.toggle('on',x.getAttribute('data-hpane')===name));
+  document.querySelectorAll('.heroPane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+name));
+}
+function closeHeroDetail(){
+  document.getElementById('heroOv').classList.remove('on');
+  document.querySelectorAll('.ccard').forEach(x=>x.classList.remove('picked'));
+}
+function openRankNode(i){
+  const s=load();const ri=rankInfo(s);
+  const t=RANK_TIERS[i];const stg=RANK_STAGES[t.from-1];
+  const reached=ri.level>=t.from;
+  const own=ri.tierIndex>=i;
+  const chips=[];
+  if(t.可禁&&(!RANK_TIERS[i-1]||!RANK_TIERS[i-1].可禁))chips.push('禁用学伴');
+  if(t.进阶池&&(!RANK_TIERS[i-1]||!RANK_TIERS[i-1].进阶池))chips.push('进阶学伴池');
+  if(t.加框)chips.push(i===9?'选将框 再+1':'选将框 +'+t.加框);
+  if(t.sub)chips.push('三席并列（'+t.sub.join(' / ')+'）');
+  if(t.frame==='gold')chips.push('金框 · 专属阵面 · 专属牌面');
+  if(!chips.length)chips.push('基础学阶权益');
+  document.getElementById('rkNodeCard').innerHTML=
+    '<h3>'+t.name+'</h3>'+
+    '<div class="sub">'+t.seg+' · 小阶 '+t.from+'–'+t.to+'（共 '+(t.to-t.from+1)+' 小阶）</div>'+
+    '<div class="row"><span>所需总学值（累计荣誉）</span><b>'+fmt(stg.total)+'</b></div>'+
+    '<div class="row"><span>所需将灵（子资源池）</span><b>'+(stg.spirit>0?fmt(stg.spirit):'0（低阶免将灵）')+'</b></div>'+
+    '<div class="chips">'+chips.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div>'+
+    '<div class="st '+(own?'ok':'no')+'">'+(own?(reached?'✓ 已达成':'✓ 已达成'):'✗ 未达成 · 当前小阶 '+ri.level+' / '+t.from)+'</div>'+
+    '<div class="btnRow"><button class="primary" id="rkNodeClose">知道了</button></div>';
+  document.getElementById('rkNodeOv').classList.add('on');
+  const b=document.getElementById('rkNodeClose');
+  if(b)b.addEventListener('click',function(){document.getElementById('rkNodeOv').classList.remove('on');});
+}
+function heroCards(list,opts){
+  opts=opts||{};
+  const s=load();const canBan=可禁用(s);const banned=getBanned(s,'1v1');
+  const gold=tierNoOf(s)>=10;
+  if(!list.length)return '<p class="tip">暂无内容，去招生或完成引导获取学伴吧。</p>';
+  return list.map(function(h){
+    const own=(s.heroes||[]).indexOf(h.k)>=0;
+    const isBan=banned.indexOf(h.k)>=0;
+    let foot='';
+    if(opts.ban){
+      if(own)foot='<div class="cardFoot"><button class="banBtn'+(isBan?' on':(canBan?'':' dis'))+'" data-ban="'+h.k+'" '+(canBan?'':'disabled')+'>'+(isBan?'已禁用':'禁用')+'</button></div>';
+      else foot='<div class="cardFoot"><span style="font-size:var(--fs-aux);color:rgba(246,236,210,.4)">未拥有不可禁用</span></div>';
+    }
+    return '<div class="ccard'+(own?'':' locked')+(own&&gold?' gold':'')+'" data-hero="'+h.k+'"'+(own?'':' data-locked-hero="1"')+'>'+
+      '<img src="'+h.im+'" alt="'+h.n+'">'+'<span class="qtag '+(h.q||'normal')+'">'+(h.r||'普通')+'</span>'+
+      (own?'':'<div class="lockMask"><span class="lockIco">🔒</span><span>未解锁</span></div>')+
+      (opts.showOwn?(own?(isBan?'<span class="own ban">已禁用</span>':'<span class="own">已拥有</span>'):'<span class="cost">未拥有</span>'):'')+
+      '<div class="lab">'+h.n+'</div>'+foot+'</div>';
+  }).join('');
+}
+function renderCompanions(){
+  const s=load();const own=(s.heroes||[]).filter(function(k){return !!HERO_BY_K[k];});
+  const ri=rankInfo(s);const banned=getBanned(s,'1v1');const quota=banQuota(s,'1v1');
+  document.getElementById('compCount').textContent=own.length;
+  const info=document.getElementById('compBanInfo');
+  if(info){
+    info.innerHTML=(可禁用(s)
+      ? '<b>禁用学伴（1v1）</b>：已禁用 '+banned.length+' / 上限 '+quota+'（已拥有 '+own.length+' 位，最少保留 '+MIN_KEEP['1v1']+' 位出战）。被禁用的学伴不会出现在选将框中；按模式独立，未拥有不可禁。'
+      : '<b>禁用学伴（1v1）</b>：达到「课代表」（大阶 3 · 小阶 7）后开放 · 当前学阶为「'+ri.name+'」（小阶 '+ri.level+' / 38）。未拥有的学伴已置灰锁定，不可选择。');
+  }
+  document.getElementById('compGrid').innerHTML=heroCards(HEROES,{showOwn:true,ban:true});
+}
+function renderXuelu(){const s=load();const v=xueluView(s);const f=n=>Math.round(n).toLocaleString('zh-CN');
+  const pct=Math.min(100,v.spirit/v.cap*100);
+  const reasons=Object.keys(v.byReason).sort((a,b)=>v.byReason[b]-v.byReason[a]).map(function(k){return '<div class="xlRow"><span>'+k+'</span><b>'+(v.byReason[k]>=0?'+':'')+f(v.byReason[k])+'</b></div>';}).join('')||'<p class="tip">暂无入账，去签到或完成学业任务积累学灵。</p>';
+  const logs=v.records.slice(0,30).map(function(r){const t=new Date(r.d);const ts=isNaN(t)?'':(t.getMonth()+1)+'/'+t.getDate()+' '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');return '<div class="xlRow"><span>'+ts+' · '+r.t+'</span><b class="'+(r.v>=0?'xlInc':'xlDec')+'">'+(r.v>=0?'+':'')+f(r.v)+'</b></div>';}).join('')||'<p class="tip">尚无学灵流水。</p>';
+  document.getElementById('xueluRoot').innerHTML='<div class="xlWrap">'
+    +'<div class="xlHero glass"><div class="xlHeroT">当前将灵池</div><div class="xlHeroN">'+f(v.spirit)+'</div>'
+    +'<div class="xlHeroSub">总学值 '+f(v.honor)+' · 池上限 '+f(v.cap)+'</div><div class="xlBar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'
+    +'<div class="xlHeroSub">学阶 小阶'+v.level+' · '+v.tierName+' · 距下一阶将灵 '+v.spiritPct.toFixed(0)+'%</div></div>'
+    +'<div class="xlCols"><div class="xlCard glass"><h4>将灵来源</h4>'+reasons+'</div>'
+    +'<div class="xlCard glass"><h4>入账流水（共 '+v.count+' 条）</h4>'+logs+'</div></div>'
+    +'<p class="xlNote">学录是「将灵底座」：所有学灵入账统一经此登记并持久化到本地存档；将灵为总学值的子资源池。刷新页面后数据仍在。</p>'
+    +'<button class="xlClear" id="xlClearBtn" type="button">清空流水记录</button></div>';
+  document.getElementById('xlClearBtn').onclick=function(){clearRecords(s);save(s);renderXuelu();toast('学录流水已清空');};
+}
+function renderCollection(){
+  document.getElementById('collGrid').innerHTML=heroCards(HEROES.filter(function(h){return h.q==='legend';}),{showOwn:true});}
+function renderRecruit(){const s=load();
+  document.getElementById('recruitBox').innerHTML=
+    '<div class="infoRow"><span>可招募学伴</span><b>'+HEROES.length+' 位</b></div>'+
+    '<div class="infoRow"><span>当前挑战券</span><b>'+(s.wallet.voucher|0)+' 张</b></div>'+
+    '<div class="infoRow"><span>已拥有</span><b>'+(s.heroes||[]).length+' 位</b></div>'+
+    '<div class="infoRow"><span>学伴池说明</span><span style="font-size:16px;color:rgba(246,236,210,.66)">赛季学伴池 '+SEASON_POOLS['1v1'].length+' 位 · 进阶学伴池 '+ADV_POOLS['1v1'].length+' 位（学阶达「学生会部长」解锁）</span></div>';}
+function renderShop(){
+  const items=[
+    {id:'voucher',t:'挑战券 ×1',d:'用于招生招募学伴',cost:200},
+    {id:'coin',t:'升学币 ×5',d:'兑换升学币',cost:300},
+    {id:'credit',t:'学分礼包 ×500',d:'快速获得学分',cost:100},
+  ];
+  const s=load();
+  document.getElementById('shopList').innerHTML=items.map(function(it){return '<div class="infoRow"><span><b>'+it.t+'</b><br><span style="font-size:15px;color:rgba(246,236,210,.6)">'+it.d+'</span></span>'+
+    '<button class="tBtn ready" data-shop="'+it.id+'" data-cost="'+it.cost+'">'+it.cost+' 学分</button></div>';}).join('');
+}
+function renderPrivileges(){
+  const s=load();const ri=rankInfo(s);const lv=tierNoOf(s);
+  const rows=[];
+  // ① 学阶权益（按总规 ★ 门槛）
+  rows.push({t:'学伴池 · 仅已拥有学伴进入合格池',need:1,n:'基础规则'});
+  rows.push({t:'禁用不想用的学伴',need:3,n:'课代表'});
+  rows.push({t:'进阶学伴池并入合格池',need:5,n:'学生会部长'});
+  rows.push({t:'选将框 +1',need:8,n:'校董助理'});
+  rows.push({t:'专属金色阵面与金框卡面',need:10,n:'名誉校长'});
+  rows.push({t:'选将框再 +1（顶阶）',need:10,n:'名誉校长'});
+  // ② 模式与功能开放
+  MODES.forEach(function(m,i){rows.push({t:'模式 · '+m,need:MODE_UNLOCK[i],n:tierName(MODE_UNLOCK[i])});});
+  rows.push({t:'学伴图鉴',need:FEAT_UNLOCK.collection,n:tierName(FEAT_UNLOCK.collection)});
+  rows.push({t:'招生（招募学伴）',need:FEAT_UNLOCK.recruit,n:tierName(FEAT_UNLOCK.recruit)});
+  rows.push({t:'学录底座',need:FEAT_UNLOCK.xuelu,n:tierName(FEAT_UNLOCK.xuelu)});
+  rows.push({t:'学伴商店',need:FEAT_UNLOCK.shop,n:tierName(FEAT_UNLOCK.shop)});
+  const maxBox=Math.min(MAX_BOXES,BASE_BOXES['1v1']+学阶加框数(s));
+  document.getElementById('privList').innerHTML=
+    '<div class="banInfo">当前学阶：<b>'+ri.name+' · 小阶 '+ri.level+' / 38（大阶 '+ri.tierIndex+' / 10）</b> · 选将框 '+Math.min(MAX_BOXES,BASE_BOXES['1v1']+学阶加框数(s))+' 个（基础 '+BASE_BOXES['1v1']+' + 学阶 '+学阶加框数(s)+'，上限 '+MAX_BOXES+'）</div>'+
+    rows.map(function(r){return '<div class="infoRow"><span>'+r.t+'</span><span style="font-size:16px;color:rgba(246,236,210,.55)">'+r.n+'（'+r.need+'阶）</span><span class="'+(lv>=r.need?'ok':'no')+'" style="min-width:120px;text-align:right">'+(lv>=r.need?'✓ 已开放':'🔒 未达 '+r.need+' 阶')+'</span></div>';}).join('');
+}
+
+/* ===== 新手福利（校园化：成长之路 / 七日任务 / 新手登录 / 新人特惠 / 送学伴） ===== */
+let wfTab='growth';
+const WF_LOGIN=[
+  {d:1,txt:'学分×300',ico:'coin',r:{credit:300}},
+  {d:2,txt:'挑战券×1',ico:'ticket',r:{voucher:1}},
+  {d:3,txt:'学灵+30万',ico:'crystal',r:{spirit:300000}},
+  {d:4,txt:'惊喜宝箱 · 学分×500',ico:'chest',r:{credit:500}},
+  {d:5,txt:'学分×800',ico:'coin',r:{credit:800}},
+  {d:6,txt:'神秘礼盒 · 券×2+币×5',ico:'gift',r:{coin:5,voucher:2}},
+  {d:7,txt:'学伴·音乐社长周律',hero:'zhouyu',r:{hero:'zhouyu',credit:800,spirit:300000}},
+];
+const WF_GROWTH=[
+  {id:'lv2',need:2,t:'学阶达到 2 阶（班委）',txt:'学分×200 · 挑战券×1',ico:'coin',r:{credit:200,voucher:1}},
+  {id:'lv3',need:3,t:'学阶达到 3 阶（课代表）',txt:'学分×300 · 学灵+20万',ico:'crystal',r:{credit:300,spirit:200000}},
+  {id:'lv5',need:5,t:'学阶达到 5 阶（学生会部长）',txt:'挑战券×2 · 学分×500',ico:'ticket',r:{voucher:2,credit:500}},
+  {id:'lv8',need:8,t:'学阶达到 8 阶（校董助理）',txt:'升学币×5 · 学分×800',ico:'chest',r:{coin:5,credit:800}},
+  {id:'lv10',need:10,t:'学阶达到 10 阶（名誉校长）',txt:'学分×1500 · 挑战券×3',ico:'coin',r:{credit:1500,voucher:3}},
+];
+const WF_SCORE=[
+  [100,{credit:200},'学分×200','coin'],
+  [200,{spirit:300000},'学灵+30万','crystal'],
+  [300,{voucher:2,credit:300},'学伴助力卡','hero'],
+  [400,{coin:5},'升学币×5','coin'],
+  [500,{credit:500},'宝箱·学分×500','chest'],
+  [600,{voucher:3},'挑战券×3','ticket'],
+  [700,{hero:'zhouyu',credit:800},'传说学伴·周律','hero'],
+];
+const WF_SPECIAL=[
+  {id:'first',d:1,hero:'huangyueying',name:'科技社长·黄巧匠',q:'史诗',cond:'初次登录',r:{hero:'huangyueying',credit:300},txt:'初次登录可得学伴「科技社长·黄巧匠」与学分×300'},
+  {id:'day2',d:2,hero:'luxun',name:'辩论队长·陆儒',q:'史诗',cond:'登录第 2 日',r:{hero:'luxun',voucher:2},txt:'登录第 2 日可得学伴「辩论队长·陆儒」与挑战券×2'},
+];
+const WF_SEND=[
+  {id:'g1',t:'完成新手引导',d:'通过五关入学试炼',x:'1/1',ok:s=>!!s.flags.guideDone,rt:'学分×200 · 挑战券×1',ico:'coin',r:{credit:200,voucher:1}},
+  {id:'g2',t:'完成首次签到',d:'每日签到打卡',x:'1/1',ok:s=>s.checkinDay>=0||!!s.flags.checkin.date,rt:'学分×200',ico:'coin',r:{credit:200}},
+  {id:'g3',t:'进行 1 场正式对决',d:'从大厅进入任意模式完成一局',x:'1/1',ok:s=>(s.stats&&s.stats.matches>=1),rt:'学灵+30万',ico:'crystal',r:{spirit:300000}},
+  {id:'g4',t:'拥有 5 位学伴',d:'集齐五位初始学伴',x:'5/5',ok:s=>(s.heroes||[]).length>=5,rt:'学伴·学习委员诸葛明 + 学分×300',ico:'chest',r:{hero:'zhugeliang',credit:300}},
+];
+const FP_DAYS=[
+  {t:'学伴·甘风',sub:'永久学伴+学分×300',hero:'ganning',r:{hero:'ganning',credit:300}},
+  {t:'挑战券×3',sub:'升学币×5 · 招募必备',ico:'ticket',r:{voucher:3,coin:5}},
+  {t:'学分×1000',sub:'学灵+100万 · 快速成长',ico:'coin',r:{credit:1000,spirit:1000000}},
+];
+/* v1.0.21：奖励图标统一取自 AG 生图素材（无字），类型→文件映射 */
+const WF_ICO={coin:'assets/ui/ic_coin.jpg',ticket:'assets/ui/ic_ticket.jpg',crystal:'assets/ui/ic_crystal.jpg',chest:'assets/ui/ic_chest.jpg',gift:'assets/ui/ic_gift.jpg',badge:'assets/ui/ic_badge.jpg',hero:'assets/ui/ic_herocard.jpg'};
+function wfIco(k){return WF_ICO[k]||WF_ICO.coin;}
+function wfBonusTxt(b){
+  if(!b)return'';
+  const parts=[];
+  if(b.credit)parts.push('学分×'+b.credit);
+  if(b.coin)parts.push('升学币×'+b.coin);
+  if(b.voucher)parts.push('挑战券×'+b.voucher);
+  if(b.spirit)parts.push('学灵+'+(b.spirit>=10000?Math.round(b.spirit/10000)+'万':b.spirit));
+  return parts.join(' · ')||'学分×30';
+}
+function wfYmd(){return new Date().toISOString().slice(0,10);}
+function wfDateOffset(base,n){const d=new Date(base+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function wfScene(key){const h=HERO_BY_K[key]||HEROES.find(x=>x.k===key);return h?h.im.replace('/char_lizhi/','/char_scene/'):'';}
+function wfSevenTasks(s){
+  const today=wfYmd();
+  const dm=(s.daily&&s.daily.date===today)?(s.daily.matches|0):0;
+  const signed=s.flags.checkin.date===today;
+  return [
+    {id:'login',t:'登录游戏大厅',d:'今日登录即完成',ok:true,x:'1/1',r:50,ico:'coin',bonus:{credit:30}},
+    {id:'sign',t:'完成每日签到',d:'签到打卡一次',ok:signed,x:(signed?1:0)+'/1',r:50,ico:'crystal',bonus:{spirit:20000}},
+    {id:'match',t:'进行 1 场对决',d:'任意模式完成一局',ok:dm>=1,x:Math.min(1,dm)+'/1',r:50,ico:'ticket',bonus:{voucher:1}},
+  ];
+}
+function wfGrant(s,r,desc){
+  let amt=0,gotHero='';
+  if(r.credit){s.wallet.credit=(s.wallet.credit|0)+r.credit;amt+=r.credit;}
+  if(r.coin){s.wallet.coin=(s.wallet.coin|0)+r.coin;}
+  if(r.voucher){s.wallet.voucher=(s.wallet.voucher|0)+r.voucher;}
+  if(r.hero){
+    s.heroes=s.heroes||[];
+    if(s.heroes.indexOf(r.hero)<0){s.heroes.push(r.hero);gotHero=(HERO_BY_K[r.hero]||{}).n||r.hero;}
+    else{s.wallet.credit=(s.wallet.credit|0)+400;amt+=400;}
+  }
+  if(amt>0)s.ledger.push({t:desc,k:'credit',v:'+'+amt,d:new Date().toISOString()});
+  if(s.ledger.length>80)s.ledger=s.ledger.slice(-80);
+  return gotHero;
+}
+function wfClaimsByTab(s){
+  const w=s.welfare,today=wfYmd(),lvl=Math.max(0,w.loginDays|0);
+  const out={growth:0,seven:0,login:0,special:0,send:0,fp:0};
+  const rl=tierNoOf(s);
+  WF_GROWTH.forEach(g=>{if(rl>=g.need&&w.growth.claimed.indexOf(g.id)<0)out.growth++;});
+  const day=Math.min(7,Math.max(1,lvl||1));
+  const claimed=w.seven[day]||{};
+  wfSevenTasks(s).forEach(t=>{if(lvl>=day&&t.ok&&!claimed[t.id])out.seven++;});
+  WF_LOGIN.forEach(x=>{if(lvl>=x.d&&w.loginClaims.indexOf(x.d)<0)out.login++;});
+  WF_SPECIAL.forEach(x=>{if(lvl>=x.d&&w.specialClaims.indexOf(x.id)<0)out.special++;});
+  WF_SEND.forEach(x=>{if(x.ok(s)&&w.sendClaims.indexOf(x.id)<0)out.send++;});
+  WF_SCORE.forEach(m=>{if((w.score|0)>=m[0]&&w.scoreClaimed.indexOf(m[0])<0)out.seven++;});
+  const pr=s.privilege||{};
+  if(!pr.firstPaid)out.fp=1;
+  else{for(let i=0;i<3;i++){if(!pr.claims[i]&&today>=wfDateOffset(pr.firstDate,i))out.fp++;}}
+  return out;
+}
+function renderTopDots(){
+  const s=load(),c=wfClaimsByTab(s);
+  const wd=document.getElementById('wfDot'),fd=document.getElementById('fpDot');
+  if(wd)wd.classList.toggle('on',(c.growth+c.seven+c.login+c.special+c.send)>0);
+  if(fd)fd.classList.toggle('on',c.fp>0);
+  const paid=!!(s.privilege&&s.privilege.mark);
+  const av=document.querySelector('.pavatar');if(av)av.classList.toggle('paid',paid);
+  const pn=document.getElementById('pname');
+  if(pn){pn.querySelectorAll('.first-badge').forEach(x=>x.remove());if(paid){const sp=document.createElement('span');sp.className='first-badge';sp.textContent='★ 首充';pn.appendChild(sp);}}
+}
+function renderWfGrowth(s){
+  const w=s.welfare,ri=rankInfo(s),lv=tierNoOf(s),done=w.growth.claimed.length;
+  const rows=WF_GROWTH.map(g=>{
+    const got=w.growth.claimed.indexOf(g.id)>=0,ok=lv>=g.need;
+    const st=got?'<button class="wfBtn done" disabled>已领取</button>':(ok?'<button class="wfBtn ready" data-wf="growth" data-id="'+g.id+'">领取</button>':'<button class="wfBtn lock" disabled>未达成</button>');
+    return '<div class="wfRow"><div class="info"><b>'+g.t+'</b><span>当前学阶 '+lv+' / '+g.need+' · 奖励 '+g.txt+'</span></div><div class="rwSlot"><img src="'+wfIco(g.ico)+'" alt=""><b>'+g.txt+'</b></div>'+st+'</div>';
+  }).join('');
+  document.getElementById('wf-growth').innerHTML=
+    '<div class="wfGrowth"><div class="wfHeroCard"><img src="'+wfScene('zhaoyun')+'"><div class="wfHeroTag"><span class="q">稀有</span><b>学生会长·林胜</b></div><div class="wfQuality">稀有</div></div>'+
+    '<div class="wfPlate wfRight"><div class="wfBigTitle">成长之路</div><div class="wfBigSub">升阶即领成长礼 · 当前学阶 <b>'+lv+' 阶 · '+ri.name+'</b>　已领取 '+done+' / '+WF_GROWTH.length+'</div>'+
+    '<div class="wfH3" style="margin:14px 0 10px">学阶奖励</div>'+rows+
+    '<p class="tip" style="color:#d9c294;margin-top:10px">学灵攒满自动晋阶，达到对应学阶即可领取成长礼；首充特权可让学灵获取 +10%。</p></div></div>';
+}
+function renderWfSeven(s){
+  const w=s.welfare,lvl=Math.max(1,w.loginDays|0);
+  const cur=Math.min(7,Math.max(1,w.sevenSel||Math.min(7,lvl)));w.sevenSel=cur;
+  const tabs=[1,2,3,4,5,6,7].map(d=>'<div class="wfDay'+(d===cur?' on':'')+(d>lvl?' locked':'')+'" data-wf-day="'+d+'">第'+'一二三四五六七'[d-1]+'天</div>').join('');
+  const claimed=w.seven[cur]||{};
+  const tasks=wfSevenTasks(s).map(t=>{
+    const got=!!claimed[t.id],ok=t.ok&&lvl>=cur;
+    const st=got?'<button class="wfBtn done" disabled>已领取</button>':(ok?'<button class="wfBtn ready" data-wf="seven" data-id="'+t.id+'">领取奖励</button>':'<button class="wfBtn lock" disabled>'+(lvl<cur?('第'+cur+'天开放'):'未完成')+'</button>');
+    return '<div class="wfRow"><div class="info"><b>'+t.t+' <span class="wfProg">('+t.x+')</span></b><span>'+t.d+' · 新人学分 +'+t.r+'</span></div><div class="rwSlot"><img src="'+wfIco(t.ico||'coin')+'" alt=""><b>'+wfBonusTxt(t.bonus)+'</b></div>'+st+'</div>';
+  }).join('');
+  const sc=w.score|0;
+  const startNode='<div class="wfMile start" style="left:0%"><img class="wfMileIco" src="'+wfIco('badge')+'" alt=""><span class="wfMileLbl">0</span><span class="wfMileRw">起跑线</span></div>';
+  const miles=WF_SCORE.map(m=>{
+    const pos=Math.round(m[0]/700*100),reached=sc>=m[0],got=w.scoreClaimed.indexOf(m[0])>=0;
+    const click=(reached&&!got)?'<span data-wf="mile" data-id="'+m[0]+'" style="position:absolute;inset:-32px -18px -36px;cursor:pointer" title="点击领取"></span>':'';
+    return '<div class="wfMile'+(got?' claimed':(reached?' reached':''))+(m[0]>=700?' top':'')+'" style="left:'+pos+'%"><img class="wfMileIco" src="'+wfIco(m[3]||'coin')+'" alt=""><span class="wfMileLbl">'+m[0]+'</span><span class="wfMileRw">'+m[2]+'</span>'+click+'</div>';
+  }).join('');
+  document.getElementById('wf-seven').innerHTML=
+    '<div class="wfSevenWrap"><div class="wfSevenHero"><img src="'+wfScene('zhouyu')+'"><div class="wfHeroTag legend"><span class="q">传说</span><b>音乐社长·周律</b></div>'+
+    '<div class="wfSevenCalli"><div class="wfBigTitle">七日任务</div><div class="wfBigSub">完成七日任务必得传说学伴「音乐社长·周律」</div></div></div>'+
+    '<div class="wfSevenRight"><div class="wfDays">'+tabs+'</div>'+
+    '<div class="wfH3">第'+'一二三四五六七'[cur-1]+'天 · 每日任务'+(lvl>=cur?'':'（第 '+cur+' 天开放）')+'</div>'+tasks+
+    '<div class="wfScore"><div class="wfH3" style="margin-bottom:4px">新人学分 <span style="font-size:18px;color:#ffd978">当前 '+sc+' / 700</span></div>'+
+    '<div class="wfScoreBar"><i style="width:'+Math.min(100,sc/700*100)+'%"></i>'+startNode+miles+'</div>'+
+    '<p class="tip" style="color:#d9c294;margin-top:2px">完成七日任务积攒新人学分，达到 100 / 200 / … / 700 可领取阶段奖励，700 分赠送学伴「音乐社长·周律」；达到条件后点击进度节点领取。</p></div></div></div>';
+}
+function renderWfLogin(s){
+  const w=s.welfare,lvl=Math.max(1,w.loginDays|0),showDay=Math.min(7,lvl);
+  const cards=WF_LOGIN.map(x=>{
+    const reached=lvl>=x.d,got=w.loginClaims.indexOf(x.d)>=0;
+    const cls=got?'done':(reached?'ready':'');
+    const st=got?'已领取':(reached?'点击领取':'第'+x.d+'天');
+    const icoSrc=x.hero?wfScene(x.hero):wfIco(x.ico||'coin');
+    return '<div class="wfLdCard '+cls+(x.hero?' hero':'')+'" data-wf="login" data-id="'+x.d+'"><div class="d">第'+'一二三四五六七'[x.d-1]+'天</div>'+
+      '<img class="wfIcoTile" src="'+icoSrc+'" alt="" style="'+(x.hero?'object-position:50% 16%;':'')+'">'+
+      '<div class="rw">'+x.txt+'</div><div class="st">'+st+'</div></div>';
+  }).join('');
+  document.getElementById('wf-login').innerHTML=
+    '<div class="wfLoginWrap"><div class="wfLoginArt"><img src="'+wfScene('zhouyu')+'"><div class="wfHeroTag legend"><span class="q">传说</span><b>音乐社长·周律</b></div><div class="wfQuality">传说</div></div>'+
+    '<div class="wfLoginRight"><div class="wfBigTitle">新手登录礼</div>'+
+    '<div class="wfBigSub">累计登录 <b>第 '+showDay+' 天</b> · 登录第 7 天送传说学伴 <b>「音乐社长·周律」</b><br>每日登录即可领取对应天数奖励（点击卡片领取）</div>'+
+    '<div class="wfLoginDays">'+cards+'</div></div></div>';
+}
+function renderWfSpecial(s){
+  const w=s.welfare,lvl=Math.max(1,w.loginDays|0);
+  const cards=WF_SPECIAL.map(x=>{
+    const reached=lvl>=x.d,got=w.specialClaims.indexOf(x.id)>=0;
+    return '<div class="wfSpCard"><img src="'+wfScene(x.hero)+'"><div class="shade"></div>'+
+      '<div class="tag epic"><span class="q">'+x.q+'</span><b>'+x.name+'</b></div>'+
+      '<div class="foot"><p>'+x.txt+'<br><span style="font-size:13px;color:#ffe9a8">'+x.cond+'（'+Math.min(lvl,x.d)+'/'+x.d+'）</span></p>'+
+      '<button class="wfBtn '+(got?'done':(reached?'ready':'lock'))+'" '+(got||!reached?'disabled':'')+' data-wf="special" data-id="'+x.id+'">'+(got?'已领取':(reached?'领取奖励':'未达成'))+'</button></div></div>';
+  }).join('');
+  document.getElementById('wf-special').innerHTML='<div class="wfBigTitle" style="font-size:46px">新人特惠</div><div class="wfBigSub" style="margin-bottom:14px">登录即送史诗学伴 · 限时两天</div><div class="wfSpecial">'+cards+'</div>';
+}
+function renderWfSend(s){
+  const w=s.welfare,done=w.sendClaims.length;
+  const rows=WF_SEND.map(x=>{
+    const ok=x.ok(s),got=w.sendClaims.indexOf(x.id)>=0;
+    const btn=got?'<button class="wfBtn done" disabled>已领取</button>':(ok?'<button class="wfBtn ready" data-wf="send" data-id="'+x.id+'">领取</button>':'<button class="wfBtn lock" disabled>未完成</button>');
+    return '<div class="wfRow"><div class="info"><b>'+x.t+' <span class="wfProg">('+x.x+')</span></b><span>'+x.d+'</span></div><div class="rwSlot"><img src="'+wfIco(x.ico||'coin')+'" alt=""><b>'+x.rt+'</b></div>'+btn+'</div>';
+  }).join('');
+  document.getElementById('wf-send').innerHTML=
+    '<div class="wfBigTitle" style="font-size:44px">送学伴</div><div class="wfBigSub" style="margin-bottom:12px">总任务进度 <b>'+done+' / '+WF_SEND.length+'</b> · 完成后免费获得史诗学伴「学习委员·诸葛明」</div>'+
+    '<div class="wfSend"><div class="wfHeroCard"><img src="'+wfScene('zhugeliang')+'"><div class="wfHeroTag epic"><span class="q">史诗</span><b>学习委员·诸葛明</b></div><div class="wfQuality">史诗</div></div>'+
+    '<div class="wfPlate wfRight"><div class="wfH3">招募学伴 · 学习委员·诸葛明</div><p style="font-size:17px;color:#7b5a2c;margin-bottom:12px;font-weight:700">完成以下成长任务，即可把史诗学伴「学习委员·诸葛明」加入班级：</p>'+rows+'</div></div>';
+}
+function renderWelfare(){
+  const s=load(),c=wfClaimsByTab(s);
+  const map={growth:c.growth,seven:c.seven,login:c.login,special:c.special,send:c.send};
+  document.querySelectorAll('#wfSide .wfTab').forEach(el=>{
+    const t=el.getAttribute('data-wf-tab');
+    el.classList.toggle('on',t===wfTab);
+    el.classList.toggle('has-dot',(map[t]||0)>0);
+    const b=el.querySelector('.badge');if(b)b.textContent=(map[t]||0)>0?String(map[t]):'';
+  });
+  ['growth','seven','login','special','send'].forEach(t=>{const el=document.getElementById('wf-'+t);if(el)el.classList.toggle('on',t===wfTab);});
+  if(wfTab==='growth')renderWfGrowth(s);
+  else if(wfTab==='seven')renderWfSeven(s);
+  else if(wfTab==='login')renderWfLogin(s);
+  else if(wfTab==='special')renderWfSpecial(s);
+  else renderWfSend(s);
+}
+function openWf(tab){
+  const s=load();if(!s.welfare.sevenSel)s.welfare.sevenSel=Math.min(7,Math.max(1,s.welfare.loginDays|0));
+  if(tab)wfTab=tab;
+  renderWelfare();
+  document.getElementById('wfOv').classList.add('on');
+}
+function closeWf(){document.getElementById('wfOv').classList.remove('on');refreshAll();}
+function handleWfAction(kind,id){
+  const s=load();const w=s.welfare;let msg='',spirit=0;
+  if(kind==='growth'){
+    const g=WF_GROWTH.find(x=>x.id===id);if(!g||w.growth.claimed.indexOf(id)>=0)return;
+    if(tierNoOf(s)<g.need){toast('学阶不足，暂未达成');return;}
+    w.growth.claimed.push(id);
+    const h=wfGrant(s,g.r,'成长之路奖励');if(g.r.spirit)spirit+=g.r.spirit;
+    save(s);if(spirit)addExp(spirit);
+    msg='领取成功：'+g.txt+(h?'（学伴 '+h+' 已加入班级）':'');
+  }else if(kind==='seven'){
+    const day=Math.min(7,Math.max(1,w.sevenSel||1));
+    if((w.loginDays|0)<day){toast('第 '+day+' 天尚未开放');return;}
+    const t=wfSevenTasks(s).find(x=>x.id===id);
+    if(!t||!t.ok)return;
+    w.seven[day]=w.seven[day]||{};if(w.seven[day][id])return;
+    w.seven[day][id]=true;w.score=(w.score|0)+t.r;
+    if(t.bonus)wfGrant(s,t.bonus,'七日任务 · '+t.t);
+    save(s);
+    msg='任务奖励已领取！新人学分 +'+t.r+(t.bonus?(' · '+wfBonusTxt(t.bonus)):'');
+  }else if(kind==='mile'){
+    const n=parseInt(id,10),m=WF_SCORE.find(x=>x[0]===n);if(!m)return;
+    if((w.score|0)<n||w.scoreClaimed.indexOf(n)>=0)return;
+    w.scoreClaimed.push(n);
+    const h=wfGrant(s,m[1],'七日任务 '+n+' 分奖励');if(m[1].spirit)spirit+=m[1].spirit;
+    save(s);if(spirit)addExp(spirit);
+    msg='已领取 '+n+' 分奖励：'+m[2]+(h?'（学伴 '+h+' 已加入班级）':'');
+  }else if(kind==='login'){
+    const d=parseInt(id,10),x=WF_LOGIN.find(y=>y.d===d);if(!x)return;
+    if((w.loginDays|0)<d){toast('需累计登录第 '+d+' 天');return;}
+    if(w.loginClaims.indexOf(d)>=0)return;
+    w.loginClaims.push(d);
+    const h=wfGrant(s,x.r,'新手登录第'+d+'天');if(x.r.spirit)spirit+=x.r.spirit;
+    save(s);if(spirit)addExp(spirit);
+    msg='登录礼领取成功：'+x.txt+(h?'（学伴 '+h+' 已加入班级）':'');
+  }else if(kind==='special'){
+    const x=WF_SPECIAL.find(y=>y.id===id);if(!x)return;
+    if((w.loginDays|0)<x.d){toast('需累计登录第 '+x.d+' 天');return;}
+    if(w.specialClaims.indexOf(id)>=0)return;
+    w.specialClaims.push(id);
+    const h=wfGrant(s,x.r,'新人特惠 '+x.cond);if(x.r.spirit)spirit+=x.r.spirit;
+    save(s);if(spirit)addExp(spirit);
+    msg='领取成功：'+x.txt+(h?'（学伴 '+h+' 已加入班级）':'');
+  }else if(kind==='send'){
+    const x=WF_SEND.find(y=>y.id===id);if(!x||!x.ok(s)||w.sendClaims.indexOf(id)>=0)return;
+    w.sendClaims.push(id);
+    const h=wfGrant(s,x.r,'送学伴任务');if(x.r.spirit)spirit+=x.r.spirit;
+    save(s);if(spirit)addExp(spirit);
+    msg='领取成功：'+x.rt+(h?'（学伴 '+h+' 已加入班级）':'');
+  }else return;
+  renderWelfare();refreshAll();renderBag();toast(msg);
+}
+document.getElementById('wfSide').addEventListener('click',e=>{
+  const t=e.target.closest('[data-wf-tab]');if(!t)return;
+  wfTab=t.getAttribute('data-wf-tab');renderWelfare();
+});
+document.getElementById('wfPanel').addEventListener('click',e=>{
+  const d=e.target.closest('[data-wf-day]');
+  if(d){const s=load();s.welfare.sevenSel=parseInt(d.getAttribute('data-wf-day'),10)||1;save(s);renderWelfare();return;}
+  const a=e.target.closest('[data-wf]');
+  if(a){handleWfAction(a.getAttribute('data-wf'),a.getAttribute('data-id'));}
+});
+const _wfBack=document.getElementById('wfBack');if(_wfBack)_wfBack.addEventListener('click',closeWf);
+
+/* ===== 首充有礼（模拟首充，不接入真实支付） ===== */
+function renderFirstPay(){
+  const s=load(),pr=s.privilege||{},active=!!pr.firstPaid,today=wfYmd();
+  const cells=FP_DAYS.map((d,i)=>{
+    const got=!!(pr.claims&&pr.claims[i]);
+    const available=active&&(today>=wfDateOffset(pr.firstDate,i));
+    const bt=got?'<button class="getbtn done" disabled>已领取</button>':(available?'<button class="getbtn" data-fp="claim" data-id="'+i+'">领取</button>':'<button class="getbtn lock" disabled>'+(active?('第'+(i+1)+'日可领'):'待激活')+'</button>');
+    return '<div class="fpDay"><div class="vlab">第'+'一二三'[i]+'日可领</div><div class="box">'+
+      '<div class="ico"><img src="'+(d.hero?wfScene(d.hero):wfIco(d.ico||'coin'))+'" alt="" style="'+(d.hero?'object-position:50% 18%;':'')+'">'+(d.hero?'<img class="fpCoinChip" src="'+wfIco('coin')+'" alt="">':'')+'</div>'+
+      '<div class="txt"><b>'+d.t+'</b><span>'+d.sub+'</span></div></div>'+bt+'</div>';
+  }).join('');
+  const btn=active?'<button class="fpMainBtn done" disabled>首充已激活 · 连续三日登录领取</button>':'<button class="fpMainBtn" data-fp="pay">支持 6 元（模拟首充）</button>';
+  document.getElementById('fpOv').innerHTML=
+    '<div class="fpBgArt"></div>'+
+    '<div class="fpLeftTag"><span class="q">稀有</span><b>游侠校草·甘风</b></div>'+
+    '<button class="fpLeftBtn" data-fp="try">前往试用</button>'+
+    '<button class="fpClose" data-fp="close">×</button>'+
+    '<div class="fpRight"><div class="fpTitle">会员</div><div class="fpSub">校园卡会员 · 每日福利 · 新手特权（首充 6 元三日连领 · 学伴「游侠校草·甘风」）</div>'+
+    '<div class="fpStrip">'+cells+'</div>'+
+    '<div class="fpBenefit">首充可获得超值权益：<span>学灵 +10%</span><span>选将框 +1</span><span>专属首充标记</span></div>'+
+    btn+'<div class="fpNote">模拟充值：不接入任何支付，不产生真实扣费；激活后模拟首充权益在本机存档生效。</div></div>';
+}
+function openFp(){renderFirstPay();document.getElementById('fpOv').classList.add('on');}
+function closeFp(){document.getElementById('fpOv').classList.remove('on');refreshAll();}
+document.getElementById('fpOv').addEventListener('click',e=>{
+  const c=e.target.closest('[data-fp]');if(!c)return;
+  const act=c.getAttribute('data-fp');
+  if(act==='close'){closeFp();return;}
+  if(act==='try'){closeFp();setTimeout(()=>openHall('companions'),80);return;}
+  const s=load(),pr=s.privilege;
+  if(act==='pay'){
+    if(pr.firstPaid){toast('首充已激活');return;}
+    pr.firstPaid=true;pr.firstDate=wfYmd();pr.claims=[false,false,false];pr.extraBoxes=1;pr.spiritRate=0.1;pr.mark=true;
+    s.ledger.push({t:'会员新手特权激活（6 元 · 不产生真实扣费）',k:'credit',v:'+0',d:new Date().toISOString()});
+    save(s);renderFirstPay();refreshAll();
+    toast('首充已激活！权益生效：学灵 +10% · 选将框 +1 · 专属首充标记；第 1 日奖励可领取');
+    return;
+  }
+  if(act==='claim'){
+    const i=parseInt(c.getAttribute('data-id'),10),day=FP_DAYS[i];
+    if(!day||!pr.firstPaid||pr.claims[i])return;
+    if(wfYmd()<wfDateOffset(pr.firstDate,i)){toast('第 '+(i+1)+' 日奖励需在激活后第 '+(i+1)+' 天领取');return;}
+    pr.claims[i]=true;
+    let spirit=day.r.spirit||0;
+    const h=wfGrant(s,day.r,'首充第'+(i+1)+'日奖励');
+    save(s);if(spirit)addExp(spirit);
+    renderFirstPay();refreshAll();
+    toast('首充第'+(i+1)+'日奖励已领取：'+day.t+(h?'（学伴 '+h+' 已加入班级）':''));
+  }
+});
+
+/* 首次进入大厅：登录天数 + 今日对局计数 */
+function wfTrackLogin(){
+  const s=load(),w=s.welfare,today=wfYmd();
+  if(!w.firstDate)w.firstDate=today;
+  if(w.lastDate!==today){w.lastDate=today;w.loginDays=Math.min(999,(w.loginDays|0)+1);}
+  if(!s.daily||s.daily.date!==today)s.daily={date:today,matches:0};
+  save(s);
+}
+
+/* ===== 交互 ===== */
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2000);}
+function refreshAll(){renderRes();renderShow();renderLeft();renderMinis();renderModes();renderNav();renderTopDots();}
+function openHall(p){
+  const need=FEAT_UNLOCK[p]||0;const lv=tierNoOf(load());
+  if(lv<need){toast('该功能需达到'+unlockTip(need)+'，当前为「'+tierName(lv)+'」');return;}
+  const m=HALL_META[p];if(!m)return;
+  document.getElementById('hovTitle').textContent=m[0];document.getElementById('hovSub').textContent=m[1];
+  document.querySelectorAll('.hpage').forEach(x=>x.classList.remove('on'));
+  const el=document.getElementById('hp-'+p);if(el)el.classList.add('on');
+  if(p==='checkin')renderCheckin();
+  if(p==='tasks')renderTasks();
+  if(p==='achievements')renderAch();
+  if(p==='bag')renderBag();
+  if(p==='rank'){renderRank();const s=load();if(s.taskDone.indexOf('rankOpen')<0){s.taskDone.push('rankOpen');save(s);renderTasks();}}
+  if(p==='companions'){renderCompanions();const s=load();if(s.taskDone.indexOf('compOpen')<0){s.taskDone.push('compOpen');save(s);renderTasks();}}
+  if(p==='xuelu')renderXuelu();
+  if(p==='collection')renderCollection();
+  if(p==='recruit')renderRecruit();
+  if(p==='shop')renderShop();
+  if(p==='privileges')renderPrivileges();
+  document.getElementById('hallOv').classList.add('on');}
+function closeHall(){document.getElementById('hallOv').classList.remove('on');refreshAll();}
+
+/* 签到 */
+document.getElementById('ckBtn').addEventListener('click',()=>{
+  const s=load();const today=new Date().toISOString().slice(0,10);
+  if(s.flags.checkin.date===today){toast('今日已签到');return;}
+  const days=JSON.parse(document.getElementById('hp-checkin').dataset.days||'[]');
+  let idx=(s.checkinDay+1)%7;if(s.flags.checkin.date!==today&&isYesterday(s.flags.checkin.date)){/*连续*/}else if(s.flags.checkin.date){idx=0;}
+  s.checkinDay=idx;s.flags.checkin.date=today;s.flags.checkin.streak=(s.flags.checkin.streak||0)+1;
+  const d=days[idx]||[100,'学分×100','分',800000];
+  s.wallet.credit+=d[0];
+  s.ledger.push({t:'每日签到（第'+(idx+1)+'天）',k:'credit',v:'+'+d[0],d:new Date().toISOString()});
+  save(s);
+  addExp(d[3]);
+  renderCheckin();refreshAll();renderRank();toast('签到成功！学分 +'+d[0]+'，学灵 +'+fmt(d[3]));
+});
+function isYesterday(ds){if(!ds)return false;const a=new Date(ds);const b=new Date();b.setDate(b.getDate()-1);return a.toISOString().slice(0,10)===b.toISOString().slice(0,10);}
+
+/* 任务领奖 */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-task]');
+  if(tb){const id=tb.getAttribute('data-task');const s=load();const key='task_'+id;
+    if(s.taskDone.indexOf(key)>=0)return;
+    let credit=0,voucher=0,exp=0;
+    if(id==='daily'){credit=50;exp=200000;}
+    if(id==='signin'){credit=80;exp=300000;}
+    if(id==='comp'){voucher=1;exp=300000;}
+    if(id==='rank'){credit=60;exp=200000;}
+    s.wallet.credit+=credit;s.wallet.voucher+=voucher;
+    s.ledger.push({t:'任务奖励',k:'credit',v:'+'+credit,d:new Date().toISOString()});
+    s.taskDone.push(key);save(s);addExp(exp);renderTasks();refreshAll();renderRank();toast('任务完成！学分+'+credit+' 挑战券+'+voucher+' 学灵+'+fmt(exp));return;}
+
+  const ab=e.target.closest('[data-ach]');
+  if(ab){const id=ab.getAttribute('data-ach');const s=load();const key='ach_'+id;
+    if(s.achievements.indexOf(key)>=0)return;
+    const bonus={first:300000,hero5:500000,lv10:2000000,collect:800000}[id]||0;
+    s.achievements.push(key);save(s);
+    if(id==='first')addMoney('credit',100,'荣誉墙奖励');
+    addExp(bonus);renderAch();refreshAll();renderRank();toast('荣誉墙奖励：学灵 +'+fmt(bonus)+(id==='first'?' 学分 +100':''));return;}
+
+  const sh=e.target.closest('[data-shop]');
+  if(sh){const cost=parseInt(sh.getAttribute('data-cost'));const id=sh.getAttribute('data-shop');const s=load();
+    if((s.wallet.credit|0)<cost){toast('学分不足，去签到或完成任务吧');return;}
+    s.wallet.credit-=cost;
+    if(id==='voucher')s.wallet.voucher=(s.wallet.voucher|0)+1;
+    if(id==='coin')s.wallet.coin=(s.wallet.coin|0)+5;
+    if(id==='credit')s.wallet.credit+=500;
+    s.ledger.push({t:'商店兑换',k:'credit',v:'-'+cost,d:new Date().toISOString()});
+    save(s);renderShop();refreshAll();toast('兑换成功！');return;}
+});
+
+/* 招生 */
+document.getElementById('recruitBtn').addEventListener('click',()=>{
+  const s=load();if((s.wallet.voucher|0)<1){toast('挑战券不足，去签到或商店兑换');return;}
+  s.wallet.voucher-=1;
+  const pool=HEROES.filter(h=>STARTER.indexOf(h.k)<0);
+  const h=pool[Math.floor(Math.random()*pool.length)];
+  const owned=(s.heroes||[]).indexOf(h.k)>=0;
+  if(owned){s.wallet.credit+=200;s.ledger.push({t:'重复学伴转化',k:'credit',v:'+200',d:new Date().toISOString()});}
+  else{s.heroes.push(h.k);}
+  s.ledger.push({t:'招生消耗',k:'voucher',v:'-1',d:new Date().toISOString()});
+  save(s);addExp(500000);renderRecruit();refreshAll();renderRank();
+  toast(owned?'抽到重复学伴 '+h.n+'，已转化 200 学分':'恭喜招募到 '+h.n+'！学灵 +'+fmt(500000));
+});
+
+/* 通用入口点击 */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const u=t.closest('[data-url]');if(u){location.href=u.getAttribute('data-url');return;}
+  // 学伴图鉴：卡片行内禁用切换（详情页内走 data-hero-ban）
+  const bb=t.closest('[data-ban]');
+  if(bb&&!t.closest('#heroOv')){
+    const s=load();const k=bb.getAttribute('data-ban');
+    const r=toggleBan(s,'1v1',k);
+    if(!r.ok){toast(r.reason);return;}
+    save(s);renderCompanions();
+    const h=HERO_BY_K[k];
+    toast(r.banned?('已禁用 '+(h?h.n:k)+'（不会出现在选将框中）'):('已解除禁用 '+(h?h.n:k)));
+    return;
+  }
+  // v1.0.22：点学伴卡（含未解锁）→ 打开学伴详情页（未解锁看剪影+解锁条件）
+  const card=t.closest('[data-hero]');
+  if(card&&!t.closest('.banBtn')&&!t.closest('#heroOv')){openHeroDetail(card.getAttribute('data-hero'));return;}
+  // 详情页：设为禁用/启用
+  const hb=t.closest('[data-hero-ban]');
+  if(hb){
+    const s=load();const k=hb.getAttribute('data-hero-ban');
+    const r=toggleBan(s,'1v1',k);
+    if(!r.ok){toast(r.reason);return;}
+    save(s);renderCompanions();openHeroDetail(k);
+    toast(r.banned?'已设为禁用':'已恢复出战');return;
+  }
+  if(t.closest('[data-hero-try]')){toast('试用对局即将开放，敬请期待');return;}
+  if(t.closest('#heroBack')||t.closest('#heroClose')){closeHeroDetail();return;}
+  const lh=t.closest('[data-locked-hero]');
+  if(lh&&!t.closest('#heroOv')){openHeroDetail(lh.getAttribute('data-hero')||lh.closest('[data-hero]').getAttribute('data-hero'));return;}
+  // 学阶说明弹窗（总规 1.5）
+  if(t.closest('[data-rankhelp]')){
+    const ov=document.getElementById('rankHelpOv');
+    document.getElementById('rankHelpTxt').textContent=RANK_HELP;
+    ov.classList.add('on');return;
+  }
+  // v1.0.22：点徽章树节点 → 权益说明浮层
+  const rn=t.closest('[data-rank-tier]');
+  if(rn&&!t.closest('[data-seat]')){openRankNode(parseInt(rn.getAttribute('data-rank-tier'),10));return;}
+  // 校务委员三席选择（9 阶起可切换任职方向）
+  const st=t.closest('[data-seat]');
+  if(st){
+    const s=load();if(tierNoOf(s)<9){toast('晋升「校务委员」（大阶 9 · 小阶 33）后可选择席位');return;}
+    s.rank.seat=st.getAttribute('data-seat');save(s);renderRank();toast('已就任：校务委员 · '+s.rank.seat);return;
+  }
+  if(t.closest('[data-wf-open]')){openWf();return;}
+  if(t.closest('[data-fp-open]')){openFp();return;}
+  const hall=t.closest('[data-hall]');if(hall){openHall(hall.getAttribute('data-hall'));return;}
+  const lk=t.closest('[data-locked]');if(lk){const n=parseInt(lk.getAttribute('data-locked'),10);toast('该模式需达到 '+unlockTip(n));return;}
+  if(t.closest('[data-start]')){
+    const holder=t.closest('[data-mode-key]');
+    const mk=holder?holder.getAttribute('data-mode-key'):'kewen';
+    const meta=MATCH_MODES[mk]||MATCH_MODES.kewen;
+    try{localStorage.setItem('cc_match_pending','1');localStorage.setItem('cc_match_mode',mk);localStorage.setItem('cc_match_name',meta.name);}catch(e){}
+    toast('正在进入'+meta.name+'…');setTimeout(()=>{location.href='index.html';},350);return;}
+  if(t.closest('#player')){openHall('rank');return;}
+});
+document.getElementById('hovBack').addEventListener('click',closeHall);
+const _rhc=document.getElementById('rankHelpClose');if(_rhc)_rhc.addEventListener('click',()=>document.getElementById('rankHelpOv').classList.remove('on'));
+const _rho=document.getElementById('rankHelpOv');if(_rho)_rho.addEventListener('click',e=>{if(e.target===_rho)_rho.classList.remove('on');});
+const _rno=document.getElementById('rkNodeOv');if(_rno)_rno.addEventListener('click',e=>{if(e.target===_rno)_rno.classList.remove('on');});
+const _hov=document.getElementById('heroOv');if(_hov)_hov.addEventListener('click',e=>{if(e.target===_hov)closeHeroDetail();});
+/* v1.0.23 详情页切换栏：技能/故事/配音 + 喇叭直达配音 */
+document.querySelectorAll('.hTab').forEach(b=>b.addEventListener('click',()=>switchHeroPane(b.getAttribute('data-hpane'))));
+const _hh=document.getElementById('heroHorn');if(_hh)_hh.addEventListener('click',()=>switchHeroPane('voice'));
+document.getElementById('resetBtn').addEventListener('click',()=>{localStorage.removeItem(SKEY);localStorage.removeItem('cc_save_v1');toast('存档已清空，将重新进入新手引导');setTimeout(()=>{location.href='splash.html';},900);});
+const bgmToggle=document.getElementById('bgmToggle');
+if(bgmToggle){
+  try{bgmToggle.checked=window.CCBgm?window.CCBgm.isEnabled():true;}catch(e){}
+  bgmToggle.addEventListener('change',()=>{if(window.CCBgm)window.CCBgm.setEnabled(bgmToggle.checked);});
+}
+
+/* ===== 初始化 ===== */
+wfTrackLogin();
+refreshAll();renderCheckin();renderTasks();renderAch();renderRank();
+</script>
+</body>
+</html>

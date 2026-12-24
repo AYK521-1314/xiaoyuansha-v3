@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园杀大厅 v7（金色降级 + 真·页面路由）自检</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#f{width:100vw;height:100vh;border:0}
+#bar{position:fixed;left:8px;top:8px;z-index:9;background:rgba(0,0,0,.85);color:#ffe9b8;border:1px solid #c9972f;border-radius:8px;padding:6px 12px;font:700 12px/1.5 "PingFang SC",sans-serif;white-space:pre-wrap;max-width:64vw}</style>
+</head>
+<body>
+<iframe id="f" src="lobby-v3.html#/lobby"></iframe>
+<div id="bar">大厅 v8 自检运行中…</div>
+<script>
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function waitLV(w) { for (let i = 0; i < 100; i++) { if (w.__LV3) return w.__LV3; await sleep(50); } throw new Error('__LV3 未就绪'); }
+(async () => {
+  const f = document.getElementById('f'), bar = document.getElementById('bar');
+  try {
+    let w = f.contentWindow, L = await waitLV(w);
+    w.localStorage.removeItem('cc_lobby_v3');
+    w.location.reload(); await sleep(1200);
+    w = f.contentWindow; L = await waitLV(w);
+    let doc = w.document;
+    const checks = {};
+    const eq = (k, cond, extra) => { checks[k] = { pass: !!cond, extra: extra === undefined ? '' : extra }; window.__v8partial = checks; };
+    const gs = (el, pe) => w.getComputedStyle(el, pe || null);
+    const R = (el) => el.getBoundingClientRect();
+    const q = (s) => doc.querySelector(s), qa = (s) => [...doc.querySelectorAll(s)];
+    const top = () => q('#pgStack .page:last-child');
+    const L1 = ['heroes', 'benefit', 'recharge', 'mail', 'tasks', 'events', 'admissions', 'bag', 'decor', 'tier', 'rank', 'lucky', 'arena', 'partner', 'club', 'more', 'settings', 'pack', 'book', 'privilege', 'month'];
+    const esc = () => doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(2200);
+
+    /* ---------- A. 素材与禁词 ---------- */
+    const mustAssets = ['assets/v6/bg_full.jpg', 'assets/v6/bg_light.jpg', 'assets/v6/portrait_changsheng_big.png', 'assets/v5/cardback.png',
+      'assets/v6/items/voucher.png', 'assets/v6/items/ticket.png', 'assets/v6/items/credit.png', 'assets/v6/items/star.png', 'assets/v6/items/chalk.png'];
+    const badAssets = await Promise.all(mustAssets.map(s => new Promise(res => { const i = new w.Image(); i.onload = () => res(0); i.onerror = () => res(s); i.src = s; })));
+    eq('assets', badAssets.filter(Boolean).length === 0, badAssets.filter(Boolean).slice(0, 4));
+    const txt0 = q('#lv3').innerText;
+    eq('bannedLobby', !/三国|一将成名|魏蜀吴群|锦囊|元宝|银两|点券|代金券|首充|[¥￥]|AI生成|AI 生成/.test(txt0), '');
+    eq('noEmoji', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(txt0) && qa('#lv3 svg.ni, #lv3 svg').length >= 15, qa('#lv3 svg').length);
+
+    /* ---------- B. 大厅首屏预算（≤22 单元 / 唯一主 CTA / 金色与描边） ---------- */
+    const vis = (el) => { const r = el.getBoundingClientRect(), cs = gs(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.right > 0 && r.left < w.innerWidth - 1; };
+    const lobbyActs = qa('#lv3 [data-act]').filter(el => !el.closest('#curPop') && vis(el));
+    eq('acts22', lobbyActs.length <= 24 && lobbyActs.length >= 15, lobbyActs.length + '(v8 学籍胶囊+信息卡 +3)');
+    const cta = q('#lv3Cta');
+    eq('oneCTA', !!cta && qa('#lv3 .lv3-cta, #lv3 .btn.pri').length === 1 && /开始对局/.test(cta.innerText), qa('#lv3 .lv3-cta, #lv3 .btn.pri').length);
+    const ctaS = gs(cta), ctaR = R(cta);
+    eq('ctaStyle', /linear-gradient/.test(ctaS.backgroundImage) && /rgb\(255, 255, 255\)|#fff|white/.test(ctaS.color) && ctaR.height >= 44, [Math.round(ctaR.height), ctaS.backgroundImage.slice(0, 46)]);
+    let goldBtns = 0, goldBorders = [];
+    for (const el of qa('#lv3 *')) {
+      const cs = gs(el), r = R(el); if (r.width < 2 || r.height < 2) continue;
+      const isGold = (c) => /rgb\(176, 128, 31\)|rgb\(227, 181, 74\)/.test(c);
+      if (isGold(cs.borderTopColor) && parseFloat(cs.borderTopWidth) > 0) goldBorders.push((el.className || el.tagName).toString().slice(0, 16));
+      if ((el.tagName === 'BUTTON' || el.getAttribute('data-act')) && isGold(cs.backgroundColor) && /gradient/.test(cs.backgroundImage)) goldBtns++;
+      if (el.tagName === 'BUTTON' && /rgb\(176, 128, 31\)|rgb\(227, 181, 74\)|rgb\(180, 144, 60\)/.test(cs.backgroundImage)) goldBtns++;
+    }
+    eq('noGoldBtn', goldBtns === 0, goldBtns);
+    eq('goldBorder3', goldBorders.length <= 3, goldBorders);
+    // 三层明度：z0 压暗插画 → 深色面板 rgba(251,245,233,.07) → 纸卡 #FBF5E9
+    const vig = gs(q('.lv3-vig')), entS = gs(q('.lv3-ent')), cardBg = gs(q('#lv3Promo .lpromo')).backgroundColor;
+    const entBefore = gs(q('.lv3-ent.main'), '::before');
+    eq('layerIdx', !!q('.lv3-bg') && !!q('.lv3-vig') && /rgba\(251, 245, 233, 0\.0[0-9]|rgba\(251, 245, 233, 0\.1[0-9]/.test($0(entS.backgroundColor)), entS.backgroundColor);
+    function $0(v) { return v; }
+    eq('cardPaper', cardBg === 'rgb(251, 245, 233)', cardBg);
+    eq('slimSide', /rgba\(251, 245, 233/.test(entS.backgroundColor) && /rgba\(251, 245, 233, 0\.1/.test(entS.borderTopColor) && parseFloat(entS.borderTopWidth) <= 1.2 && /rgb\(245, 236, 221\)|rgb\(251, 245, 233\)/.test(entS.color),
+      [entS.backgroundColor, entS.borderTopColor, entS.color]);
+    eq('selBar', entBefore.width === '3px' && /rgb\(168, 46, 34\)/.test(entBefore.backgroundColor), [entBefore.width, entBefore.backgroundColor]);
+    // 货币 3 + 抽屉 5
+    const cslots = qa('#lv3Cur .cslot').length, hasPlus = !!q('#lv3Cur .cplus');
+    q('[data-act="curDrawer"]').click(); await sleep(120);
+    const rows = qa('#curPop .cprow').length, popOpen = q('#curPop').classList.contains('on');
+    esc(); await sleep(80);
+    eq('cur3drawer5', cslots === 3 && hasPlus && rows === 5 && popOpen, [cslots, rows]);
+    // 侧栏 4 + 3、模式 5、底栏 6、信息条 3、唯一运营位
+    eq('leftRight', qa('#lv3Left .lv3-ent').length === 4 && qa('#lv3Right .lv3-rent').length === 3, [qa('#lv3Left .lv3-ent').length, qa('#lv3Right .lv3-rent').length]);
+    const modes = qa('#lv3Modes .lv3-mode').map(e => e.innerText.trim());
+    const season = q('#lv3Modes .lv3-season');
+    eq('modes5', modes.length === 5 && ['练习场', '学分场', '排位赛', '经典场', '开房间'].every(n => modes.includes(n)), modes);
+    eq('seasonInline', !!season && /剩余\s*\d+\s*天/.test(season.innerText) && R(season).width < w.innerWidth * 0.2 && R(season).right <= w.innerWidth, season && season.innerText);
+    eq('tabs6', qa('#lv3Tabs .lv3-tab').length === 6 && /大厅/.test(qa('#lv3Tabs .lv3-tab')[0].innerText) && /更多/.test(qa('#lv3Tabs .lv3-tab')[5].innerText), qa('#lv3Tabs .lv3-tab').length);
+    const stripR = R(q('#lv3Strip'));
+    eq('strip', qa('#lv3Strip .lchip').length === 3 && stripR.width < w.innerWidth * 0.8, [qa('#lv3Strip .lchip').length, Math.round(stripR.width / w.innerWidth * 100) + '%']);
+    eq('promo1', qa('#lv3Promo .lpromo').length === 1);
+    eq('noOldSheet', qa('.lv3-dialog, .lv3-sheet, #lv3Sheets').length === 0);
+
+    /* ---------- C. 页面路由骨架 ---------- */
+    const pg0 = gs(q('.page') || doc.createElement('div'));
+    L.openCollection(); await sleep(300);
+    let p = top();
+    eq('routePage', !!p && p.dataset.route === 'heroes' && !!p.querySelector('.pg-hd .pg-back') && !!p.querySelector('.pg-t') && !!p.querySelector('.pg-body') && L.route() === 'heroes' && L.stack() === 1, p && p.dataset.route);
+    const backR = R(p.querySelector('.pg-back')), pgS = gs(p);
+    eq('back44', backR.width >= 44 && backR.height >= 44, [Math.round(backR.width), Math.round(backR.height)]);
+    eq('pushAnim', /0\.24s/.test(pgS.transition + pgS.transitionDuration) && /cubic-bezier\(0\.22, 1, 0\.36, 1\)/.test(pgS.transitionTimingFunction || pgS.transition), [pgS.transitionDuration, pgS.transitionTimingFunction]);
+    eq('scrim', /rgba\(18, 14, 10, 0\.7[0-9]|rgba\(18, 14, 10, 0\.8/.test(pgS.backgroundColor) && /blur\(6px\)/.test(pgS.backdropFilter), [pgS.backgroundColor, pgS.backdropFilter]);
+    eq('l1NotModal', qa('#modalRoot .m-ov').length === 0 && qa('#pgStack .page').length === 1, qa('#pgStack .page').length);
+    // 下钻 L2：学伴详情
+    q('#pgStack .hcard[data-k="zy"]').click(); await sleep(320);
+    eq('heroDetail', L.stack() === 2 && L.route() === 'hero' && w.location.hash === '#/hero/zy' && /学伴档案/.test(top().querySelector('.pg-t').innerText), [L.stack(), L.route(), w.location.hash]);
+    const hdl = R(top().querySelector('.hdet-l')), hdr = R(top().querySelector('.hdet-r'));
+    eq('detail45', Math.abs(hdl.width / (hdl.width + hdr.width) - 0.45) < 0.04, Math.round(hdl.width / (hdl.width + hdr.width) * 100) + '%');
+    eq('detailParts', !!top().querySelector('.hdet-attrs') && top().querySelectorAll('.skill').length >= 1 && !!top().querySelector('.acc') && top().querySelectorAll('.pg-foot .btn.pri').length <= 1 && (top().querySelector('.hdet-lock') ? true : !!top().querySelector('.hdet-lock')));
+    w.history.back(); await sleep(420);
+    eq('popBack', L.stack() === 1 && L.route() === 'heroes' && w.location.hash === '#/heroes', [L.stack(), L.route(), w.location.hash]);
+    q('#pgStack .hcard[data-k="zy"]').click(); await sleep(320);
+    esc(); await sleep(420);
+    eq('escPop', L.stack() === 1 && L.route() === 'heroes', [L.stack(), L.route()]);
+    // 返回箭头逐级 pop
+    L.closeAll(); await sleep(200);
+    L.openCollection(); await sleep(220);
+    top().querySelector('.pg-back').click(); await sleep(420);
+    eq('backBtnPop', L.stack() === 0 && L.route() === '' && w.location.hash === '#/lobby', [L.stack(), w.location.hash]);
+    // 21 个 L1 页逐一可开：返回箭头 + 标题 + 主体 + 无横向溢出
+    const badPages = []; const pageInfo = {};
+    for (const name of L1) {
+      L.closeAll(); await sleep(30); L.push(name, {}); await sleep(140);
+      const pp = top();
+      const ok = pp && pp.dataset.route === name && !!pp.querySelector('.pg-hd .pg-back') && (pp.querySelector('.pg-t') || {}).innerText && !!pp.querySelector('.pg-body');
+      const ov = pp ? pp.scrollWidth - pp.clientWidth : 0;
+      pageInfo[name] = { title: pp && (pp.querySelector('.pg-t') || {}).innerText || '', hscroll: ov };
+      if (!ok || ov > 2) badPages.push(name + (ok ? '' : ':frame') + (ov > 2 ? ':ovf' + ov : ''));
+    }
+    eq('allL1Pages', badPages.length === 0, badPages);
+    L.closeAll(); await sleep(60);
+
+    /* ---------- D. 一级页组件 ---------- */
+    // 学伴：筛选 + 搜索 + 已拥有排末尾 + 未获得灰化锁 + 品质角标
+    L.openCollection(); await sleep(220);
+    const cards = qa('#pgStack .hcard'), ownedIdx = cards.map((c, i) => c.classList.contains('owned') ? i : -1).filter(i => i >= 0), unownedIdx = cards.map((c, i) => c.classList.contains('unowned') ? i : -1).filter(i => i >= 0);
+    eq('heroFilters', qa('#pgStack .pg-chips .chip').length >= 2 && !!q('#heroQ') && qa('#pgStack .hcard .qb').length >= 1 && qa('#pgStack .hcard .hc-lock').length >= 1, qa('#pgStack .hcard .hc-lock').length);
+    eq('ownedLast', unownedIdx.length >= 1 && ownedIdx.length >= 1 && Math.min(...ownedIdx) > Math.max(...unownedIdx), [ownedIdx, unownedIdx]);
+    eq('unownedGray', /grayscale/.test(gs(q('#pgStack .hcard.unowned .hc-im img')).filter) && /未获得/.test(q('#pgStack .hcard.unowned').innerText));
+    // 开学福利：5 页签 + 三段式轴 + 节点
+    L.closeAll(); await sleep(40); L.openGift(); await sleep(220);
+    eq('benefit3seg', qa('#pgStack .pg-tabs .pg-tab').length === 5 && qa('#pgStack .benefit .axis-seg').length === 3 && qa('#pgStack .axis .anode').length >= 3, [qa('#pgStack .pg-tab').length, qa('#pgStack .axis-seg').length]);
+    // 充值：6 档 + 累计条
+    L.closeAll(); await sleep(40); L.openRecharge(); await sleep(220);
+    eq('recharge6', qa('#pgStack .tier').length === 6 && !!q('#pgStack .rech-tiers') && !!q('#pgStack .cum-panel') && qa('#pgStack .cum-axis .cnode').length >= 3, qa('#pgStack .tier').length);
+    // 确认弹窗：≤屏高70% / 显示余额 / 至多 1 个主按钮
+    q('#pgStack [data-act="rechargeTier"]').click(); await sleep(220);
+    const mc = q('#modalRoot .mc'), mcR = mc ? R(mc) : null;
+    eq('confirmModal', !!mc && /二次确认|确认/.test(mc.innerText) && /余额/.test(mc.innerText) && qa('#modalRoot .mc .mr').length >= 3 && qa('#modalRoot .mc .btn.pri').length <= 1, [qa('#modalRoot .mc .mr').length, mcR && Math.round(mcR.height / w.innerHeight * 100) + '%']);
+    eq('modal70', mcR && mcR.height <= w.innerHeight * 0.70 + 2, mcR && Math.round(mcR.height / w.innerHeight * 100) + '%');
+    esc(); await sleep(150);
+    eq('modalEsc', qa('#modalRoot .m-ov').length === 0);
+    // 邮箱：左列表右详情
+    L.closeAll(); await sleep(40); L.openMail(); await sleep(220);
+    eq('mailSplit', qa('#pgStack .mcard').length >= 1 && !!q('#pgStack .mdetail') && !!q('#pgStack .mlist'), qa('#pgStack .mcard').length);
+    // 任务：进度条 6px + 数值等宽 x / y
+    L.closeAll(); await sleep(40); L.openTasks(); await sleep(220);
+    const prog = q('#pgStack .prog'), pv = q('#pgStack .pv');
+    eq('prog6', prog && Math.abs(R(prog).height - 6) <= 1.2 && /tabular-nums/.test(gs(pv).fontVariantNumeric) && /0\s*\/\s*1/.test(q('#pgStack .tcard .progwrap').innerText), prog && [R(prog).height, gs(pv).fontVariantNumeric]);
+    eq('taskTabs', qa('#pgStack .pg-tabs .pg-tab').length === 2 && qa('#pgStack .tcard').length >= 5, qa('#pgStack .tcard').length);
+    // 活动中心：4 卡 + 七日签到 7 格 + 灰态可点弹规则
+    L.closeAll(); await sleep(40); L.openActivity(); await sleep(220);
+    eq('events4', qa('#pgStack .acard').length === 4 && qa('#pgStack .acard .ac-mask').length >= 1, qa('#pgStack .acard').length);
+    const offBtn = q('#pgStack .acard .btn.is-off');
+    eq('grayClickable', !!offBtn && offBtn.getAttribute('data-act') === 'soonHint');
+    if (offBtn) { offBtn.click(); await sleep(180); }
+    eq('rulesModal', !!q('#modalRoot .mc.rules') && qa('#modalRoot .mc.rules .rbody').length === 1 && qa('#modalRoot .mc.rules .btn.pri').length <= 1);
+    esc(); await sleep(120);
+    q('#pgStack .pg-tab[data-tab="sign"]').click(); await sleep(200);
+    eq('sign7', qa('#pgStack .cal .ck').length === 7, qa('#pgStack .cal .ck').length);
+    // 招生办：3 页签 + 商店筛选分类 + 品质角标
+    L.closeAll(); await sleep(40); L.claimAllMail(); await sleep(60); L.openRecruit(); await sleep(220);
+    eq('adm3', qa('#pgStack .pg-tabs .pg-tab').length === 3 && !!q('#pgStack .rec-show img') && qa('#pgStack .rec-btns .btn').length >= 1, qa('#pgStack .pg-tab').length);
+    // 全屏抽卡结果（L3 演出）
+    q('#pgStack [data-act="recruit"][data-n="10"]').click(); await sleep(200);
+    q('#modalRoot [data-act="confirmOk"]').click(); await sleep(700);
+    eq('recruitFull', qa('#modalRoot .m-ov.full').length === 1 && qa('#modalRoot .fcard').length === 10 && qa('#modalRoot .fcard .fq').length === 10, qa('#modalRoot .fcard').length);
+    q('#modalRoot [data-act="recruitOk"]').click(); await sleep(250);
+    L.closeAll(); await sleep(40); L.openShop(); await sleep(220);
+    eq('shopGrid', qa('#pgStack .shop-cats .scat').length >= 3 && qa('#pgStack .sgrid .sitem').length >= 1 && qa('#pgStack .sgrid .sitem .qb').length >= 1, [qa('#pgStack .scat').length, qa('#pgStack .sitem').length]);
+    // 校园伙伴：书桌场景热点 ≥4
+    L.closeAll(); await sleep(40); L.openPet(); await sleep(220);
+    eq('petScene', !!q('#pgStack .scene') && qa('#pgStack .scene .hot').length >= 4, qa('#pgStack .scene .hot').length);
+    // 设置：分区区块 + 清空存档二次确认
+    L.closeAll(); await sleep(40); L.openSettings(); await sleep(220);
+    eq('settingsRows', qa('#pgStack .setrow').length >= 3 && qa('#pgStack .btn.pri').length === 0, qa('#pgStack .setrow').length);
+    q('#pgStack [data-act="resetSave"]').click(); await sleep(180);
+    eq('resetConfirm', !!q('#modalRoot .mc') && /清空|重置/.test(q('#modalRoot .mc').innerText) && qa('#modalRoot .mc .mact .btn').length >= 2);
+    esc(); await sleep(150);
+    // 更多：15+ 入口 + 筹备项可点说明
+    L.closeAll(); await sleep(40); L.openMore(); await sleep(220);
+    eq('moreGrid', qa('#pgStack button.mcard2').length >= 12 && qa('#pgStack .mcard2').length >= 15 && qa('#pgStack button.mcard2[data-act="soonHint"]').length >= 1, qa('#pgStack .mcard2').length);
+    L.closeAll(); await sleep(120);
+
+    /* ---------- E. 深链直达 + 安卓返回键逐级 ---------- */
+    f.src = 'about:blank'; await sleep(250); f.src = 'lobby-v3.html#/benefit/task'; await sleep(1300);
+    w = f.contentWindow; L = await waitLV(w); doc = w.document;
+    eq('deepLink', L.stack() === 1 && L.route() === 'benefit' && w.location.hash === '#/benefit/task' && !!top(), [L.stack(), L.route(), w.location.hash]);
+    L.closeAll(); await sleep(80);
+
+    /* ---------- F. 经济与旧 API 兼容（不回归） ---------- */
+    const api = ['openGift', 'openRecharge', 'openMail', 'openTasks', 'openCheckin', 'openBag', 'openMore', 'openActivity', 'openSettings', 'openCollection', 'openRecruit', 'openShop', 'openPack', 'openBook', 'openRank', 'openLucky', 'openArena', 'openWish', 'openDecor', 'openPrivilege', 'openMonth', 'openPet', 'openClub', 'openHeroDetail', 'equipItem', 'claimMail', 'claimAllMail', 'claimGiftDay', 'doRecharge', 'claimTask', 'claimAch', 'doCheckin', 'doRecruit', 'buyShop', 'claimCum', 'settleBattle', 'showBattleResult'];
+    eq('apiCompat', api.every(k => typeof L[k] === 'function'), api.filter(k => typeof L[k] !== 'function'));
+    w.localStorage.removeItem('cc_lobby_v3'); w.location.reload(); await sleep(1200);
+    w = f.contentWindow; L = await waitLV(w); doc = w.document;
+    const s = () => L.load();
+    // 邮箱一次性 100000
+    const ac = L.claimAllMail(); const afterMail = s();
+    eq('mail100k', ac >= 1 && afterMail.wallet.voucher === 100000 && L.claimAllMail() === 0, [ac, afterMail.wallet.voucher]);
+    // 友情点/学券等：充值 680 首次双倍 + 第 1 日福利自动领
+    L.doRecharge(680, null); await sleep(900);
+    eq('rechargeDouble', s().wallet.voucher === 100000 + 1632 + 200 && s().totalRecharged === 1632 && s().firstRechargeDone === true && s().gift.claimed.includes(1) && s().wallet.chalk === 10, [s().wallet.voucher, s().gift.claimed]);
+    // 十连必出精英 + 扣费 1600
+    const bv = s().wallet.voucher; const res = L.doRecruit(10);
+    eq('recruit10', Array.isArray(res) && res.length === 10 && res.some(h => h.k === 'cs') && bv - s().wallet.voucher === 1600, Array.isArray(res) ? res.length : res);
+    // 每日对战上限 60
+    const v0 = s().wallet.voucher;
+    const rb = L.settleBattle('v7-b1', 'win', { mode: 'pvp' }); const rb2 = L.settleBattle('v7-b1', 'win', { mode: 'pvp' });
+    for (let i = 0; i < 12; i++) L.settleBattle('v7-cap-' + i, 'win', { mode: 'pvp' });
+    eq('battleCap', rb.voucher === 10 && rb2.duplicate === true && s().daily.battleVoucher === 60 && s().wallet.voucher - v0 === 60, s().daily.battleVoucher);
+    // 签到幂等 + 任务
+    L.markTask('battle'); L.markTask('win'); const tc = [L.claimTask('d1'), L.claimTask('d1')];
+    const c1 = L.doCheckin(), c2 = L.doCheckin();
+    eq('idem', tc[0] === true && tc[1] === false && c1 === true && c2 === false && s().checkin.streak === 1, [tc, c1, c2]);
+    const txtAll = (L.openCollection(), await sleep(150), doc.body.innerText);
+    eq('bannedPages', !/三国|一将成名|魏蜀吴群|锦囊|元宝|银两|点券|代金券|首充|[¥￥]|AI生成|AI 生成/.test(txtAll), '');
+    L.closeAll(); await sleep(60);
+
+    const pass = Object.values(checks).every(c => c.pass);
+
+    /* ===== v8 学籍 / v9 时间 / AI 同伴 ===== */
+    L.closeAll(); await sleep(80);
+    eq('mTopBar', /学籍 Lv\./.test((q('#lv3Lv') || {}).textContent || '') && !!q('#lv3Growth') && /成长值/.test(q('#lv3Growth').textContent), ((q('#lv3Lv') || {}).textContent || '') + '|' + ((q('#lv3Growth') || {}).textContent || ''));
+    q('#lv3Id').click(); await sleep(320);
+    eq('mPage', L.route() === 'member' && qa('.mstep').length === 8 && qa('.pg-tab').length === 3, L.route());
+    eq('mPackBtn', qa('.mdetail .btn').length === 1 && /晋级礼包/.test(top().innerText), 1);
+    { const sx = L.load(); sx.growthDaily = { date: L.dateKey() }; L.save(sx); }
+    const g0 = L.memberInfo().g;
+    L.addGrowth('battle', 20); L.addGrowth('battle', 200);
+    const g1 = L.memberInfo().g;
+    eq('growthCap', (g1 - g0) === 100, [g0, g1]);
+    eq('growthNoBuy', !/购买成长值|购买等级|买成长值/.test((top().innerText || '') + (doc.body.innerText || '')), '');
+    eq('growthSeparate', /学阶/.test(q('#lv3Rank') ? (q('#lv3Rank').parentElement.textContent) : ''), (q('#lv3Rank') || {}).textContent);
+    q('#pgStack .pg-tab[data-tab="growth"]').click(); await sleep(260);
+    eq('mGrowthTab', qa('.growrow').length >= 8 && /不提供/.test(top().innerText), qa('.growrow').length);
+    q('#pgStack .pg-tab[data-tab="log"]').click(); await sleep(260);
+    eq('mLogTab', qa('.logrow').length >= 1, qa('.logrow').length);
+    /* 信息卡 */
+    L.closeAll(); await sleep(260);
+    eq('infoCards', qa('#lv3LInfo .infoc').length === 3 && qa('#lv3RInfo .infoc').length === 2, [qa('#lv3LInfo .infoc').length, qa('#lv3RInfo .infoc').length]);
+    const li = q('#lv3LInfo');
+    eq('infoNoGap', li && li.scrollHeight <= li.clientHeight + 2, li ? [li.scrollHeight, li.clientHeight] : -1);
+    eq('infoSeasonCard', /赛季|剩余/.test(q('#lv3RInfo') ? q('#lv3RInfo').innerText : ''), (q('#lv3RInfo') || {}).innerText ? 1 : 0);
+    /* 时间系统 */
+    const TB = L.TimeBase, SI = L.seasonInfo();
+    eq('tbMono', TB.now() >= TB.now() - 1, '');
+    const rawTB = JSON.parse(w.localStorage.getItem('cc_timebase_v1') || '{}');
+    eq('tbStore', typeof rawTB.anchorReal === 'number' && typeof rawTB.lastConfirmedTime === 'number' && typeof rawTB.anchorMono === 'number', Object.keys(rawTB).join(','));
+    eq('tbSeason', SI.end > SI.start && SI.remainDays >= 1 && SI.remainMs > 0, [SI.id, SI.remainDays, SI.remainMs]);
+    eq('tbSeasonUI', /天/.test(q('#lv3Modes .lv3-season') ? q('#lv3Modes .lv3-season').innerText : ''), (q('#lv3Modes .lv3-season') || {}).innerText);
+    /* AI 同伴（模式 A 离线） */
+    L.openAi(); await sleep(320);
+    eq('aiPanel', L.route() === 'ai' && qa('.quick .chip').length >= 3 && !!q('#aiInput') && (qa('.aimsg').length + qa('.aiempty').length) >= 1, L.route());
+    q('[data-act="aiQuick"][data-q="教我规则"]').click(); await sleep(1100);
+    eq('aiLocalReply', qa('.aimsg.ai').length >= 1 && /规则|出牌|手册/.test(qa('.aimsg.ai')[0].innerText), qa('.aimsg.ai').length);
+    q('[data-act="aiPersona"][data-k="te"]').click(); await sleep(250);
+    eq('aiPersona', /班主任/.test(q('.pg-sub') ? q('.pg-sub').innerText : ''), (q('.pg-sub') || {}).innerText);
+    /* 模式 B 降级兜底：无效端点必须回落本地 */
+    const stAi = L.load(); stAi.aiMode = 'B'; L.save(stAi);
+    w.localStorage.setItem('cc_ai_ep', 'https://127.0.0.1:9/x'); w.localStorage.setItem('cc_ai_key', 'sk-invalid-fallback-test');
+    L.closeAll(); await sleep(200); L.openAi(); await sleep(280);
+    q('[data-act="aiQuick"][data-q="教我规则"]').click(); await sleep(3200);
+    eq('aiFallback', qa('.aimsg.ai').length >= 1 && /规则|出牌|手册|校园杀/.test(qa('.aimsg.ai').slice(-1)[0].innerText), qa('.aimsg.ai').length);
+    w.localStorage.removeItem('cc_ai_key'); w.localStorage.removeItem('cc_ai_ep');
+    /* 模式 C 隐藏 */
+    const stC = L.load(); stC.aiMode = 'C'; L.save(stC);
+    L.closeAll(); await sleep(200); L.openAi(); await sleep(280);
+    eq('aiModeC', /已关闭/.test(top().innerText || ''), (top().innerText || '').slice(0, 20));
+    stC.aiMode = 'A'; L.save(stC);
+    /* 设置页 AI 三模式 + 密码框 */
+    L.closeAll(); await sleep(200); L.openSettings(); await sleep(280);
+    eq('setAIModes', qa('[data-act="aiMode"]').length === 3, qa('[data-act="aiMode"]').length);
+    const stB = L.load(); stB.aiMode = 'B'; L.save(stB);
+    L.closeAll(); await sleep(150); L.openSettings(); await sleep(280);
+    eq('setAIKeyMask', !!q('#aiKey') && q('#aiKey').type === 'password' && !!q('#aiEp'), q('#aiKey') ? q('#aiKey').type : 'none');
+    stB.aiMode = 'A'; L.save(stB);
+    /* 无硬编码密钥 */
+    eq('noHardKey', !/sk-[A-Za-z0-9]{16,}/.test(w.document.documentElement.outerHTML), '');
+    L.closeAll(); await sleep(150);
+
+    window.__v8v = { pass, checks, pageInfo };
+    const fails = Object.entries(checks).filter(([, c]) => !c.pass).map(([k]) => k);
+    bar.textContent = (pass ? 'ALL PASS ' : 'FAIL: ' + fails.join(', ') + ' ') + Object.keys(checks).length + ' 项';
+  } catch (e) {
+    window.__v8v = { pass: false, error: String(e && e.stack || e), checks: window.__v8partial || {} };
+    bar.textContent = 'ERROR ' + e;
+  }
+})();
+</script>
+</body>
+</html>

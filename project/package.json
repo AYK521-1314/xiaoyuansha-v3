@@ -1,0 +1,23 @@
+{
+  "name": "campuskill-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "guard:deps": "node scripts/deps-guard.mjs",
+    "guard:manifest": "node scripts/manifest-guard.mjs",
+    "guard": "node scripts/deps-guard.mjs && node scripts/manifest-guard.mjs",
+    "restore:deps": "node scripts/deps-guard.mjs --restore",
+    "sync:manifest": "node scripts/manifest-guard.mjs --sync",
+    "postinstall": "node scripts/deps-guard.mjs --restore && node scripts/deps-guard.mjs && node scripts/manifest-guard.mjs",
+    "prebuild": "node scripts/deps-guard.mjs && node scripts/manifest-guard.mjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^9.2.0"
+  }
+}

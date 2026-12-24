@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>v17 打出牌再放大/来源小字下移 验收（六比例全量回归）</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:var(--table,#b19a6b);font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+/* 满屏沉浸：fit=视口，stage 100%×100dvh 直接铺满（任意横屏比例无黑边）；?base=1 切回 1428×660 基准夹具 */
+#fit{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:var(--table,#b19a6b)}
+body.base #fit{position:absolute;left:0;top:0;width:1428px;height:660px;transform-origin:top left}
+/* v13：验收页在 theme/sgs/ 下，用变量把水墨插画路径指向仓库 assets（生产 CSS 自带 assets/... 默认值）；v14 加背景图 */
+:root{
+  --table-bg15:url("../../assets/bg_table15.jpg");
+  --table-bg18:url("../../assets/bg_table15.jpg"); --table-bg18-dim:.38; /* v18 起生产默认换 v5 bg_table；本页夹具固定用旧图以便回归断言 */
+  --card-art-atk:url("../../assets/card_art/ink_atk.png");
+  --card-art-dod:url("../../assets/card_art/ink_dod.png");
+  --card-art-trick:url("../../assets/card_art/ink_trick.png");
+  --card-art-horse:url("../../assets/card_art/ink_horse.png");
+  --card-art-heal:url("../../assets/card_art/ink_heal.png");
+  --card-art-wine:url("../../assets/card_art/ink_wine.png");
+}
+</style>
+</head>
+<body>
+<div id="fit">
+<div class="sgs-stage" id="stage">
+  <!-- A区 HUD：左上竖向信息块 第N轮 / 倒计时 / 牌堆 X；右上仅菜单 -->
+  <div class="hud-tl">
+    <div class="box"><div class="r">第1轮</div><div class="t">00:27</div><div class="d">牌堆 142</div></div>
+  </div>
+  <div class="hud-tr">
+    <span class="menu" id="menu"><i></i><i></i><i></i><span>菜单</span></span>
+  </div>
+
+  <div class="sgs-modal" id="modal"></div>
+
+  <!-- A区：上方敌将 1 张（三栏 20/60/20；顶部卡同宽、高约矮 10%），top 锚定 -->
+  <div class="sgs-card seat-top" data-seat="top">
+    <img class="art" src="../../assets/char_lizhi/cc_fine_zhouyu.jpg" alt="">
+    <span class="faction" style="color:#4ec46e">吴</span>
+    <span class="role enemy">敌</span>
+    <span class="name">周律</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i></span>
+    <span class="foot">三</span>
+  </div>
+  <!-- 左侧友军 top 锚定（与右侧同一套槽位、同顶/底基线），宽:高 0.64 -->
+  <div class="sgs-card seat-left" data-seat="left">
+    <img class="art" src="../../assets/char_lizhi/cc_com_lvbu.jpg" alt="">
+    <span class="faction" style="color:#e8443a">群</span>
+    <span class="role ally">友</span>
+    <span class="name">吕强</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb off"></i></span>
+    <span class="foot">四</span>
+  </div>
+  <!-- 右侧角色 top 锚定（与左列顶/底基线齐平） -->
+  <div class="sgs-card seat-right" data-seat="right">
+    <img class="art" src="../../assets/char_lizhi/cc_fine_sunquan.jpg" alt="">
+    <span class="faction" style="color:#4ec46e">吴</span>
+    <span class="role enemy">敌</span>
+    <span class="name">孙明</span>
+    <span class="hp">4</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb off"></i></span>
+    <span class="foot">二</span>
+  </div>
+  <!-- 我方右下：bottom 锚定；三栏同槽位；卡内不显示数字（手牌数只在卡外整理手牌） -->
+  <div class="sgs-card self seat-self" data-seat="self">
+    <img class="art" src="../../assets/char_lizhi/cc_shen_zhaoyun.jpg" alt="">
+    <span class="faction" style="color:#f0d774">群</span>
+    <span class="role ally">友</span>
+    <span class="name"><small>SP</small>常胜</span>
+    <span class="hp">5</span>
+    <span class="orbs"><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb on"></i><i class="orb off"></i></span>
+    <span class="equip">连发教具 A♦</span>
+    <span class="foot">一</span>
+    <div class="sgs-skills">
+      <span class="sgs-skill main">应变</span>
+      <span class="sgs-skill trig">冲阵</span>
+    </div>
+    <div class="sgs-handinfo">
+      <span class="sort">整理手牌</span>
+      <span class="cnt">5<em>/4</em></span>
+    </div>
+  </div>
+
+  <!-- B区：中央打出牌（四带卡面、0.88、同手牌字级；下方来源小字） -->
+  <div class="sgs-played" id="played">
+    <span class="rk b"><i class="suit b">♠</i><b class="b">2</b></span>
+    <span class="face">攻击</span>
+    <span class="pic" data-art="atk"></span>
+    <span class="typ">基础</span>
+    <span class="src">由「应变」打出</span>
+  </div>
+
+  <!-- 动作面板：按钮行 → 阶段提示（唯一一条）→ 进度条；同组 flex 纵向居中 -->
+  <div class="sgs-action-panel" id="actionPanel">
+    <div class="sgs-btns">
+      <span class="sgs-btn">获得手牌</span>
+      <span class="sgs-btn on">造成伤害</span>
+      <span class="sgs-btn cancel">取消</span>
+    </div>
+    <div class="sgs-hint">
+      <span class="txt">请选择一项发动</span>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- C区：底部手牌 5 张（宽:高 0.40 窄高条，整行水平居中、贴死底边；互动钮由 table-interact.js 注入到行左侧外侧） -->
+  <div class="sgs-hand" id="hand">
+    <div class="card"><span class="rk"><i class="suit">♦</i><b>A</b></span><span class="face xs">全场突击</span><span class="pic" data-art="trick"></span><span class="typ">妙计</span></div>
+    <div class="card"><span class="rk"><i class="suit">♦</i><b>A</b></span><span class="face xs">连发教具</span><span class="pic" data-art="tool"></span><span class="typ">教具</span></div>
+    <div class="card"><span class="rk b"><i class="suit b">♣</i><b class="b">3</b></span><span class="face">闪避</span><span class="pic" data-art="dodge"></span><span class="typ">基础</span></div>
+    <div class="card sel"><span class="rk b"><i class="suit b">♣</i><b class="b">4</b></span><span class="face">闪避</span><span class="pic" data-art="dodge"></span><span class="typ">基础</span></div>
+    <div class="card"><span class="rk b"><i class="suit b">♠</i><b class="b">2</b></span><span class="face">攻击</span><span class="pic" data-art="atk"></span><span class="typ">基础</span></div>
+  </div>
+</div>
+</div>
+
+<script type="module">
+import { installTableInteract } from './table-interact.js';
+// 从产品文件读取真实注入的 CSS（验收的就是运行时那份，而非另写副本）
+const src = await (await fetch('../../campus-skin.js')).text();
+const a = src.indexOf('/*__V2_CSS_BEGIN__*/');
+const b = src.indexOf('/*__V2_CSS_END__*/');
+if (a < 0 || b < 0) { document.body.innerHTML = '<h2 style="color:#fff">CSS 标记未找到，无法验收</h2>'; }
+else {
+  const style = document.createElement('style');
+  style.id = 'cc-table-v2-style';
+  style.textContent = src.slice(a, b);
+  document.head.appendChild(style);
+  installTableInteract(document);
+
+  const useBase = (location.search || '').indexOf('base=1') !== -1;
+  const fit = document.getElementById('fit');
+  if (useBase) {
+    document.body.classList.add('base');
+    const resize = () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const s = Math.min(vw / 1428, vh / 660);
+      fit.style.transform = 'scale(' + s + ')';
+      fit.style.left = ((vw - 1428 * s) / 2) + 'px';
+      fit.style.top  = ((vh - 660 * s) / 2) + 'px';
+    };
+    resize(); window.addEventListener('resize', resize);
+  }
+
+  const st = document.getElementById('stage');
+  const sr = () => st.getBoundingClientRect();
+  const R = (el) => el.getBoundingClientRect();
+  const pct = (el) => { const r = R(el); const s = sr(); return {
+    top: +((r.top - s.top) / s.height * 100).toFixed(2),
+    bottom: +((r.bottom - s.top) / s.height * 100).toFixed(2),
+    left: +((r.left - s.left) / s.width * 100).toFixed(2),
+    right: +((r.right - s.left) / s.width * 100).toFixed(2),
+    wPct: +(r.width / s.width * 100).toFixed(2),
+    hPct: +(r.height / s.height * 100).toFixed(2)}; };
+  const relV = (el, base) => { const r = R(el), br = R(base); return {
+    top: +(r.top - br.top).toFixed(1), bottom: +(r.bottom - br.top).toFixed(1),
+    left: +(r.left - br.left).toFixed(1), right: +(r.right - br.left).toFixed(1),
+    w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
+  const gapPx = (a, b) => {
+    const ra = R(a), rb = R(b);
+    const dx = Math.max(rb.left - ra.right, ra.left - rb.right, 0);
+    const dy = Math.max(rb.top - ra.bottom, ra.top - rb.bottom, 0);
+    return Math.hypot(dx, dy);
+  };
+  const inter = (a, b) => {
+    const ra = R(a), rb = R(b);
+    return Math.max(0, Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left)) *
+           Math.max(0, Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top));
+  };
+
+  const s = sr();
+  const sw = s.width, sh = s.height;
+  const vp = { w: window.innerWidth, h: window.innerHeight };
+  const played = document.getElementById('played');
+  const panel = document.getElementById('actionPanel');
+  const btns = document.querySelector('.sgs-btns');
+  const hint = document.querySelector('.sgs-hint');
+  const txt = hint.querySelector('.txt');
+  const bar = hint.querySelector('.bar');
+  const hand = document.getElementById('hand');
+  const handCards = [...hand.querySelectorAll('.card')];
+  const self = document.querySelector('.sgs-card.self');
+  const left = document.querySelector('.seat-left');
+  const right = document.querySelector('.seat-right');
+  const topCard = document.querySelector('.seat-top');
+  const heroCards = [topCard, left, right, self];
+  const skills = self.querySelector('.sgs-skills');
+  const handinfo = self.querySelector('.sgs-handinfo');
+  const equip = self.querySelector('.equip');
+  const menu = document.getElementById('menu');
+  const interact = document.getElementById('sgsInteract');
+  const rPanel = R(panel), rBtns = R(btns), rBar = R(bar), rHand = R(hand), rPlayed = R(played), rSrc = R(played.querySelector('.src'));
+  const rLeft = R(left), rRight = R(right);
+
+  // ---------- 武将卡 ----------
+  const heroOf = (card) => {
+    const r = R(card), cs = getComputedStyle(card);
+    return { wPx: +r.width.toFixed(1), hPx: +r.height.toFixed(1),
+      wPct: +(r.width / sw * 100).toFixed(2), hPct: +(r.height / sh * 100).toFixed(2),
+      wh: +(r.width / r.height).toFixed(3), rect: pct(card) };
+  };
+  const hero = (() => {
+    const hs = { top: heroOf(topCard), left: heroOf(left), right: heroOf(right), self: heroOf(self) };
+    const widths = [hs.top.wPx, hs.left.wPx, hs.right.wPx, hs.self.wPx];
+    const art = topCard.querySelector('.art'); const acs = getComputedStyle(art); const ar = R(art); const tw = R(topCard);
+    const railL = parseFloat(getComputedStyle(topCard, '::before').width);
+    const rl = (hs.left.wPct + hs.right.wPct) / 2;
+    return {
+      top: hs.top, left: hs.left, right: hs.right, self: hs.self,
+      fourWidthMaxDiffPx: +(Math.max(...widths) - Math.min(...widths)).toFixed(2),
+      sideWidthPctAvg: +rl.toFixed(2),
+      sideHeightPctAvg: +(((hs.left.hPct + hs.right.hPct) / 2)).toFixed(2),
+      sideWhAvg: +(((hs.left.wh + hs.right.wh) / 2)).toFixed(3),
+      topShortenPctVsSide: +(((hs.left.hPx - hs.top.hPx) / hs.left.hPx) * 100).toFixed(1),
+      artObjectFit: acs.objectFit, artObjectPosition: acs.objectPosition,
+      artLeftPctOfCard: +(((ar.left - tw.left) / tw.width) * 100).toFixed(1),
+      artWidthPctOfCard: +((ar.width / tw.width) * 100).toFixed(1),
+      artHeightPctOfCard: +((ar.height / tw.height) * 100).toFixed(1),
+      leftRailWidthPct: +((railL / tw.width) * 100).toFixed(1),
+      rightRailWidthPct: +(100 - ((ar.left - tw.left) / tw.width * 100) - (ar.width / tw.width * 100)).toFixed(1)
+    };
+  })();
+
+  const cardText = (() => {
+    const info = (card, key) => {
+      const cr = R(card);
+      const fac = card.querySelector('.faction'), nm = card.querySelector('.name');
+      const hp = card.querySelector('.hp'), role = card.querySelector('.role');
+      const orbs = [...card.querySelectorAll('.orbs .orb')];
+      const foot = card.querySelector('.foot');
+      const fr = R(fac), nr = R(nm), hr = R(hp), rr = R(role), ft = R(foot);
+      const facFs = parseFloat(getComputedStyle(fac).fontSize);
+      const nmFs = parseFloat(getComputedStyle(nm).fontSize);
+      const orbsR = orbs.map(o => R(o));
+      return {
+        cardW: +cr.width.toFixed(1), cardH: +cr.height.toFixed(1),
+        faction: { fsPx: +facFs.toFixed(1), ratioCardH: +(facFs / cr.height).toFixed(3),
+          rel: relV(fac, card), opacity: +parseFloat(getComputedStyle(fac).opacity).toFixed(2),
+          inLeftRail: +(((fr.left + fr.width / 2 - cr.left) / cr.width) <= 0.2) ? 1 : 0 },
+        name: { fsPx: +nmFs.toFixed(1), ratioCardH: +(nmFs / cr.height).toFixed(3), ratioToFaction: +(nmFs / facFs).toFixed(2),
+          rel: relV(nm, card), overlapFactionPx: +inter(fac, nm).toFixed(1) },
+        hp: { display: getComputedStyle(hp).display, text: hp.textContent,
+          visible: getComputedStyle(hp).display !== 'none' && hr.width > 0 ? 1 : 0,
+          rel: getComputedStyle(hp).display !== 'none' ? relV(hp, card) : null,
+          inLeftRailPct: hr.width ? +((((hr.left + hr.width / 2) - cr.left) / cr.width) * 100).toFixed(1) : null },
+        role: { rel: relV(role, card), centerXRelPct: +((((rr.left + rr.width / 2) - cr.left) / cr.width) * 100).toFixed(1),
+          centerYRelPct: +((((rr.top + rr.height / 2) - cr.top) / cr.height) * 100).toFixed(1),
+          halfOverEdge: +((rr.right > cr.right + 1 || rr.left < cr.left - 1 || rr.top < cr.top - 1 || rr.bottom > cr.bottom + 1) && rr.bottom > cr.top && rr.right > cr.left) ? 1 : 0,
+          inRightRail: +((rr.left + rr.width / 2) > cr.left + cr.width * 0.82) ? 1 : 0,
+          atTop: +(rr.top < cr.top + cr.height * 0.25) ? 1 : 0 },
+        orbs: { count: orbs.length, sameX: +(orbsR.every(r => Math.abs(r.left - orbsR[0].left) < 1.01)) ? 1 : 0,
+          increasingY: +(orbsR.every((r, i) => i === 0 || r.top > orbsR[i - 1].top)) ? 1 : 0,
+          centerXRelPct: +((((orbsR[0].left + orbsR[0].width / 2) - cr.left) / cr.width) * 100).toFixed(1),
+          spanTopRelPct: +(((orbsR[0].top - cr.top) / cr.height) * 100).toFixed(1),
+          spanBottomRelPct: +(((orbsR[orbsR.length - 1].bottom - cr.top) / cr.height) * 100).toFixed(1) },
+        foot: { text: foot.textContent, outsideCard: +(ft.top >= cr.bottom - 0.6) ? 1 : 0,
+          belowPx: +(ft.top - cr.bottom).toFixed(1),
+          centerOffsetPx: +((ft.left + ft.width / 2) - (cr.left + cr.width / 2)).toFixed(1) }
+      };
+    };
+    return { top: info(topCard), left: info(left), right: info(right), self: info(self) };
+  })();
+  cardText.top.key = 'top';
+
+  // ---------- 手牌 ----------
+  const handInfo = (() => {
+    const rc = R(handCards[0]);
+    const cardH = rc.height, cardW = rc.width;
+    const widths = handCards.map(c => +R(c).width.toFixed(2));
+    const lefts = handCards.map(c => +R(c).left.toFixed(2));
+    const steps = lefts.slice(1).map((v, i) => +(v - lefts[i]).toFixed(2));
+    const first = R(handCards[0]), last = R(handCards[handCards.length - 1]);
+    const rowL = Math.min(...handCards.map(c => R(c).left)), rowR = Math.max(...handCards.map(c => R(c).right));
+    return {
+      zone: pct(hand), zoneHeightPct: +((rHand.height / sh) * 100).toFixed(2),
+      bottomMarginPct: +(((s.bottom - rHand.bottom) / sh) * 100).toFixed(2),
+      cardWH: +(cardW / cardH).toFixed(3), cardWidthPx: +cardW.toFixed(1), cardHeightPx: +cardH.toFixed(1),
+      cardWidthMaxDiffPx: +(Math.max(...widths) - Math.min(...widths)).toFixed(2),
+      rowLeftPct: +(((rowL - s.left) / sw) * 100).toFixed(2),
+      rowRightPct: +(((rowR - s.left) / sw) * 100).toFixed(2),
+      rightMarginPct: +(((s.right - rowR) / sw) * 100).toFixed(2),
+      rowCenterOffsetPct: +((((rowL + rowR) / 2) - (s.left + sw / 2)) / sw * 100).toFixed(2),
+      cardStepsPx: steps, stepUniform: +(Math.max(...steps) - Math.min(...steps) <= 0.6) ? 1 : 0
+    };
+  })();
+
+  // 四带（全部手牌）
+  const cardRel = (card) => {
+    const cr = R(card);
+    const q = (sel) => { const el = card.querySelector(sel); return el ? relV(el, card) : null; };
+    return { w: +cr.width.toFixed(1), h: +cr.height.toFixed(1), rk: q('.rk'), face: q('.face'), pic: q('.pic'), typ: q('.typ') };
+  };
+  const bandTopMaxDiff = (() => {
+    const rels = handCards.map(c => cardRel(c));
+    const spread = (key) => {
+      const vals = rels.map(r => r[key] ? r[key].top : null).filter(v => v !== null);
+      return +(Math.max(...vals) - Math.min(...vals)).toFixed(2);
+    };
+    return { rk: spread('rk'), face: spread('face'), pic: spread('pic'), typ: spread('typ') };
+  })();
+  const bands = (() => {
+    const sample = handCards.find(c => !c.classList.contains('sel')) || handCards[0];
+    const r = cardRel(sample);
+    const ok = (a, b) => a && b && (a.bottom <= b.top + 0.6);
+    return {
+      rkHeightPct: +((r.rk.h / r.h) * 100).toFixed(1),
+      faceHeightPct: +((r.face.h / r.h) * 100).toFixed(1),
+      picHeightPct: +((r.pic.h / r.h) * 100).toFixed(1),
+      typHeightPct: +((r.typ.h / r.h) * 100).toFixed(1),
+      gapRkFace: +(r.face.top - r.rk.bottom).toFixed(1),
+      gapFacePic: +(r.pic.top - r.face.bottom).toFixed(1),
+      gapPicTyp: +(r.typ.top - r.pic.bottom).toFixed(1),
+      rkFacePicTypOrdered: +(ok(r.rk, r.face) && ok(r.face, r.pic) && ok(r.pic, r.typ)) ? 1 : 0
+    };
+  })();
+  const nameWidth = (() => {
+    const list = handCards.map((card) => {
+      const el = card.querySelector('.face');
+      const range = document.createRange(); range.selectNodeContents(el);
+      const wr = range.getBoundingClientRect(); const cr = R(card);
+      return { text: el.textContent, ratio: +(wr.width / cr.width).toFixed(3),
+        whiteSpace: getComputedStyle(el).whiteSpace,
+        clipped: +(wr.width > cr.width * 0.86 + 0.5) ? 1 : 0 };
+    });
+    return { maxRatio: Math.max(...list.map(x => x.ratio)), all: list };
+  })();
+
+  // ---------- 动作面板 / 打出牌 ----------
+  const spacing = {
+    panelBottomToHandTopPct: +(((rHand.top - rPanel.bottom) / sh) * 100).toFixed(2),
+    btnBottomToHandTopPct: +(((rHand.top - rBtns.bottom) / sh) * 100).toFixed(2),
+    btnHeightPct: +((rBtns.height / sh) * 100).toFixed(2),
+    panelHeightPct: +((rPanel.height / sh) * 100).toFixed(2),
+    barHeightCqw: +((rBar.height / sw) * 100).toFixed(2),
+    hintGapToBtnCqw: +(((R(txt).top - rBtns.bottom) / sw) * 100).toFixed(2),
+    barGapToHintCqw: +(((rBar.top - R(txt).bottom) / sw) * 100).toFixed(2),
+    playedTopToHeroFootPx: +(rPlayed.top - R(topCard.querySelector('.foot')).bottom).toFixed(1),
+    playedTopToHeroFootPct: +(((rPlayed.top - R(topCard.querySelector('.foot')).bottom) / sh) * 100).toFixed(2),
+    srcGapToPlayedPx: +(rSrc.top - rPlayed.bottom).toFixed(1),
+    playedBottomToBtnTopCqw: +(((rBtns.top - rPlayed.bottom) / sw) * 100).toFixed(2),
+    srcBottomToBtnTopCqw: +(((rBtns.top - rSrc.bottom) / sw) * 100).toFixed(2),
+    heroBottomToHandTopPct: +(((rHand.top - Math.max(rLeft.bottom, rRight.bottom)) / sh) * 100).toFixed(2),
+    selfBottomToHandTopPct: +(((rHand.top - R(self).bottom) / sh) * 100).toFixed(2)
+  };
+  const align = {
+    barLeftDiffPx: +(Math.abs(rBar.left - rBtns.left)).toFixed(2),
+    barRightDiffPx: +(Math.abs(rBar.right - rBtns.right)).toFixed(2),
+    barWidthVsBtnWidthPct: +(rBar.width / rBtns.width * 100).toFixed(2),
+    leftRightTopDiffPct: +((Math.abs(rLeft.top - rRight.top) / sh) * 100).toFixed(2),
+    leftRightBottomDiffPct: +((Math.abs(rLeft.bottom - rRight.bottom) / sh) * 100).toFixed(2),
+    leftRightTopDiffPx: +Math.abs(rLeft.top - rRight.top).toFixed(1),
+    leftRightBottomDiffPx: +Math.abs(rLeft.bottom - rRight.bottom).toFixed(1),
+    topCenterOffsetPct: +(((R(topCard).left + R(topCard).width / 2 - (s.left + sw / 2)) / sw) * 100).toFixed(2)
+  };
+  const order = {
+    btnsAboveHint: +(rBtns.bottom <= R(txt).top + 0.6) ? 1 : 0,
+    hintAboveBar: +(R(txt).bottom <= rBar.top + 0.6) ? 1 : 0,
+    barAbovePanelBottom: +(rBar.bottom <= rPanel.bottom + 0.6) ? 1 : 0,
+    barAboveHand: +(rPanel.bottom < rHand.top) ? 1 : 0,
+    playedAboveBtns: +(rPlayed.bottom < rBtns.top) ? 1 : 0,
+    playedBelowTopHero: +(rPlayed.top > R(topCard).bottom) ? 1 : 0
+  };
+
+  const playedInfo = {
+    ratioWH: +(rPlayed.width / rPlayed.height).toFixed(3),
+    wPx: +rPlayed.width.toFixed(1), hPx: +rPlayed.height.toFixed(1),
+    rect: pct(played),
+    closeNodes: played.querySelectorAll('.close').length,
+    hasFace: !!played.querySelector('.face'), hasPic: !!played.querySelector('.pic'), hasTyp: !!played.querySelector('.typ'),
+    srcText: played.querySelector('.src').textContent,
+    srcOverlapPlayed: +inter(played, played.querySelector('.src')).toFixed(1)
+  };
+
+  // ---------- 互动入口 ----------
+  const interactInfo = (() => {
+    if (!interact) return { exists: 0 };
+    const r = R(interact), rh = R(hand), rc = R(handCards[0]);
+    const ic = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const hc = { x: rh.left + rh.width / 2, y: rh.top + rh.height / 2 };
+    return {
+      exists: 1,
+      diameterPx: +r.width.toFixed(1),
+      diameterRatioToCardH: +(r.width / rc.height).toFixed(3),
+      centerYOffsetVsHandPx: +(ic.y - hc.y).toFixed(1),
+      leftOfHandPx: +(rh.left - r.right).toFixed(1),
+      title: interact.getAttribute('title') || '',
+      aria: interact.getAttribute('aria-label') || '',
+      label: (interact.querySelector('span') || {}).textContent || '',
+      hasSvg: interact.querySelector('svg') ? 1 : 0,
+      zIndex: +(getComputedStyle(interact).zIndex || 0),
+      overlaps: {
+        hand: +inter(interact, hand).toFixed(1),
+        handinfo: +inter(interact, handinfo).toFixed(1),
+        menu: +inter(interact, menu).toFixed(1),
+        self: +inter(interact, self).toFixed(1),
+        leftCard: +inter(interact, left).toFixed(1),
+        panel: +inter(interact, panel).toFixed(1)
+      },
+      rect: pct(interact)
+    };
+  })();
+
+  const gapsSelf = (() => {
+    const cq = (px) => +(px / sw * 100).toFixed(2);
+    return {
+      skillsToCardCqw: cq(gapPx(skills, self)),
+      handinfoToCardCqw: cq(gapPx(handinfo, self)),
+      skillsToHandinfoCqw: cq(gapPx(skills, handinfo)),
+      handinfoToEquipCqw: cq(gapPx(handinfo, equip)),
+      minOfOutsideCqw: +Math.min(cq(gapPx(skills, self)), cq(gapPx(handinfo, self)), cq(gapPx(skills, handinfo)), cq(gapPx(handinfo, equip))).toFixed(2)
+    };
+  })();
+  const equipInfo = (() => {
+    const er = R(equip), cr = R(self);
+    return {
+      insideCard: +(er.left >= cr.left - 0.5 && er.right <= cr.right + 0.5 && er.top >= cr.top - 0.5 && er.bottom <= cr.bottom + 0.5) ? 1 : 0,
+      insideCenterCol: +(er.left >= cr.left + cr.width * 0.19 - 1 && er.right <= cr.right - cr.width * 0.19 + 1) ? 1 : 0,
+      text: equip.textContent,
+      textComplete: equip.scrollWidth <= equip.clientWidth + 1 ? 1 : 0,
+      overlapsName: +inter(equip, self.querySelector('.name')).toFixed(1),
+      overlapsOrbs: +inter(equip, self.querySelector('.orbs')).toFixed(1)
+    };
+  })();
+
+  const cloud = (() => {
+    const cs = getComputedStyle(st, '::before');
+    const wPx = parseFloat(cs.width) || 0;
+    return {
+      opacity: +(parseFloat(cs.opacity) || 0).toFixed(3),
+      cloudSvg: cs.backgroundImage.indexOf('data:image/svg+xml') !== -1,
+      diameterRatio: +(wPx / Math.min(sw, sh)).toFixed(2),
+      maskFeather: (cs.maskImage || cs.webkitMaskImage || '').indexOf('radial-gradient') !== -1
+    };
+  })();
+
+  const overlap = {
+    playedVsTopHero: +inter(played, topCard).toFixed(1),
+    playedVsTopFoot: +inter(played, topCard.querySelector('.foot')).toFixed(1),
+    playedVsLeft: +inter(played, left).toFixed(1),
+    playedVsRight: +inter(played, right).toFixed(1),
+    playedVsSrc: +inter(played, played.querySelector('.src')).toFixed(1),
+    srcVsBtns: +inter(played.querySelector('.src'), btns).toFixed(1),
+    handVsSelf: +inter(hand, self).toFixed(1),
+    handVsLeft: +inter(hand, left).toFixed(1),
+    handVsRight: +inter(hand, right).toFixed(1),
+    handVsPanel: +inter(hand, panel).toFixed(1),
+    selfVsRight: +inter(self, right).toFixed(1),
+    selfVsLeft: +inter(self, left).toFixed(1),
+    selfVsRightFoot: +inter(self, right.querySelector('.foot')).toFixed(1),
+    selfVsHandinfo: +inter(self, handinfo).toFixed(1),
+    leftVsHud: +inter(left, document.querySelector('.hud-tl')).toFixed(1),
+    rightVsMenu: +inter(right, menu).toFixed(1),
+    topVsLeft: +inter(topCard, left).toFixed(1),
+    topVsRight: +inter(topCard, right).toFixed(1),
+    selfFootVsStageBottom: +(s.bottom - R(self.querySelector('.foot')).bottom).toFixed(1),
+    leftFootVsHand: +inter(left.querySelector('.foot'), hand).toFixed(1),
+    rightFootVsSelf: +inter(right.querySelector('.foot'), self).toFixed(1),
+    selfFootVsStageOverflow: +(R(self.querySelector('.foot')).bottom > s.bottom + 0.5) ? 1 : 0
+  };
+
+  // ---------- v11 专项指标 ----------
+  const rs = R(self);
+  const footGaps = [topCard, left, right, self].map(c => +(R(c.querySelector('.foot')).top - R(c).bottom).toFixed(2));
+  const footCenters = [topCard, left, right, self].map(c => +((R(c.querySelector('.foot')).left + R(c.querySelector('.foot')).width / 2) - (R(c).left + R(c).width / 2)).toFixed(2));
+  const footOut = [topCard, left, right, self].map(c => +(R(c.querySelector('.foot')).top >= R(c).bottom - 0.6) ? 1 : 0);
+  const selfSame = {
+    wDiffVsSidePx: +(Math.abs(hero.self.wPx - hero.left.wPx)).toFixed(2),
+    hDiffVsSidePx: +(Math.abs(hero.self.hPx - hero.left.hPx)).toFixed(2),
+    wDiffVsTopPx: +(Math.abs(hero.self.wPx - hero.top.wPx)).toFixed(2),
+    ratio: hero.self.wh
+  };
+  const rightColumn = {
+    rightTopPct: hero.right.rect.top, rightBottomPct: hero.right.rect.bottom,
+    selfTopPct: hero.self.rect.top, selfBottomPct: hero.self.rect.bottom,
+    gapPct: +(((rs.top - R(right).bottom) / sh) * 100).toFixed(2),
+    gapPx: +(rs.top - R(right).bottom).toFixed(1),
+    overlapPx: +inter(right, self).toFixed(1),
+    rightFootToSelfGapPx: +(rs.top - R(right.querySelector('.foot')).bottom).toFixed(1),
+    rightFootVsSelfOverlapPx: +inter(right.querySelector('.foot'), self).toFixed(1),
+    fitsAtThisRatio: (rs.top - R(right).bottom > 0) ? 1 : 0
+  };
+  const footUniform = {
+    gapsPx: { top: footGaps[0], left: footGaps[1], right: footGaps[2], self: footGaps[3] },
+    maxGapDiffPx: +(Math.max(...footGaps) - Math.min(...footGaps)).toFixed(2),
+    allOutside: footOut.every(x => x === 1) ? 1 : 0,
+    centerOffsetMaxPx: Math.max(...footCenters.map(v => Math.abs(v))).toFixed(2),
+    selfFootInsideStage: +(R(self.querySelector('.foot')).bottom <= s.bottom + 0.5) ? 1 : 0,
+    selfFootBottomMarginPx: +(s.bottom - R(self.querySelector('.foot')).bottom).toFixed(1),
+    topFootVsPlayedOverlapPx: +inter(topCard.querySelector('.foot'), played).toFixed(1),
+    topFootToPlayedPx: +(rPlayed.top - R(topCard.querySelector('.foot')).bottom).toFixed(1)
+  };
+  const menuClear = {
+    menuRightPct: +((s.right - R(menu).right) / sw * 100).toFixed(2),
+    menuTopPct: +((R(menu).top - s.top) / sh * 100).toFixed(2),
+    overlaps: {
+      top: +inter(menu, topCard).toFixed(1), left: +inter(menu, left).toFixed(1),
+      right: +inter(menu, right).toFixed(1), self: +inter(menu, self).toFixed(1),
+      played: +inter(menu, played).toFixed(1), panel: +inter(menu, panel).toFixed(1),
+      hand: +inter(menu, hand).toFixed(1), hud: +inter(menu, document.querySelector('.hud-tl')).toFixed(1)
+    }
+  };
+  const selfLabels = {
+    skillsLeftOfCard: +(R(skills).right <= R(self).left + 1) ? 1 : 0,
+    handinfoLeftOfCard: +(R(handinfo).right <= R(self).left + 1) ? 1 : 0,
+    skillsOverlapSelf: +inter(skills, self).toFixed(1),
+    handinfoOverlapSelf: +inter(handinfo, self).toFixed(1),
+    skillsOverlapPanel: +inter(skills, panel).toFixed(1),
+    handinfoOverlapPanel: +inter(handinfo, panel).toFixed(1),
+    handinfoOverlapHand: +inter(handinfo, hand).toFixed(1),
+    skillsOverlapHandinfo: +inter(skills, handinfo).toFixed(1),
+    skillsVsCardGapPx: +gapPx(skills, self).toFixed(1),
+    handinfoVsCardGapPx: +gapPx(handinfo, self).toFixed(1),
+    skillsTopPct: +((R(skills).top - rs.top) / rs.height * 100).toFixed(1),
+    handinfoBottomPct: +(((R(self).bottom - R(handinfo).bottom) / rs.height) * 100).toFixed(1)
+  };
+  const playedAmp = {
+    text: played.textContent.replace(/\s+/g, ' ').trim(),
+    hasBarePlusTwo: /[+＋]\s*2/.test(played.textContent) ? 1 : 0,
+    ampNodes: played.querySelectorAll('.amp').length,
+    ampTexts: [...played.querySelectorAll('.amp')].map(e => e.textContent),
+    rkText: (played.querySelector('.rk') || {}).textContent || '',
+    rkFontPx: +parseFloat(getComputedStyle(played.querySelector('.rk')).fontSize).toFixed(1),
+    suitFontPx: +parseFloat(getComputedStyle(played.querySelector('.rk .suit')).fontSize).toFixed(1),
+    ratioWH: +((R(played).width / R(played).height)).toFixed(3)
+  };
+  const rulerDefault = {
+    rulerEl: document.getElementById('ruler') ? 1 : 0,
+    hasQueryRuler: (location.search || '').indexOf('ruler=1') !== -1 ? 1 : 0,
+    percentLabelsInBody: (document.body.innerText.match(/%W|ratio\s*0\./g) || []).length
+  };
+
+  const z = (sel) => getComputedStyle(document.querySelector(sel)).zIndex;
+  const allHeroInsideSafe = [R(topCard), R(left), R(right), R(self)].every(r =>
+    r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.top >= s.top - 8 && r.bottom <= s.bottom + 0.5);
+
+  const out = {
+    fill: { stageW: Math.round(sw), stageH: Math.round(sh), vpW: vp.w, vpH: vp.h,
+      covers: (s.left <= 0.5 && s.top <= 0.5 && s.width >= vp.w - 1 && s.height >= vp.h - 1) ? 1 : 0,
+      ratio: +(sw / sh).toFixed(3) },
+    hero, cardText, hand: handInfo, bands, nameWidth, spacing, align, order,
+    played: playedInfo, interact: interactInfo,
+    gapsSelf, equip: equipInfo, cloud, overlap,
+    hintCount: document.querySelectorAll('.sgs-hint').length,
+    leftRightAligned: +(Math.abs(rLeft.top - rRight.top) <= 1 && Math.abs(rLeft.bottom - rRight.bottom) <= 1) ? 1 : 0,
+    ratios: {
+      heroSideWH: hero.sideWhAvg,
+      heroTopWH: hero.top.wh,
+      handWH: handInfo.cardWH,
+      playedWH: playedInfo.ratioWH
+    },
+    selfArea: {
+      menuOverlapSelf: +inter(menu, self).toFixed(1),
+      menuOverlapRight: +inter(menu, right).toFixed(1),
+      menuOverlapLeft: +inter(menu, left).toFixed(1),
+      safeRightMarginPct: +(((s.right - Math.max(R(self).right, R(right).right)) / sw) * 100).toFixed(2),
+      allHeroInsideSafe: allHeroInsideSafe ? 1 : 0
+    },
+    cardInnerBaselineMaxDiffPx: bandTopMaxDiff,
+    rightColumn, selfSame, footUniform, menuClear, selfLabels, playedAmp, rulerDefault,
+    zindex: { stage: z('.sgs-stage'), cloud: getComputedStyle(st, '::before').zIndex,
+      enemy: z('.seat-top'), self: z('.sgs-card.self'), played: z('.sgs-played'),
+      hand: z('.sgs-hand'), interact: interact ? getComputedStyle(interact).zIndex : null,
+      panel: z('.sgs-action-panel'), btns: z('.sgs-btns'), modal: z('.sgs-modal') }
+  };
+  // ---------- v12 专项：与官方实拍(2856×1320)逐像素量测值对照 ----------
+  const o12 = { heroW: 11.03, heroH: 30.68, heroRatio: 0.775, topTop: 1.4, sideTop: 23.1, handH: 23.11, handRatio: 0.554, footGapPct: 1.29, rightGapPct: 13.2 };
+  const a12 = {
+    heroW: hero.left.wPct, heroH: hero.left.hPct, heroRatio: hero.left.wh,
+    topTop: hero.top.rect.top, leftTop: hero.left.rect.top, rightTop: hero.right.rect.top,
+    selfTop: hero.self.rect.top, selfBottom: hero.self.rect.bottom,
+    handH: handInfo.zoneHeightPct, handRatio: handInfo.cardWH,
+    handGapPx: +(handInfo.cardStepsPx[0] - handInfo.cardWidthPx).toFixed(2),
+    handGapPctOfCardW: +(((handInfo.cardStepsPx[0] - handInfo.cardWidthPx) / handInfo.cardWidthPx) * 100).toFixed(1),
+    footGapPx: footUniform.gapsPx.top,
+    rightGapPct: rightColumn.gapPct
+  };
+  const wMaxDiff = Math.max(...[hero.left.wPx - hero.right.wPx, hero.left.wPx - hero.top.wPx, hero.left.wPx - hero.self.wPx].map(Math.abs));
+  const hMaxDiff = Math.max(...[hero.left.hPx - hero.right.hPx, hero.left.hPx - hero.top.hPx, hero.left.hPx - hero.self.hPx].map(Math.abs));
+  const v12 = {
+    official: o12, actual: a12,
+    delta: {
+      heroWd: +(a12.heroW - o12.heroW).toFixed(2), heroHd: +(a12.heroH - o12.heroH).toFixed(2),
+      ratioD: +(a12.heroRatio - o12.heroRatio).toFixed(3)
+    },
+    fourCardWMaxDiffPx: +wMaxDiff.toFixed(2), fourCardHMaxDiffPx: +hMaxDiff.toFixed(2),
+    pass: (Math.abs(a12.heroW - o12.heroW) <= 0.5 && Math.abs(a12.heroRatio - o12.heroRatio) <= 0.01 &&
+           wMaxDiff < 0.5 && hMaxDiff < 0.5 &&
+           Math.abs(a12.handRatio - o12.handRatio) <= 0.01 && rightColumn.overlapPx === 0) ? 1 : 0
+  };
+  // ---------- v13 专项：手牌左锚 + 水墨卡面 ----------
+  const artOf = (el) => {
+    const p = el.querySelector('.pic');
+    if (!p) return 'none';
+    const bi = getComputedStyle(p).backgroundImage || '';
+    const m = bi.match(/ink_[a-z]+\.png/);
+    return m ? m[0] : 'none';
+  };
+  const art13 = {
+    hand: handCards.map(artOf),
+    played: artOf(played),
+    stageBg: getComputedStyle(stage).backgroundImage.slice(0, 160).replace(/\s+/g, ' '),
+    stageBgIsImage: /url\(/.test(getComputedStyle(stage).backgroundImage) ? 1 : 0,
+    stageBgColor: getComputedStyle(stage).backgroundColor
+  };
+  const handRow13 = (() => {
+    const h = R(hand), r0 = R(handCards[0]), rl = R(handCards[handCards.length - 1]);
+    const selfL = R(self).left;
+    return {
+      leftPct: +(((r0.left - s.left) / sw) * 100).toFixed(2),
+      rightPct: +(((rl.right - s.left) / sw) * 100).toFixed(2),
+      selfCardLeftPct: +(((selfL - s.left) / sw) * 100).toFixed(2),
+      gapRightOfHandToSelfPct: +(((selfL - rl.right) / sw) * 100).toFixed(2),
+      gapRightOfHandToSelfPx: +(selfL - rl.right).toFixed(1),
+      rowHeightPct: +((R(hand).height / sh) * 100).toFixed(2),
+      bottomMarginPct: +(((s.bottom - R(hand).bottom) / sh) * 100).toFixed(2),
+      topOfHandPct: +(((R(hand).top - s.top) / sh) * 100).toFixed(2),
+      selfCardLeftOfStagePct: +(((R(self).left - s.left) / sw) * 100).toFixed(2),
+      handCardsVsSelfOverlapPx: +inter(hand, self).toFixed(1),
+      handInteractVsLeftCardOverlapPx: +inter(document.getElementById('sgsInteract'), left).toFixed(1)
+    };
+  })();
+  const v13 = {
+    handRow: handRow13,
+    art: art13,
+    allHandArt: art13.hand.every(a => a !== 'none') ? 1 : 0,
+    playedArt: art13.played !== 'none' ? 1 : 0,
+    bgIsImage: art13.stageBgIsImage,
+    pass: (Math.abs(handRow13.leftPct - 10.12) <= 0.6 && Math.abs(handInfo.cardWH - 0.554) <= 0.01 &&
+           handRow13.bottomMarginPct <= 1 && handRow13.handCardsVsSelfOverlapPx === 0 &&
+           art13.hand.every(a => a !== 'none') && art13.played !== 'none' && v12.pass === 1) ? 1 : 0
+  };
+  // ---------- v14 专项：技能区下移到官方位 + 触发技缩回官方药丸比例 + 新团纹背景 ----------
+  const skR = R(skills), selfR = R(self);
+  const sMain = R(skills.querySelector('.sgs-skill.main')), sTrig = R(skills.querySelector('.sgs-skill.trig'));
+  const skPct = (r) => +(((r.top - selfR.top) / selfR.height) * 100).toFixed(2);
+  const skPctB = (r) => +(((r.bottom - selfR.top) / selfR.height) * 100).toFixed(2);
+  const o14 = { mainTop: 42.2, mainBottom: 62.5, trigTop: 69.1, trigBottom: 79.0, trigH: 9.9, gapPct: 6.7 };
+  const a14 = {
+    skillsTopPct: skPct(skR), mainTop: +(skPct(sMain)).toFixed(2), mainBottom: +skPctB(sMain).toFixed(2),
+    trigTop: +skPct(sTrig).toFixed(2), trigBottom: +skPctB(sTrig).toFixed(2),
+    trigHeightPct: +((sTrig.height / selfR.height) * 100).toFixed(1),
+    mainHeightPct: +((sMain.height / selfR.height) * 100).toFixed(1),
+    mainTrigGapPct: +(((sTrig.top - sMain.bottom) / selfR.height) * 100).toFixed(1),
+    gapSkillsHandinfoPx: +(R(handinfo).top - skR.bottom).toFixed(1),
+    skillsOverlapHandinfoPx: +inter(skills, handinfo).toFixed(1),
+    skillsOverlapSelfPx: +inter(skills, self).toFixed(1),
+    skillsLeftOfCard: +(skR.right <= selfR.left + 1) ? 1 : 0
+  };
+  const bg14 = (() => {
+    const cs = getComputedStyle(st);
+    const bf = getComputedStyle(st, '::before');
+    const bi = cs.backgroundImage || '';
+    return {
+      hasGeneratedBg: bi.indexOf('bg_table15.jpg') !== -1 ? 1 : 0,
+      bgImage: bi.slice(0, 200).replace(/\s+/g, ' '),
+      oldEmblemSvg: (bf.backgroundImage || 'none').indexOf('data:image/svg+xml') !== -1 ? 1 : 0,
+      oldEmblemContent: bf.content,
+      bgCover: /cover/.test(cs.backgroundSize || ''),
+      grainOpacity: +(parseFloat(getComputedStyle(st, '::after').opacity) || 0).toFixed(2)
+    };
+  })();
+  const v14 = {
+    official: o14, actual: a14,
+    delta: { mainTop: +(a14.mainTop - o14.mainTop).toFixed(2), mainBottom: +(a14.mainBottom - o14.mainBottom).toFixed(2),
+      trigTop: +(a14.trigTop - o14.trigTop).toFixed(2), trigBottom: +(a14.trigBottom - o14.trigBottom).toFixed(2),
+      trigH: +(a14.trigHeightPct - o14.trigH).toFixed(1), gapPct: +(a14.mainTrigGapPct - o14.gapPct).toFixed(1) },
+    bg: bg14,
+    pass: (Math.abs(a14.mainTop - o14.mainTop) <= 1.5 && Math.abs(a14.trigTop - o14.trigTop) <= 1.5 &&
+           Math.abs(a14.trigHeightPct - o14.trigH) <= 1.5 && Math.abs(a14.mainTrigGapPct - o14.gapPct) <= 1.2 &&
+           a14.gapSkillsHandinfoPx > 0 && a14.skillsOverlapHandinfoPx === 0 && a14.skillsOverlapSelfPx === 0 &&
+           a14.skillsLeftOfCard === 1 && bg14.hasGeneratedBg === 1 && bg14.oldEmblemSvg === 0 && v13.pass === 1) ? 1 : 0
+  };
+  out.v14 = v14;
+  // ---------- v16 专项：去掉打出牌✕ / 座位号深棕黑胶囊 / 打出牌放大一档 ----------
+  const v16 = (() => {
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+    const parseCol = (str) => { const m = (str || '').match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(x => parseFloat(x)); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+    const contrastOf = (fg, bg, under) => {
+      if (!fg || !bg) return 0;
+      const a = bg[3]; const eff = [0, 1, 2].map(i => bg[i] * a + under[i] * (1 - a));
+      const L1 = lum(fg), L2 = lum(eff);
+      return +(((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05))).toFixed(2);
+    };
+    const footEls = [topCard, left, right, self].map(c => c.querySelector('.foot'));
+    const fcs = footEls.map(f => getComputedStyle(f));
+    const keys = ['backgroundColor', 'color', 'borderTopColor', 'borderRadius', 'fontSize', 'fontWeight', 'padding'];
+    const sameStyle = keys.every(k => fcs.every(cs => cs[k] === fcs[0][k])) ? 1 : 0;
+    const selfH = R(self).height, selfW = R(self).width;
+    const f0 = fcs[0];
+    const bgC = parseCol(f0.backgroundColor), fgC = parseCol(f0.color);
+    const gapArr = footEls.map((f, i) => +(R(f).top - R([topCard, left, right, self][i]).bottom).toFixed(2));
+    const under = [24, 17, 10];
+    const padV = parseFloat(f0.paddingTop) || 0, padH = parseFloat(f0.paddingRight) || 0;
+    const footOver = footEls.map((f, i) => {
+      const c = [topCard, left, right, self][i];
+      let sum = inter(f, c);
+      const hpEl = c.querySelector('.hp'); if (hpEl && getComputedStyle(hpEl).display !== 'none') sum += inter(f, hpEl);
+      const eqEl = c.querySelector('.equip'); if (eqEl) sum += inter(f, eqEl);
+      return +sum.toFixed(1);
+    });
+    const capsule = {
+      bg: f0.backgroundColor, color: f0.color, border: f0.borderTopWidth + ' ' + f0.borderTopColor,
+      radius: f0.borderRadius, fontWeight: +f0.fontWeight,
+      fontSizePx: +parseFloat(f0.fontSize).toFixed(1),
+      fontSizePctCardH: +(parseFloat(f0.fontSize) / selfH * 100).toFixed(2),
+      padVPx: +padV.toFixed(2), padVPctCardH: +(padV / selfH * 100).toFixed(2),
+      padHPx: +padH.toFixed(2), padHPctCardW: +(padH / selfW * 100).toFixed(2),
+      heightPx: +R(footEls[0]).height.toFixed(2), heightPxSelf: +R(footEls[3]).height.toFixed(2),
+      sameStyleAllFour: sameStyle,
+      gapPx: gapArr, maxGapDiffPx: +(Math.max(...gapArr) - Math.min(...gapArr)).toFixed(2),
+      outsideAll: footEls.every((f, i) => R(f).top >= R([topCard, left, right, self][i]).bottom - .6) ? 1 : 0,
+      centerOffsetMaxPx: Math.max(...footEls.map((f, i) => Math.abs((R(f).left + R(f).width / 2) - (R([topCard, left, right, self][i]).left + R([topCard, left, right, self][i]).width / 2)))).toFixed(2),
+      overlapCardOrHpEquip: footOver,
+      overlapHandinfo: +inter(footEls[3], handinfo).toFixed(1),
+      insideStageBottom: footEls.every(f => R(f).bottom <= s.bottom + 0.5) ? 1 : 0,
+      bottomMarginsPx: footEls.map(f => +(s.bottom - R(f).bottom).toFixed(1)),
+      contrast: contrastOf(fgC, bgC, under)
+    };
+    const noClose = {
+      closeNodesInPlayed: played.querySelectorAll('.close').length,
+      hasCrossGlyph: /[✕✖×]\s*$|^\s*[✕✖]/.test(played.textContent) || played.textContent.indexOf('✕') !== -1 ? 1 : 0,
+      closeButtonsAnywhere: document.querySelectorAll('.sgs-played .close, #playedClose').length,
+      rightSideChildren: [...played.children].filter(e => e.classList.contains('close') || (e.textContent || '').indexOf('✕') !== -1).length
+    };
+    const enlarge = {
+      hPx: +rPlayed.height.toFixed(1), wPx: +rPlayed.width.toFixed(1),
+      hVhPct: +(rPlayed.height / window.innerHeight * 100).toFixed(2),
+      hPctStage: +(rPlayed.height / sh * 100).toFixed(2),
+      ratioWH: +(rPlayed.width / rPlayed.height).toFixed(3),
+      topPct: +((rPlayed.top - s.top) / sh * 100).toFixed(2),
+      gapTopFootToPlayedPx: +(rPlayed.top - R(topCard.querySelector('.foot')).bottom).toFixed(1),
+      gapSrcToBtnsCqw: spacing.srcBottomToBtnTopCqw,
+      gapPlayedToBtnsCqw: spacing.playedBottomToBtnTopCqw,
+      srcGapPx: +(rSrc.top - rPlayed.bottom).toFixed(1),
+      srcBelowNoOverlap: +(inter(played, played.querySelector('.src')) === 0) ? 1 : 0,
+      overlapsTopFoot: +inter(played, topCard.querySelector('.foot')).toFixed(1),
+      overlapsSrc: 0
+    };
+    const v16pass = (sameStyle === 1 && padV / selfH * 100 >= .05 && padV / selfH * 100 <= 1.7 && Math.abs(padH / selfW * 100 - 10) <= .8 &&
+      Math.abs(parseFloat(f0.fontSize) / selfH * 100 - 8) <= .5 && Math.abs(parseFloat(f0.borderTopWidth) - 1) <= .3 &&
+      f0.borderRadius === '999px' && bgC && Math.abs(bgC[0] - 24) <= 2 && Math.abs(bgC[1] - 17) <= 2 && Math.abs(bgC[2] - 10) <= 2 && Math.abs(bgC[3] - .92) <= .03 &&
+      fgC && Math.abs(fgC[0] - 245) <= 2 && Math.abs(fgC[1] - 231) <= 2 && Math.abs(fgC[2] - 196) <= 2 &&
+      footEls.every((f, i) => R(f).top >= R([topCard, left, right, self][i]).bottom - .6) && footOver.every(x => x === 0) && capsule.overlapHandinfo === 0 &&
+      capsule.maxGapDiffPx <= .05 && capsule.insideStageBottom === 1 && capsule.contrast >= 7 &&
+      noClose.closeNodesInPlayed === 0 && noClose.hasCrossGlyph === 0 && noClose.closeButtonsAnywhere === 0 && noClose.rightSideChildren === 0 &&
+      enlarge.hVhPct >= 14.4 && Math.abs(enlarge.ratioWH - .88) <= .02 && enlarge.gapTopFootToPlayedPx > 10 &&
+      enlarge.gapSrcToBtnsCqw >= .85 && enlarge.overlapsTopFoot === 0 && enlarge.srcBelowNoOverlap === 1 && v14.pass === 1) ? 1 : 0;
+    return { capsule, noClose, enlarge, pass: v16pass };
+  })();
+  out.v16 = v16;
+
+  // ---------- v17 专项：打出牌再放大一档（18dvh）+ 来源小字下移（牌下 .5cqw）+ 面板下移让位 ----------
+  const v17 = (() => {
+    const srcEl = played.querySelector('.src');
+    const rS = R(srcEl);
+    const t = {
+      hPx: +rPlayed.height.toFixed(1), wPx: +rPlayed.width.toFixed(1),
+      hVhPct: +(rPlayed.height / window.innerHeight * 100).toFixed(2),
+      hPctStage: +(rPlayed.height / sh * 100).toFixed(2),
+      ratioWH: playedInfo.ratioWH,
+      topPct: +((rPlayed.top - s.top) / sh * 100).toFixed(2),
+      srcTopPx: +rS.top.toFixed(1),
+      srcGapPx: +(rS.top - rPlayed.bottom).toFixed(1),
+      srcGapCqw: +(((rS.top - rPlayed.bottom) / sw) * 100).toFixed(2),
+      gapSrcToBtnsCqw: spacing.srcBottomToBtnTopCqw,
+      gapSrcToBtnsPx: +(rBtns.top - rS.bottom).toFixed(1),
+      panelGapPct: spacing.panelBottomToHandTopPct,
+      gapFootToPlayedPx: spacing.playedTopToHeroFootPx,
+      srcOverlapPlayed: +inter(played, srcEl).toFixed(1),
+      srcOverlapBtns: +inter(srcEl, btns).toFixed(1),
+      srcOverlapPanel: +inter(srcEl, panel).toFixed(1),
+      playedOverlapBtns: +inter(played, btns).toFixed(1),
+      playedOverlapTopFoot: +inter(played, topCard.querySelector('.foot')).toFixed(1),
+      panelOverlapHand: +inter(panel, hand).toFixed(1),
+      panelInsideStage: (rPanel.bottom <= s.bottom + .5 && rPanel.top >= s.top - .5) ? 1 : 0
+    };
+    const pass = (v16.pass === 1 &&
+      t.hVhPct >= 17.5 && t.hVhPct <= 18.3 && Math.abs(t.ratioWH - .88) <= .02 &&
+      Math.abs(t.topPct - 39) <= .35 &&
+      t.srcGapPx >= 3 && t.srcGapCqw >= .3 && t.srcGapCqw <= .55 &&
+      t.gapSrcToBtnsCqw >= .8 && t.gapSrcToBtnsCqw <= 3.2 && t.gapSrcToBtnsPx > 8 &&
+      t.panelGapPct >= 2.5 && t.panelGapPct <= 3.3 &&
+      t.gapFootToPlayedPx > 15 &&
+      t.srcOverlapPlayed === 0 && t.srcOverlapBtns === 0 && t.srcOverlapPanel === 0 &&
+      t.playedOverlapBtns === 0 && t.playedOverlapTopFoot === 0 &&
+      t.panelOverlapHand === 0 && t.panelInsideStage === 1 &&
+      v14.pass === 1) ? 1 : 0;
+    return Object.assign(t, { pass });
+  })();
+  out.v17 = v17;
+  out.v15 = Object.assign({}, v14, { bgSource: 'Agnes agnes-image-2.5-flash (api.agnes-ai.cn) 2624x1472 -> 2048x1152' });
+  out.v13 = v13;
+  out.v12 = v12;
+  window.__v17 = out;
+  window.__v16 = out;
+  window.__v15 = out;
+  window.__v14 = out;
+  window.__v13 = out;
+  window.__v12 = out;
+  window.__v11 = out;
+  window.__v10 = out;
+  window.__v9 = out;
+  window.__v8 = out;
+  document.title = 'v17 验收就绪';
+
+  // ---------- ?ruler=1 标尺标注层（验收截图用） ----------
+  const qs = location.search || '';
+  if (qs.indexOf('ruler=1') !== -1) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('id', 'ruler');
+    svg.setAttribute('viewBox', '0 0 ' + vp.w + ' ' + vp.h);
+    svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300';
+    const k = Math.min(vp.w / 1428, vp.h / 660);
+    const add = (tag, attrs, text) => {
+      const el = document.createElementNS(NS, tag);
+      for (const key in attrs) el.setAttribute(key, attrs[key]);
+      if (text != null) el.textContent = text;
+      svg.appendChild(el); return el;
+    };
+    const label = (x, y, text, color) => {
+      const fs = 10.5 * k, lh = 17 * k;
+      let wsum = 0; for (const ch of text) wsum += ch.charCodeAt(0) > 255 ? fs * 1.0 : fs * 0.58;
+      const tw = Math.max(wsum + 12 * k, 60 * k);
+      const lx = Math.min(Math.max(x, 4), Math.max(4, vp.w - tw - 4));
+      add('rect', { x: lx, y: y, width: tw, height: lh, rx: 3 * k, fill: 'rgba(12,8,4,.88)', stroke: color, 'stroke-width': .8 * k });
+      add('text', { x: lx + 6 * k, y: y + lh - 4.6 * k, fill: '#ffe9a8', 'font-size': fs, 'font-family': 'PingFang SC, Arial, sans-serif', 'font-weight': 700 }, text);
+      return { lx, tw };
+    };
+    const box = (rect, color, text, lx, ly) => {
+      add('rect', { x: rect.left, y: rect.top, width: rect.width, height: rect.height, fill: 'none', stroke: color, 'stroke-width': 1.5 * k, 'stroke-dasharray': (6 * k) + ' ' + (4 * k) });
+      label(lx, ly, text, color);
+    };
+    const rl = R(left), rr = R(right), rt = R(topCard), rs = R(self);
+    box(rl, '#7fd8ff', '侧边卡 ' + hero.left.wPct.toFixed(1) + '%W × ' + hero.left.hPct.toFixed(1) + '%H  ratio ' + hero.left.wh.toFixed(2), rl.left, rl.bottom + 30 * k);
+    box(rr, '#7fd8ff', '侧边卡 ' + hero.right.wPct.toFixed(1) + '%W × ' + hero.right.hPct.toFixed(1) + '%H  ratio ' + hero.right.wh.toFixed(2), rr.left - 224 * k, rr.top + 2 * k);
+    box(rt, '#ffd36b', '顶卡 ' + hero.top.wPct.toFixed(1) + '%W × ' + hero.top.hPct.toFixed(1) + '%H  ratio ' + hero.top.wh.toFixed(2) + ' (官方四卡同尺寸, top ' + hero.top.rect.top.toFixed(1) + '%)', rt.right + 34 * k, rt.top + 34 * k);
+    // 右列：右敌卡 ↔ 我方卡 净空标尺
+    const xr = R(right).right - 14 * k;
+    add('line', { x1: xr, y1: R(right).bottom, x2: xr, y2: rs.top, stroke: '#ff8b7b', 'stroke-width': 2 * k });
+    add('line', { x1: xr - 5 * k, y1: R(right).bottom, x2: xr + 5 * k, y2: R(right).bottom, stroke: '#ff8b7b', 'stroke-width': 2 * k });
+    add('line', { x1: xr - 5 * k, y1: rs.top, x2: xr + 5 * k, y2: rs.top, stroke: '#ff8b7b', 'stroke-width': 2 * k });
+    label(R(right).left - 380 * k, (R(right).bottom + rs.top) / 2 - 32 * k, '右列净空 ' + rightColumn.gapPct.toFixed(1) + '%H / 交叠 ' + rightColumn.overlapPx.toFixed(0) + 'px', '#ff8b7b');
+    // 四条座位号等距
+    label(vp.w * 0.43, s.bottom - 112 * k, 'v16 座位号胶囊 对比' + v16.capsule.contrast + ':1 差' + v16.capsule.maxGapDiffPx.toFixed(2) + 'px 净空' + footUniform.gapsPx.top.toFixed(1) + 'px ' + (v16.pass ? 'PASS' : 'CHECK'), '#ffd36b');
+    box(rs, '#ff8b7b', '我方卡 ' + hero.self.wPct.toFixed(1) + '%W×' + hero.self.hPct.toFixed(1) + '%H r' + hero.self.wh.toFixed(2) + ' 四卡差 ' + v12.fourCardWMaxDiffPx.toFixed(0) + '/' + v12.fourCardHMaxDiffPx.toFixed(0) + 'px', vp.w * 0.43, s.bottom - 34 * k);
+    box(rPlayed, '#ffb0f0', 'v17 打出牌 ' + v17.hVhPct.toFixed(1) + 'vH r' + playedInfo.ratioWH.toFixed(2) + ' src下移 ' + v17.srcGapCqw.toFixed(2) + 'cqw 字→钮 ' + v17.gapSrcToBtnsCqw.toFixed(2) + 'cqw ' + (v17.pass ? 'PASS' : 'CHECK'), rPlayed.left - 262 * k, rPlayed.top + 34 * k);
+    box(R(self.querySelector('.foot')), '#ffd36b', 'v16 座位号胶囊', R(self.querySelector('.foot')).left - 230 * k, R(self.querySelector('.foot')).top - 30 * k);
+    box(R(handCards[0]), '#a8f58a', '手牌卡 ratio ' + handInfo.cardWH.toFixed(2) + ' (官方 169×305=0.554)', R(handCards[handCards.length - 1]).right + 12 * k, rHand.top - 26 * k);
+    label(vp.w * 0.43, s.bottom - 86 * k, 'v13 手牌左缘 ' + v13.handRow.leftPct.toFixed(1) + '%W(官方10.1%) · 卡面 ' + art13.hand[0] + ' · ' + (v13.pass ? 'PASS' : 'CHECK'), '#a8f58a');
+    label(vp.w * 0.43, s.bottom - 60 * k, '官方: 卡 11.0%W×30.7%H r0.775 · 顶卡top1.4% · 敌卡top23.1% · v12 ' + (v12.pass ? 'PASS' : 'CHECK'), '#a8f58a');
+    box(R(skills), '#9be7a0', 'v14 技能 主top ' + v14.actual.mainTop.toFixed(1) + '%(官方42.2) 触发top ' + v14.actual.trigTop.toFixed(1) + '%(官方69.1) 高' + v14.actual.trigHeightPct.toFixed(1) + '%(官方9.9) ' + (v14.pass ? 'PASS' : 'CHECK'), R(skills).left - 372 * k, R(skills).top - 30 * k);
+    label(vp.w * 0.43, rHand.top - 26 * k, '手牌区 ' + handInfo.zoneHeightPct.toFixed(1) + '%H 贴底(留白 ' + handInfo.bottomMarginPct.toFixed(1) + '%) 左锚 ' + handInfo.rowLeftPct.toFixed(1) + '%W(官方10.1%)', '#a8f58a');
+    // 面板底→手牌顶 间距标尺
+    const x0 = rHand.left - 16 * k;
+    add('line', { x1: x0, y1: rPanel.bottom, x2: x0, y2: rHand.top, stroke: '#ff9c5b', 'stroke-width': 2.4 * k });
+    add('line', { x1: x0 - 5 * k, y1: rPanel.bottom, x2: x0 + 5 * k, y2: rPanel.bottom, stroke: '#ff9c5b', 'stroke-width': 2.4 * k });
+    add('line', { x1: x0 - 5 * k, y1: rHand.top, x2: x0 + 5 * k, y2: rHand.top, stroke: '#ff9c5b', 'stroke-width': 2.4 * k });
+    label(x0 - 240 * k, (rPanel.bottom + rHand.top) / 2 - 30 * k, '面板底→手牌顶 ' + spacing.panelBottomToHandTopPct.toFixed(1) + '%H', '#ff9c5b');
+    // 敌区→手牌净空
+    const x1 = rLeft.right + 60 * k;
+    add('line', { x1, y1: rLeft.bottom, x2: x1, y2: rHand.top, stroke: '#7fd8ff', 'stroke-width': 2 * k, 'stroke-dasharray': (5 * k) + ' ' + (4 * k) });
+    label(20 * k, rLeft.bottom + 48 * k, '敌区底→手牌顶 ' + spacing.heroBottomToHandTopPct.toFixed(1) + '%H', '#7fd8ff');
+    document.body.appendChild(svg);
+  }
+
+  // 互动空实现测试（单独调用，不随矩阵截图自动触发）
+  window.__v11Interaction = async () => {
+    const btn = document.getElementById('sgsInteract');
+    if (!btn) return { ok: 0 };
+    return window.__v10Interaction();
+  };
+  window.__v10Interaction = async () => {
+    const btn = document.getElementById('sgsInteract');
+    if (!btn) return { ok: 0, reason: 'no button' };
+    btn.click();
+    await new Promise(r => setTimeout(r, 80));
+    const pop = document.getElementById('sgsInteractPop');
+    const title = pop ? (pop.querySelector('h5') || {}).textContent : '';
+    const targets = pop ? pop.querySelectorAll('.tgt').length : 0;
+    const visible = pop && pop.classList.contains('on');
+    const first = pop && pop.querySelector('.tgt');
+    if (first) first.click();
+    await new Promise(r => setTimeout(r, 120));
+    const toast = document.getElementById('sgsInteractToast');
+    const flt = document.querySelector('.sgs-interact-float');
+    return { ok: 1, popVisible: visible ? 1 : 0, title, targets,
+      toastText: toast ? toast.textContent : '', toastOn: toast && toast.classList.contains('on') ? 1 : 0,
+      floatText: flt ? flt.textContent : '' };
+  };
+}
+</script>
+</body>
+</html>

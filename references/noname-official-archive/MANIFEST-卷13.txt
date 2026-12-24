@@ -1,0 +1,14 @@
+校园杀归档 MANIFEST
+卷号: 13
+卷名: 无名杀基准线-官方归档与指引
+文件条目数: 4
+数据体积(字节): 40095785
+压缩方式: 未压缩 tar (GNU_FORMAT)
+生成时间: 2026-12-22 08:04:14
+顶层目录: 校园杀归档-20261222
+
+文件列表:
+  noname-reference/noname.core.zip  40091363 B
+  noname-reference/noname.core.zip.sha256  82 B
+  noname-reference/noname.full.zip.sha256  82 B
+  noname-reference/恢复指引.md  4258 B
