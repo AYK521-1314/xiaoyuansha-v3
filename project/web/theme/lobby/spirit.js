@@ -507,6 +507,7 @@
     const s = S();
     if (!s.spirit || typeof s.spirit !== 'object') s.spirit = {};
     const P = s.spirit;
+    if (P.__sp_ok) return P; /* v20：归一化只做一次 */
     if (!Array.isArray(P.owned)) P.owned = [];
     if (!P.milestones || typeof P.milestones !== 'object') P.milestones = {};
     if (!P.collect || typeof P.collect !== 'object') P.collect = {};
@@ -549,6 +550,7 @@
       if (o.lv > ml) o.lv = ml;
     });
     P.owned.forEach(o => { if (o.uid > P.uidSeq) P.uidSeq = o.uid; });
+    try { Object.defineProperty(P, '__sp_ok', { value: 1, enumerable: false, configurable: true, writable: true }); } catch (e) { P.__sp_ok = 1; }
     return P;
   }
   function saveP(P) { const s = S(); s.spirit = P; L3().save(s); }
@@ -1661,6 +1663,72 @@
    * 页面 1：学灵主页
    * ============================================================ */
   let _f = { r: 'ALL', q: 'ALL', a: 'ALL' };
+  /* v20：学灵家园场景区（对标将灵家园：站位学灵 + 热点 + 底部入口） */
+  function homeHubHtml(P) {
+    const tops = P.owned.slice().sort((a, b) => (RI[b.rating] - RI[a.rating]) || (powerOf(b) - powerOf(a))).slice(0, 3);
+    const stand = tops.map(o => {
+      const c = byId(o.id); if (!c) return '';
+      const st = statusOf(P, o);
+      return `<div class="xhs-spirit"><img src="${c.big || c.img}" alt="${esc(c.name)}" loading="lazy" decoding="async"><b>${esc(c.name)} · ${o.rating}</b><span class="xhs-bub">Lv.${o.lv} · ${st.t}</span></div>`;
+    }).join('');
+    const hots = [
+      { k: 'spiritJu', n: '聚学斋', d: '聚宝盆挂机 · 学分材料', i: 'pot' },
+      { k: 'spiritForge', n: '锻造工坊', d: '学能卡 · 装备锻造', i: 'forge' },
+      { k: 'spiritStudy', n: '聚灵阵 · 研学', d: '上阵产出 · 研习任务', i: 'book' },
+      { k: 'spiritAltar', n: '招新台', d: '招募新学灵伙伴', i: 'orb' },
+    ].map(h => `<button class="xhs-hot" data-act="spiritGo" data-to="${h.k}"><span class="i">${ico(h.i)}</span><b>${h.n}</b><span>${h.d}</span></button>`).join('');
+    return `<div class="xl-homesec">
+      <div class="xhs-bg"><img src="${bgOf('spirits')}" alt="" loading="lazy" decoding="async"></div>
+      <div class="xhs-stage">${stand || '<div class="xhs-spirit"><span class="xhs-bub">还没有学灵 · 去招新台看看</span></div>'}</div>
+      <div class="xhs-hots">${hots}</div>
+    </div>`;
+  }
+  function ownCardHtml(P, o) {
+    const c = byId(o.id); const q = qualityOf(o); const st = statusOf(P, o);
+    return `<button class="xl-card" style="--qc:${RC[o.rating]};--qq:${QC[q - 1]}" data-act="spiritCard" data-uid="${o.uid}">
+        <img src="${c.img}" alt="${esc(c.name)}" loading="lazy" decoding="async">
+        <span class="cr">${o.rating}</span>
+        ${o.adv !== 'none' ? `<span class="cadv">${ADV_NAME[o.adv]}</span>` : ''}
+        <span class="cst${st.c === 'jade' ? ' on' : ''}">${st.t}</span>
+        <span class="ci"><b>${esc(c.name)}</b><span class="qline"></span><span class="cl">Lv.${o.lv}<i>/</i>${maxLvOf(o)}<span>${QN[q - 1]}</span></span></span></button>`;
+  }
+  /* v20：筛选只重算列表窗口，不整页重绘 */
+  function refreshSpiritList() {
+    const P = sp();
+    const page = document.querySelector('.page:last-child');
+    const grid = page && page.querySelector('.xl-grid');
+    if (!page || !grid) { rerender(); return; }
+    const list = P.owned.filter(o => {
+      const okR = _f.r === 'ALL' || o.rating === _f.r;
+      const okQ = _f.q === 'ALL' || qualityOf(o) === +_f.q;
+      const okA = _f.a === 'ALL' || (o.adv || 'none') === _f.a;
+      return okR && okQ && okA;
+    }).sort((a, b) => (RI[b.rating] - RI[a.rating]) || (powerOf(b) - powerOf(a)));
+    grid.innerHTML = list.map(o => ownCardHtml(P, o)).join('') +
+      `<button class="xl-card summon" data-act="spiritAltar"><span class="plus">＋</span><b>前往招新台</b><span>招新新的学灵伙伴</span></button>`;
+    delete grid.dataset.vg;
+    try { if (window.PF) window.PF.vgridify(grid); } catch (e) {}
+    page.querySelectorAll('.xl-chip[data-g]').forEach(ch => { ch.classList.toggle('on', (_f[ch.dataset.g || 'r']) === ch.dataset.f); });
+  }
+  function refreshCodex() {
+    const P = sp();
+    const page = document.querySelector('.page:last-child');
+    const grid = page && page.querySelector('.xl-codex');
+    if (!page || !grid) { rerender(); return; }
+    const ownedIds = P.owned.map(o => o.id);
+    grid.innerHTML = C.filter(c => (_cxF.r === 'ALL' || c.r === _cxF.r) && (_cxF.own === 'ALL' || (_cxF.own === '1' ? ownedIds.includes(c.id) : !ownedIds.includes(c.id)))).map(codexCardHtml).join('');
+    delete grid.dataset.vg;
+    try { if (window.PF) window.PF.vgridify(grid); } catch (e) {}
+    page.querySelectorAll('.xl-chip[data-g]').forEach(ch => { ch.classList.toggle('on', (ch.dataset.g === 'r' ? _cxF.r : _cxF.own) === ch.dataset.f); });
+  }
+  function codexCardHtml(c) {
+    const P = sp(); const ownedIds = P.owned.map(o => o.id);
+    const own = ownedIds.includes(c.id); const mine = P.owned.find(o => o.id === c.id); const ot = obtainText(c);
+    return `<button class="xl-cx${own ? '' : ' off'}" data-act="spiritCodex" data-id="${c.id}" style="--qc:${QC[c.q - 1]};--qq:${QC[c.q - 1]};--rc:${RC[c.r]}">
+        <img src="${c.img}" alt="${esc(c.name)}" loading="lazy" decoding="async">
+        <span class="rt2" style="background:${RC[c.r]}">${c.r}</span><span class="own">${own ? '已拥有' : '未获得 · ' + ot.short}</span>
+        <span class="nmwrap"><span class="nm">${esc(c.name)}</span><span class="lv">${mine ? 'Lv.' + mine.lv + '/' + maxLvOf(mine) + ' · ' + QN[qualityOf(mine) - 1] : '上限 Lv.' + Math.min(CAP[c.r], QMAX[c.q - 1]) + ' · ' + QN[c.q - 1]}</span></span></button>`;
+  }
   function pageList() {
     const u = L3(); ensureStarter(); bgmOn('spirits'); const P = sp();
     const info = juInfo();
@@ -1681,15 +1749,7 @@
       <div class="xl-fgroup"><i>品质</i>${['ALL'].concat([1, 2, 3, 4].map(String)).map(q => `<button class="xl-chip${_f.q === q ? ' on' : ''}" data-act="spiritFilter" data-g="q" data-f="${q}">${q === 'ALL' ? '全部' : QN[+q - 1]}</button>`).join('')}</div>
       <div class="xl-fgroup"><i>形态</i>${['ALL', 'none', 'AA', 'SA', 'SS', 'SSA'].map(a => `<button class="xl-chip${_f.a === a ? ' on' : ''}" data-act="spiritFilter" data-g="a" data-f="${a}">${a === 'ALL' ? '全部' : ADV_NAME[a]}</button>`).join('')}</div>
     </div>`;
-    const cards = list.map(o => {
-      const c = byId(o.id); const q = qualityOf(o); const st = statusOf(P, o);
-      return `<button class="xl-card" style="--qc:${RC[o.rating]};--qq:${QC[q - 1]}" data-act="spiritCard" data-uid="${o.uid}">
-        <img src="${c.img}" alt="${esc(c.name)}" loading="lazy">
-        <span class="cr">${o.rating}</span>
-        ${o.adv !== 'none' ? `<span class="cadv">${ADV_NAME[o.adv]}</span>` : ''}
-        <span class="cst${st.c === 'jade' ? ' on' : ''}">${st.t}</span>
-        <span class="ci"><b>${esc(c.name)}</b><span class="qline"></span><span class="cl">Lv.${o.lv}<i>/</i>${maxLvOf(o)}<span>${QN[q - 1]}</span></span></span></button>`;
-    }).join('');
+    const cards = list.map(o => ownCardHtml(P, o)).join('');
     const sh = ownByUid(P, P.showcase) || P.owned[0];
     const shc = sh ? byId(sh.id) : null;
     const showPanel = sh ? `<aside class="xl-show">
@@ -1703,7 +1763,7 @@
           <button class="btn p sm" data-act="spiritAltar">招新台</button>
         </div>
       </div></aside>` : '';
-    const inner = `${juBar}${filters}
+    const inner = `${homeHubHtml(P)}${juBar}${filters}
       <div class="xl-listwrap"><div class="xl-grid">${cards}
         <button class="xl-card summon" data-act="spiritAltar"><span class="plus">＋</span><b>前往招新台</b><span>招新新的学灵伙伴</span></button>
       </div>${showPanel}</div>`;
@@ -1895,7 +1955,7 @@
     </div>`;
     const rows = P.owned.filter(o => o.out !== false || P.owned.length <= 6).sort((a, b) => juRateOf(b) - juRateOf(a)).map(o => {
       const c = byId(o.id);
-      return `<div class="xl-prod"><img src="${c.img}" alt="">
+      return `<div class="xl-prod"><img src="${c.img}" alt="" loading="lazy" decoding="async">
         <div class="m"><b>${esc(c.name)} ${o.rating} · Lv.${o.lv}</b><span>${o.out ? '每小时 学分 +' + juRateOf(o) : '未入驻'}${o.adv !== 'none' ? ' · ' + ADV_NAME[o.adv] : ''}${c.big ? '' : ''}</span></div>
         <button class="btn ${o.out ? 'p' : 'pri'} sm" data-act="spiritOut" data-i="${o.uid}">${o.out ? '撤出' : '入驻'}</button></div>`;
     }).join('');
@@ -1916,6 +1976,7 @@
     const resider = top ? `<div class="resider l"><img src="${tc.big || tc.img}" alt=""><span class="bub">${info.full ? '已满仓' : u.fmtHMS(cycleLeft)}</span></div>`
       : `<div class="resider l"><span class="bub empty">空台座 · 派驻一只学灵</span></div>`;
     const right = `<div class="xl-stage">
+      <div class="xl-juring" style="--p:${progPct}"><span>${progPct}%</span></div>
       <img class="art" src="assets/xl/scene_ju.webp" alt="" onerror="this.src='assets/v11/scene_juxue.webp'">
       ${resider}
       <div class="cap"><div class="xl-grow"><div class="xl-mute">聚学斋 · 本次可领</div><div class="xl-big-num">${u.fmt(info.total)}<small>折算学分</small></div></div><button class="btn pri" data-act="spiritCollect"${info.total > 0 ? '' : ' disabled'}>收取产出</button></div>
@@ -1946,7 +2007,7 @@
           <div class="tt"><b>${def.n}</b><span>${def.d}</span></div></div>
         <div class="num">${o ? '+' + info.rate : '—'}<small>${ITEM_META[def.mat].n} / 时</small></div>
         <div class="xl-prog"><i style="width:${pct}%"></i></div>
-        ${o ? `<div class="who"><img src="${oc.img}" alt=""><span>${esc(oc.name)} · Lv.${o.lv}</span><em>存 ${info.full ? '满' : info.amount}</em></div>`
+        ${o ? `<div class="who"><img src="${oc.img}" alt="" loading="lazy" decoding="async"><span>${esc(oc.name)} · Lv.${o.lv}</span><em>存 ${info.full ? '满' : info.amount}</em></div>`
           : `<div class="who empty"><span>暂无学灵入驻</span><em>空置</em></div>`}
         <button class="btn p" data-act="spiritHomeAssign" data-l="${def.k}">${o ? '更换学灵' : '派驻学灵'}</button></div>`;
     }).join('');
@@ -1963,7 +2024,7 @@
     const nowTs = now();
     const expedRows = P.exped.map((e, i) => {
       const left = e.h * 3600000 - (nowTs - e.start); const done = left <= 0;
-      return `<div class="xl-exrow"><img src="${byId(e.who).img}" alt=""><span class="em"><b>${esc(byId(e.who).name)} · ${e.h} 小时</b>${done ? '已归来，可领取' : '剩余 ' + u.fmtHMS(left)}</span>
+      return `<div class="xl-exrow"><img src="${byId(e.who).img}" alt="" loading="lazy" decoding="async"><span class="em"><b>${esc(byId(e.who).name)} · ${e.h} 小时</b>${done ? '已归来，可领取' : '剩余 ' + u.fmtHMS(left)}</span>
         <button class="btn ${done ? 'pri' : 'p'} sm" data-act="spiritExpedClaim" data-v="${i}"${done ? '' : ' disabled'}>${done ? '领取' : '社会实践中'}</button></div>`;
     }).join('');
     const expedPanel = `<div class="xl-panel" style="padding:.55cqh .65cqw">
@@ -2194,13 +2255,7 @@
     const ownedIds = P.owned.map(o => o.id);
     const ownedN = C.filter(c => ownedIds.includes(c.id)).length;
     const nextMs = COLLECT_MS.find(n => !P.collect['c' + n]);
-    const grid = C.filter(c => (_cxF.r === 'ALL' || c.r === _cxF.r) && (_cxF.own === 'ALL' || (_cxF.own === '1' ? ownedIds.includes(c.id) : !ownedIds.includes(c.id)))).map(c => {
-      const own = ownedIds.includes(c.id); const mine = P.owned.find(o => o.id === c.id); const ot = obtainText(c);
-      return `<button class="xl-cx${own ? '' : ' off'}" data-act="spiritCodex" data-id="${c.id}" style="--qc:${QC[c.q - 1]};--qq:${QC[c.q - 1]};--rc:${RC[c.r]}">
-        <img src="${c.img}" alt="${esc(c.name)}" loading="lazy">
-        <span class="rt2" style="background:${RC[c.r]}">${c.r}</span><span class="own">${own ? '已拥有' : '未获得 · ' + ot.short}</span>
-        <span class="nmwrap"><span class="nm">${esc(c.name)}</span><span class="lv">${mine ? 'Lv.' + mine.lv + '/' + maxLvOf(mine) + ' · ' + QN[qualityOf(mine) - 1] : '上限 Lv.' + Math.min(CAP[c.r], QMAX[c.q - 1]) + ' · ' + QN[c.q - 1]}</span></span></button>`;
-    }).join('');
+    const grid = C.filter(c => (_cxF.r === 'ALL' || c.r === _cxF.r) && (_cxF.own === 'ALL' || (_cxF.own === '1' ? ownedIds.includes(c.id) : !ownedIds.includes(c.id)))).map(codexCardHtml).join('');
     const cntR = {}; RATINGS.forEach(r => cntR[r] = C.filter(c => c.r === r).length);
     const cbar = `<div class="xl-cbar">
       <div class="cprog"><b>已收录 ${ownedN} / ${C.length}</b><div class="xl-prog" style="max-width:22cqw"><i style="width:${Math.round(ownedN / C.length * 100)}%"></i></div>
@@ -2500,7 +2555,7 @@
       case 'spiritOpen': ensureStarter(); u.closeAll(); setTimeout(() => u.nav('spirits', {}), 20); break;
       case 'spiritGo': { const to = ds.to || 'spirits'; if (to === u.route()) break; if (u.replace) u.replace(to, {}); else u.push(to, {}); break; }
       case 'spiritAltar': u.push('spiritAltar', {}); break;
-      case 'spiritFilter': _f[ds.g || 'r'] = ds.f; rerender(); break;
+      case 'spiritFilter': _f[ds.g || 'r'] = ds.f; refreshSpiritList(); break;
       case 'spiritCard': { const uid = +ds.uid || 0; if (u.route() === 'spiritDetail' && u.replace) u.replace('spiritDetail', { uid }); else u.push('spiritDetail', { uid }); break; }
       case 'spiritPick': {
         const uid = +ds.i || 0;
@@ -2575,7 +2630,7 @@
       case 'spiritRankClaim': rankClaim(); break;
       case 'spiritCodex': codexModal(ds.id); break;
       case 'spiritBioToggle': _arcOpen = !_arcOpen; rerender(); break;
-      case 'spiritCxFilter': _cxF[ds.g || 'r'] = ds.f; rerender(); break;
+      case 'spiritCxFilter': _cxF[ds.g || 'r'] = ds.f; refreshCodex(); break;
       case 'spiritCollectCx': {
         const P = sp(); const n = +ds.n;
         if (P.collect['c' + n]) break;
