@@ -16,7 +16,7 @@
 | `references/noname-baseline-bb1dbdf61/` | 无名杀基准版本代码快照 | 上游提交 `bb1dbdf61` 的纯代码归档，保留其 `LICENSE`、README 与项目使用约定；936 个文件 |
 | `references/noname-official-archive/` | 上游官方归档与恢复指引 | `noname.core.zip`、`noname.core.zip.sha256`、`noname.full.zip.sha256`、`恢复指引.md` |
 | `references/MANIFEST-卷12.txt`、`MANIFEST-卷13.txt` | 归档清单 | 归档卷的文件条目、体积与生成时间 |
-| `docs/site/` | 下载与试玩详情页（GitHub Pages 轻量版） | 同步 v20 学灵家园与流畅度候选下载信息（APK SHA-256 / 大小 / 更新时间 / 更新日志）、v20 学灵家园 / 详情 / 图鉴画廊、v5 首屏视觉、v7 玻璃拟态质感升级、v14–v18 场景化 UI 与活动中心排版修复预览、合规声明；不含 APK/AAB 与密钥 |
+| `docs/site/` | 校园杀官网（GitHub Pages，墨阵纸墨 / 暗金水墨风格） | 10 栏目正式官网：首页（深墨绿宣纸 KV）、游戏介绍、玩法模式、武将图鉴、新闻公告、媒体中心、下载中心（安装包走 GitHub Releases）、社区赛事、FAQ、开源与致谢；含历史发布页截图 `shots/` 与暗色主题全页截图（20–24）；不含 APK/AAB 与密钥 |
 | `LICENSE` / `NOTICE` | 许可证与出处声明 | GPL-3.0 与上游出处、素材版权说明 |
 
 ### 项目源码要点（`project/`）
@@ -42,3 +42,11 @@
 4. 纯免费单机：无内购、无账号系统、无服务端、不接入任何真实支付；商店与模拟充值等界面仅为玩法体验，仅消耗游戏内虚拟学分 / 学券。
 
 如你认为任何素材侵犯了你的合法权益，请告知，我们将立即核查并下架处理。
+
+## 致谢与免责声明
+
+- **墨阵 · 三国杀**（[Friedforks/ink-sanguosha](https://github.com/Friedforks/ink-sanguosha)）：纸墨大厅视觉与架构参考，官网首屏与全站「宣纸为地、墨绿为骨、暗金为锋」设计语言来源。
+- **FreeKill（新月杀）** 与 **QSanGuosha**：规则思路与牌堆实现参考。
+- **无名杀**（[libnoname/noname](https://github.com/libnoname/noname)）：GPL-3.0 开源对局内核。
+
+本项目为**非官方、非商业的校园同人作品**，与《三国杀》官方及游卡桌游无关；仅用于校园学习交流与桌游爱好者展示，不提供任何商业服务。如涉及侵权，请联系删除。安装包统一通过 [GitHub Releases](https://github.com/AYK521-1314/xiaoyuansha-v3/releases) 分发，不入 Git 历史。

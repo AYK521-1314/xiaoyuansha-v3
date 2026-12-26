@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1713">
+<meta name="description" content="校园杀标准身份、2v2、军争、国战、演武残局、模型 AI 空席与墨阵纸墨大厅能力说明。">
+<title>玩法模式与大厅功能 · 校园杀</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/site.css">
+<style>@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1!important;transform:none!important}}</style>
+
+</head>
+<body data-page="modes">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="index.html" aria-label="校园杀首页">
+      <span class="seal-mark light">殺</span>
+      <span><strong>校园杀</strong><small>CAMPUS CLASH · 纸墨同人</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a href="index.html" class="">首页</a><a href="about.html" class="">游戏介绍</a><a href="modes.html" class="on">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a></nav>
+    <div class="header-cta">
+      <a class="btn btn-on-dark" href="media.html#video">实机预览</a>
+      <a class="btn btn-gold" href="download.html">立即下载</a>
+      <button class="menu-btn" aria-label="展开菜单" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="drawer" aria-label="移动导航"><a href="index.html" class="">首页</a><a href="about.html" class="">游戏介绍</a><a href="modes.html" class="on">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a><a class="btn btn-gold" href="download.html">立即下载客户端</a></nav>
+<main>
+
+<section class="legal-hero"><div class="wrap"><span class="eyebrow">玩法模式</span><h1>入席方式，不止一种</h1>
+  <p>标准身份 5–8 人、2v2 欢乐、军争、国战、一将成名扩展与演武残局；房间创建、房号入桌、邀请链接与模型 AI 空席接口在墨阵纸墨大厅中一应俱全。</p>
+  <div class="legal-nav"><a href="modes-list">模式总览</a><a href="hall-ability">大厅能力</a><a href="layout">分辨率与设置</a></div>
+</div></section>
+<section class="section tone-paper paper-grain" id="modes-list"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">模式总览</span><h2>从课间单挑到八人身份局</h2>
+    <p>全部模式均通过大厅「房主设桌」配置，不修改下游对局源码。</p></div>
+    </div>
+  <div class="mode-grid" style="grid-template-columns:repeat(3,1fr);color:var(--light-ink)">
+    <div style="display:contents">
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">01 / 身份局</span><h3>标准身份 · 5–8 人</h3><p>主忠反内四身份，5、6、8 人桌位自适应；身份标、体力珠与技能区按十周年原生位置呈现。</p><ul><li>推荐 1440×810</li><li>座位重叠 0 对</li><li>支持托管与 AI 补位</li></ul></article>
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">02 / 欢乐局</span><h3>2v2 · 4 席</h3><p>双人协同对抗，4 席无上下重叠，手牌点数与花色清晰，适合快速开局与邀请赛入门。</p><ul><li>4 席原生布局</li><li>手牌重叠 0 对</li><li>支持邀请链接入桌</li></ul></article>
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">03 / 单挑</span><h3>1v1 · 2 席</h3><p>两席对决用于练习技能时机与牌序；纯净底座需初始化单挑模式原生配置键后进入。</p><ul><li>2 席完整对局</li><li>原生 data-layout="nova"</li><li>无布局 CSS 覆盖</li></ul></article>
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">04 / 扩展</span><h3>军争 · 国战 · 一将成名</h3><p>军争牌堆、国战双将同势力与一将成名各届技能设计思路，配合校园术语表统一呈现。</p><ul><li>扩展牌堆与锦囊链</li><li>势力协同</li><li>学伴本领 24 技能卡</li></ul></article>
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">05 / PVE</span><h3>学期闯关 · 演武残局</h3><p>固定局势与学期任务，学灵产出与助战天赋仅在此类 PVE / 家园场景生效。</p><ul><li>每日学业奖励</li><li>残局练习牌序</li><li>学灵天赋隔离 PVP</li></ul></article>
+      <article class="mode-card reveal" style="background:var(--green);border-color:var(--green)"><span class="num">06 / AI</span><h3>模型 AI 空席</h3><p>房主可设定 AI 补位数量；决策接口为预留空位，不内置模型密钥，便于校园技术社团自行接入。</p><ul><li>空位接口预留</li><li>本地模型可自行适配</li><li>不破坏竞技平衡</li></ul></article>
+    </div>
+  </div>
+</div></section>
+<section class="section tone-green deep-grain" id="hall-ability"><div class="wrap hall-feature" style="margin:0;padding:0;border:0">
+  <img src="assets/img/ui/bg_wf_login.jpg" alt="启动登录页与大厅入口" loading="lazy">
+  <div class="reveal"><span class="eyebrow">大厅已实现能力</span><h3 style="font-family:var(--serif);font-size:32px;font-weight:400;margin:12px 0">启动 → 登录 → 大厅 → 牌桌，一条完整链路</h3>
+    <p style="color:var(--light-2)">从 splash 启动校验，到校园化启动登录页，再到对齐墨阵·三国杀的纸墨大厅与真实对局牌桌，全链路已可运行。</p>
+    <div class="hall-pills"><span><i></i>对战大厅 / 创建房间</span><span><i></i>房号入桌 / 邀请链接</span><span><i></i>我的牌桌</span><span><i></i>联机酒馆</span>
+      <span><i></i>演武残局海报</span><span><i></i>三甲将星榜</span><span><i></i>学伴图鉴与搜索</span><span><i></i>规则书 / 模型接入说明</span>
+      <span><i></i>对局回放导入</span><span><i></i>特效预览</span></div>
+    <p style="margin-top:20px"><a class="btn btn-gold" href="media.html#video">查看启动页实机 →</a></p>
+  </div>
+</div></section>
+<section class="section tone-paper" id="layout"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">布局与设置建议</span><h2>标准分辨率 1440×810</h2>
+    <p>基于十周年UI v1.5.2 原生 nova 布局实测，无需写任何坐标覆盖 CSS。</p></div>
+    </div>
+  <table class="rank-table"><thead><tr><th>分辨率</th><th>席位与手牌表现</th><th>建议</th></tr></thead><tbody>
+    <tr><td><b>1440×810</b></td><td>2 席 / 4 席 / 8 席均正常，座位重叠 0 对，手牌重叠 0 对，NaN 0</td><td><b style="color:var(--seal)">推荐标准配置</b></td></tr>
+    <tr><td><b>1280×720</b></td><td>席位与按钮位置正常，6 张手牌重叠 0 对</td><td>最低推荐</td></tr>
+    <tr><td>1024×576</td><td>座位无重叠，6 张手牌出现 5 对轻微横向重叠</td><td>不建议正式对局</td></tr>
+  </tbody></table>
+  <p style="margin-top:18px;font-size:13px;color:var(--ink-2)">保持原生配置 <code>data-layout="nova"</code>、<code>data-player_height="default"</code>、<code>data-player_height_nova="default"</code>；首进「单挑」若出现模式配置未初始化，通过游戏原生配置写入 <code>single_mode_mode_config_single = "normal"</code> 即可，无需改动源码。</p>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-about">
+        <div class="brand-lockup"><span class="seal-mark light">殺</span><span><strong>校园杀</strong><small>CAMPUS CLASH · v3.0.0 build 47</small></span></div>
+        <p>以宣纸、墨绿与暗金重构一将成名的桌游仪式感，落在粉笔与课桌之间。非官方同人、校园学习交流、非商业项目。</p>
+      </div>
+      <div class="footer-cols">
+        <div><h5>游戏</h5><a href="about.html">游戏介绍</a><a href="modes.html">玩法模式</a><a href="codex.html">武将/学伴图鉴</a><a href="download.html">下载中心</a></div>
+        <div><h5>资讯</h5><a href="news.html">新闻公告</a><a href="news.html?cat=更新">更新日志</a><a href="media.html">媒体中心</a><a href="community.html">社区赛事</a></div>
+        <div><h5>支持</h5><a href="faq.html">新手引导 / FAQ</a><a href="opensource.html#contact">联系反馈</a><a href="media.html#video">启动登录页</a><a href="media.html#video">墨阵纸墨大厅</a></div>
+        <div><h5>开源与法务</h5><a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a><a href="opensource.html#disclaimer">免责声明</a><a href="opensource.html#licenses">许可清单</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 校园杀同人制作组 · 版本 v3.0.0 build 47 · 构建日期 2026-12-26 · 客户端资源包 222 MB / APK 185 MiB<br>
+        本网站与游卡桌游《三国杀》官方及一将成名版权方无关；非商业、仅供学习交流与校园娱乐。</div>
+      <div class="legal-entry">
+        <a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a>
+        <a href="opensource.html#disclaimer">免责声明</a><a href="news.html?cat=更新">更新日志</a>
+        <a href="opensource.html#contact">联系反馈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

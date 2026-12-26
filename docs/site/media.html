@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1713">
+<meta name="description" content="校园杀原画、CG、壁纸、水墨卡面、音乐鉴赏与真实实机演示入口。">
+<title>媒体中心 · 校园杀</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/site.css">
+<style>@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1!important;transform:none!important}}</style>
+
+</head>
+<body data-page="media">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="index.html" aria-label="校园杀首页">
+      <span class="seal-mark light">殺</span>
+      <span><strong>校园杀</strong><small>CAMPUS CLASH · 纸墨同人</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a href="index.html" class="">首页</a><a href="about.html" class="">游戏介绍</a><a href="modes.html" class="">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="on">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a></nav>
+    <div class="header-cta">
+      <a class="btn btn-on-dark" href="media.html#video">实机预览</a>
+      <a class="btn btn-gold" href="download.html">立即下载</a>
+      <button class="menu-btn" aria-label="展开菜单" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="drawer" aria-label="移动导航"><a href="index.html" class="">首页</a><a href="about.html" class="">游戏介绍</a><a href="modes.html" class="">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="on">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a><a class="btn btn-gold" href="download.html">立即下载客户端</a></nav>
+<main>
+
+<section class="legal-hero"><div class="wrap"><span class="eyebrow">媒体中心</span><h1>纸墨留影 · 声画鉴赏</h1>
+  <p>原画、CG、壁纸、水墨卡面与客户端 BGM，全部取自项目本地资源，可在线预览与下载原图；展示启动登录页、墨阵纸墨大厅与牌桌的真实界面，下载客户端即可亲自体验。</p>
+  <div class="legal-nav"><a href="#gallery">原画与壁纸</a><a href="#video">实机演示</a><a href="#music">音乐鉴赏</a></div>
+</div></section>
+<section class="section tone-deep deep-grain" id="gallery"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">原画 · CG · 壁纸 · 卡面</span><h2>墨痕画廊</h2>
+    <p>点击任意作品打开大图预览与原图下载。</p></div>
+    </div>
+  <div class="media-tabs" id="media-tabs"></div>
+  <div class="media-grid" id="media-grid"></div>
+</div></section>
+<section class="section tone-green deep-grain" id="video"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">实机演示与宣传入口</span><h2>从启动登录到牌桌对弈</h2>
+    <p>不放置伪造视频占位；点击画面可前往下载中心获取客户端，宣传片上线后将在同区替换。</p></div>
+    </div>
+  <div class="media-grid">
+    <figure class="media-item reveal" onclick="location.href='download.html'" style="cursor:pointer"><img src="assets/img/ui/bg_wf_login.jpg" alt="启动登录页实机"><figcaption class="cap"><span>实机画面 01</span><strong>启动登录页 · 校园通行证</strong></figcaption></figure>
+    <figure class="media-item reveal" onclick="location.href='download.html'" style="cursor:pointer"><img src="assets/img/ui/nx_hall_bg.webp" alt="墨阵大厅实机"><figcaption class="cap"><span>实机画面 02</span><strong>墨阵纸墨大厅 · 创建房间</strong></figcaption></figure>
+    <figure class="media-item reveal" onclick="location.href='download.html'" style="cursor:pointer"><img src="assets/img/scene/bg_table15.jpg" alt="牌桌对局实机"><figcaption class="cap"><span>实机画面 03</span><strong>对局牌桌 · 身份与手牌</strong></figcaption></figure>
+    <figure class="media-item reveal" onclick="location.href='codex.html'" style="cursor:pointer"><img src="assets/img/char/cc_fine_zhugeliang.jpg" alt="学伴图鉴"><figcaption class="cap"><span>实机画面 04</span><strong>学伴图鉴 · 立绘与本领</strong></figcaption></figure>
+  </div>
+</div></section>
+<section class="section tone-deep deep-grain" id="music"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">原声音乐鉴赏</span><h2>听一卷纸墨</h2>
+    <p>客户端内置 BGM 试听，可直接播放或暂停。</p></div>
+    </div>
+  <div class="music-list" id="music-root"></div>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-about">
+        <div class="brand-lockup"><span class="seal-mark light">殺</span><span><strong>校园杀</strong><small>CAMPUS CLASH · v3.0.0 build 47</small></span></div>
+        <p>以宣纸、墨绿与暗金重构一将成名的桌游仪式感，落在粉笔与课桌之间。非官方同人、校园学习交流、非商业项目。</p>
+      </div>
+      <div class="footer-cols">
+        <div><h5>游戏</h5><a href="about.html">游戏介绍</a><a href="modes.html">玩法模式</a><a href="codex.html">武将/学伴图鉴</a><a href="download.html">下载中心</a></div>
+        <div><h5>资讯</h5><a href="news.html">新闻公告</a><a href="news.html?cat=更新">更新日志</a><a href="media.html">媒体中心</a><a href="community.html">社区赛事</a></div>
+        <div><h5>支持</h5><a href="faq.html">新手引导 / FAQ</a><a href="opensource.html#contact">联系反馈</a><a href="media.html#video">启动登录页</a><a href="media.html#video">墨阵纸墨大厅</a></div>
+        <div><h5>开源与法务</h5><a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a><a href="opensource.html#disclaimer">免责声明</a><a href="opensource.html#licenses">许可清单</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 校园杀同人制作组 · 版本 v3.0.0 build 47 · 构建日期 2026-12-26 · 客户端资源包 222 MB / APK 185 MiB<br>
+        本网站与游卡桌游《三国杀》官方及一将成名版权方无关；非商业、仅供学习交流与校园娱乐。</div>
+      <div class="legal-entry">
+        <a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a>
+        <a href="opensource.html#disclaimer">免责声明</a><a href="news.html?cat=更新">更新日志</a>
+        <a href="opensource.html#contact">联系反馈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -7,3 +7,12 @@ android/.gradle/
 android/local.properties
 android/app/build/
 node_modules/.cache/
+
+# 大文件安装包不入库（走 GitHub Releases）
+*.apk
+*.aab
+releases/
+campuskill/website/downloads/
+docs/site/downloads/
+*.zip
+!references/*.zip

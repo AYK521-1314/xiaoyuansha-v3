@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1713">
+<meta name="description" content="校园杀世界观、学伴与学灵术语规范、制作团队与联系反馈。">
+<title>游戏介绍与关于我们 · 校园杀</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/site.css">
+<style>@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1!important;transform:none!important}}</style>
+
+</head>
+<body data-page="about">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="index.html" aria-label="校园杀首页">
+      <span class="seal-mark light">殺</span>
+      <span><strong>校园杀</strong><small>CAMPUS CLASH · 纸墨同人</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a href="index.html" class="">首页</a><a href="about.html" class="on">游戏介绍</a><a href="modes.html" class="">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a></nav>
+    <div class="header-cta">
+      <a class="btn btn-on-dark" href="media.html#video">实机预览</a>
+      <a class="btn btn-gold" href="download.html">立即下载</a>
+      <button class="menu-btn" aria-label="展开菜单" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="drawer" aria-label="移动导航"><a href="index.html" class="">首页</a><a href="about.html" class="on">游戏介绍</a><a href="modes.html" class="">玩法模式</a><a href="codex.html" class="">武将图鉴</a><a href="news.html" class="">新闻公告</a><a href="media.html" class="">媒体中心</a><a href="download.html" class="">下载中心</a><a href="community.html" class="">社区赛事</a><a href="faq.html" class="">FAQ</a><a href="opensource.html" class="">开源与致谢</a><a class="btn btn-gold" href="download.html">立即下载客户端</a></nav>
+<main>
+
+<section class="legal-hero"><div class="wrap"><span class="eyebrow">游戏介绍 · 关于我们</span>
+  <h1>纸墨为卷，课桌为局</h1>
+  <p>校园杀是面向校园学习交流的《三国杀一将成名》同人/重制方向项目：保留身份博弈与牌堆策略的厚度，以原创学伴、学灵、纸墨视觉与校园 terminology 重新组织表达。</p>
+  <div class="legal-nav"><a href="#story">世界观设定</a><a href="#terms">学伴与学灵</a><a href="#team">制作团队</a><a href="#contact">联系我们</a></div>
+</div></section>
+<section class="section tone-paper paper-grain" id="story"><div class="wrap lore-grid">
+  <div class="lore-copy reveal"><span class="eyebrow">卷一 · 设定缘起</span>
+    <h3>从「一将成名」到「一学伴入席」</h3>
+    <p>三国杀与一将成名系列之所以长盛，不在卡牌数值，而在身份隐藏、信息推算与回合节奏构筑出的社交张力。校园杀保留了这套经得起推敲的核心：基本牌、妙计牌、装备与判定链完整可用，出牌阶段、准备阶段与结束阶段的时机结构 unchanged。</p>
+    <p>我们把舞台搬回校园：校长与教导主任成为主公与反贼的博弈中心，武道社、文学社、科技社与学生会各成势力；「攻击 / 闪避 / 补给 / 学业对决」等校园术语贯穿牌面与技能描述，让第一次接触桌游的同学也能在五分钟内读懂一张牌。</p>
+    <div class="lore-quote">「宁可我多刷十套卷，不可一套卷为难我。」<small>—— 校长 · 苏正仁，〖笃诚〗</small></div>
+  </div>
+  <div class="lore-art reveal"><img src="assets/img/scene/showcase.jpg" alt="校园杀场景展示" loading="lazy"><div class="art-cap">卷二 · 宣纸纹理与暗金描边</div></div>
+</div></section>
+<section class="section tone-paper-2" id="terms"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">术语规范 · 内容圣经 v4</span><h2>学伴与学灵，绝不混用</h2>
+    <p>这是项目最核心的内容纪律：出战角色与养成伙伴分属两套数据命名空间。</p></div>
+    </div>
+  <div class="community-grid">
+    <div class="tourney reveal"><h3>学伴 · 对局出战角色</h3><p style="color:var(--ink-2)">对应原「武将」，存于 character.js / companion_data.js；其本领（原武将技能）在 PVP 与 PVE 通用。id 使用拼音，如 <code>linqinghe</code>、<code>zhugeliang</code>。</p>
+      <div class="t-meta"><span class="tag hot">character / char_ / skills</span><span class="tag">PVP + PVE</span><span class="tag">29 位已实装</span></div>
+      <p style="font-size:13px;color:var(--ink-3)">代表：武道社长·秦武、学习委员·诸葛明、音乐社长·周律、无双校霸·吕强。</p></div>
+    <div class="tourney reveal"><h3>学灵 · 养成与家园伙伴</h3><p style="color:var(--ink-2)">对应原「将灵」，存于 spirit.js；分 E5~S100 评级与 25/50/75/100 品质区间，拥有产出天赋与助战天赋，<b>仅在家园产出的 PVE 中生效，绝不进入 PVP</b>。</p>
+      <div class="t-meta"><span class="tag hot">spirit / sp_</span><span class="tag">仅 PVE / 家园</span><span class="tag">48 只已实装</span></div>
+      <p style="font-size:13px;color:var(--ink-3)">代表：音乐教室·钢琴、军训教官·哨子、教务主任·红笔、奥赛班·解题王。</p></div>
+  </div>
+</div></section>
+<section class="section tone-green deep-grain" id="team"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">制作团队</span><h2>以兴趣为名，以开源为基</h2>
+    <p>所有成员均为校园同人爱好者，无商业运营与付费体系。</p></div>
+    </div>
+  <div class="credit-grid">
+    <div class="mode-card reveal"><span class="num">TEAM 01</span><h3>策划与规则</h3><p>内容圣经 v4 术语体系、29 位学伴本领文案、24 技能卡与身份/军争/国战规则校准、PVP 平衡与学灵隔离红线。</p></div>
+    <div class="mode-card reveal"><span class="num">TEAM 02</span><h3>前端与界面</h3><p>启动登录页、墨阵纸墨大厅、官网与响应式组件；对齐 GitHub 墨阵·三国杀信息架构，保持纸墨暗金语言统一。</p></div>
+    <div class="mode-card reveal"><span class="num">TEAM 03</span><h3>美术与纸墨风格</h3><p>宣纸纹理、朱砂印章、暗金描边、水墨卡面、学伴立绘与学灵图整合；行楷标题与本地字体打包。</p></div>
+    <div class="mode-card reveal"><span class="num">TEAM 04</span><h3>规则测试与打包</h3><p>1v1 两席 / 2v2 四席 / 8 人身份几何验证、1440×810 标准分辨率锁定、Android APK / AAB 与完整客户端打包校验。</p></div>
+    <div class="mode-card reveal"><span class="num">TEAM 05</span><h3>社区与赛事</h3><p>邀请赛赛制、房号入桌与回放存证流程、同人原画征集与将星榜维护。</p></div>
+    <div class="mode-card reveal"><span class="num">TEAM 06</span><h3>AI 与自动化辅助</h3><p>使用 AI 辅助工具完成文案校对、静态审计与端到端浏览器回归测试；所有测试同学与社区反馈者一并致谢。</p></div>
+  </div>
+</div></section>
+<section class="section tone-paper" id="contact"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="eyebrow">联系我们</span><h2>联系反馈与版权异议</h2>
+    <p>版本问题、素材授权、赛事合作与同人投稿，均可通过下方表单留下信息（当前静态站为本地演示，正式联机服上线后接入工单通道）。</p></div>
+    </div>
+  <form class="contact-form" id="contact-form">
+    <div class="two"><label>称呼 <input required placeholder="你的昵称"></label><label>联系邮箱 <input type="email" required placeholder="name@example.com"></label></div>
+    <div class="two"><label>反馈类型 <select><option>问题反馈</option><option>版权 / 素材异议</option><option>赛事与社区合作</option><option>同人投稿</option><option>其他</option></select></label>
+      <label>版本号 <input value="v3.0.0 · build 47"></label></div>
+    <label>详细描述 <textarea required placeholder="请描述问题复现步骤、截图说明或授权信息"></textarea></label>
+    <div><button class="btn btn-primary" type="submit">提交反馈</button></div>
+  </form>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-about">
+        <div class="brand-lockup"><span class="seal-mark light">殺</span><span><strong>校园杀</strong><small>CAMPUS CLASH · v3.0.0 build 47</small></span></div>
+        <p>以宣纸、墨绿与暗金重构一将成名的桌游仪式感，落在粉笔与课桌之间。非官方同人、校园学习交流、非商业项目。</p>
+      </div>
+      <div class="footer-cols">
+        <div><h5>游戏</h5><a href="about.html">游戏介绍</a><a href="modes.html">玩法模式</a><a href="codex.html">武将/学伴图鉴</a><a href="download.html">下载中心</a></div>
+        <div><h5>资讯</h5><a href="news.html">新闻公告</a><a href="news.html?cat=更新">更新日志</a><a href="media.html">媒体中心</a><a href="community.html">社区赛事</a></div>
+        <div><h5>支持</h5><a href="faq.html">新手引导 / FAQ</a><a href="opensource.html#contact">联系反馈</a><a href="media.html#video">启动登录页</a><a href="media.html#video">墨阵纸墨大厅</a></div>
+        <div><h5>开源与法务</h5><a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a><a href="opensource.html#disclaimer">免责声明</a><a href="opensource.html#licenses">许可清单</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 校园杀同人制作组 · 版本 v3.0.0 build 47 · 构建日期 2026-12-26 · 客户端资源包 222 MB / APK 185 MiB<br>
+        本网站与游卡桌游《三国杀》官方及一将成名版权方无关；非商业、仅供学习交流与校园娱乐。</div>
+      <div class="legal-entry">
+        <a href="opensource.html#opensource">开源声明</a><a href="opensource.html#credits">鸣谢名单</a>
+        <a href="opensource.html#disclaimer">免责声明</a><a href="news.html?cat=更新">更新日志</a>
+        <a href="opensource.html#contact">联系反馈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
