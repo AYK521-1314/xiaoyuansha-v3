@@ -120,7 +120,7 @@
               <p>${esc(s.desc)}</p><small>台词：「${esc(s.voice)}」</small></div>`).join('')}
               <p style="font-size:13px"><b>获取方式：</b>${esc(c.unlock)}</p>
               <p style="font-size:13px"><b>阵亡台词：</b>「${esc(c.die)}」</p>
-              <p style="font-size:12px;color:var(--ink-3);margin-top:16px">术语说明：学伴 = 对局出战角色（内容圣经 v4）。立绘与本领数据来自客户端 companion_data.js。</p>
+              <p style="font-size:12px;color:var(--ink-3);margin-top:16px">术语说明：学伴 = 对局出战角色（内容圣经 v6）。立绘与本领数据来自客户端 companion_data.js。</p>
             </div></div>`);
         };
         el.addEventListener('click', show);
@@ -139,19 +139,19 @@
   }
   const spiritGrid = $('#spirit-grid');
   if (spiritGrid && D.spirits) {
-    spiritGrid.innerHTML = D.spirits.slice(0, 12).map(s => `
+    spiritGrid.innerHTML = D.spirits.map(s => `
       <article class="codex-card reveal in" data-sp="${esc(s.id)}" tabindex="0">
         <div class="pic"><img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy">
           <span class="qual legend">${esc(s.rank)} · ${esc(s.num)}</span></div>
-        <div class="meta"><strong>${esc(s.name)}</strong><small>${esc(s.role)}</small>
+        <div class="meta"><strong>${esc(s.name)}</strong><small>${esc(s.sid)} · ${esc(s.proto)} · ${esc(s.role)}</small>
           <div class="skills">${s.skills.map(k => `<b>${esc(k.name)}</b>`).join('')}</div></div>
       </article>`).join('');
     $$('.codex-card', spiritGrid).forEach(el => el.addEventListener('click', () => {
       const s = D.spirits.find(x => x.id === el.dataset.sp); if (!s) return;
-      openModal(`<h3>${esc(s.name)}</h3><div class="modal-sub">学灵 ${esc(s.num)} · ${esc(s.rank)} 级 · ${esc(s.role)} · 原型：${esc(s.proto)}</div>
+      openModal(`<h3>${esc(s.name)}</h3><div class="modal-sub">学灵 ${esc(s.sid)} · ${esc(s.num)} · ${esc(s.rank)} 级 · ${esc(s.role)} · 原型：${esc(s.proto)}</div>
         <div class="modal-detail"><img src="${esc(s.img)}" alt="${esc(s.name)}" style="aspect-ratio:1">
         <div>${s.skills.map(k => `<div class="skill"><b>〖${esc(k.name)}〗</b> <small>强度 ${esc(k.value)}</small><p>学灵天赋 / 助战能力，作用于家园产出与 PVE 辅助。</p></div>`).join('')}
-        <p style="font-size:13px;color:var(--ink-2)">按《内容圣经 v4》：学灵对应将灵养成体系，天赋仅 PVE / 家园产出生效，不进入 PVP，不影响竞技平衡。</p>
+        <p style="font-size:13px;color:var(--ink-2)">按《内容圣经 v6》：每只学灵都有名字与分类，展示 id 以 sp_ 为前缀；天赋仅 PVE / 家园产出生效，不进入 PVP，不影响竞技平衡。</p>
         </div></div>`);
     }));
   }
@@ -265,10 +265,10 @@
   if (dlRoot && D.downloads) {
     const primary = D.downloads[0], full = D.downloads[1];
     $('#dl-primary').innerHTML = `<div class="dl-pkg"><div><b>${esc(primary.name)}</b><small>${esc(primary.note)} · ${esc(primary.size)}</small></div>
-      <a class="btn btn-gold btn-sm" href="${esc(primary.url)}" download>下载 APK</a></div>
+      <a class="btn btn-gold btn-sm" href="${esc(primary.url)}" download>下载安卓 APP</a></div>
       <div class="dl-pkg"><div><b>${esc(full.name)}</b><small>${esc(full.note)} · ${esc(full.size)}</small></div>
       <a class="btn btn-on-dark btn-sm" href="${esc(full.url)}" download>下载完整包</a></div>
-      <div class="hash-box"><label>Android APK · 校验码（下载后请核对）</label>
+      <div class="hash-box"><label>安卓 APP · 校验码（下载后请核对）</label>
         <code>MD5　${esc(primary.md5)}</code><code>SHA256　${esc(primary.sha256)}</code>
         <button data-copy="${esc(primary.sha256)}">复制 SHA256</button></div>
       <div class="hash-box"><label>完整客户端 ZIP · 校验码</label>
@@ -297,7 +297,7 @@
   /* ---------- 榜单 ---------- */
   const rankRoot = $('#rank-table');
   if (rankRoot && D.ranks) {
-    rankRoot.innerHTML = `<thead><tr><th>名次</th><th>名帖</th><th>院系 / 社团</th><th>学阶</th><th>将星积分</th></tr></thead><tbody>` +
+    rankRoot.innerHTML = `<thead><tr><th>名次</th><th>名帖</th><th>院系 / 社团</th><th>学阶</th><th>三优积分</th></tr></thead><tbody>` +
       D.ranks.map(r => `<tr><td><span class="pos ${r.rank <= 3 ? 'top' : ''}">${String(r.rank).padStart(2, '0')}</span></td>
         <td><b>${esc(r.name)}</b></td><td>${esc(r.school)}</td><td>${esc(r.title)}</td><td>${r.score.toLocaleString('zh-CN')}</td></tr>`).join('') + '</tbody>';
   }

@@ -1,18 +1,19 @@
 /* 校园杀官网真实数据 · 与客户端同源 */
-window.SITE_DATA={
- "version": "v3.0.0 · build 47",
+window.SITE_DATA =
+{
+ "version": "v3.0.0 · build 48",
  "buildDate": "2026-12-26",
- "packageSize": "222 MB（解压完整包） / 185 MiB（Android APK）",
+ "packageSize": "222 MB（解压完整包） / 184.5 MiB（安卓 APP）",
  "downloads": [
   {
    "id": "apk",
-   "name": "校园杀 Android 安装包",
-   "file": "校园杀-v3.0.0-build47-UI优化候选.apk",
-   "size": "185 MiB",
-   "sha256": "71de849ad7eb8995b724c4559b2b52f2bd7bab5915a750f6fbf600ac15ac0f51",
-   "md5": "024ec09e21a7055e77499f24457377eb",
-   "url": "https://github.com/AYK521-1314/xiaoyuansha-v3/releases/download/v3.0.0/campus-clash-v3.0.0-build47.apk",
-   "note": "build 47 UI 优化候选 · Android 8.0+ · 签名候选包"
+   "name": "校园杀 安卓 APP（客户端转制安装包）",
+   "file": "校园杀-v3.0.0-b48-安卓APP.apk",
+   "size": "184.5 MiB",
+   "sha256": "b6c547af2d436326a462be11844e063b16072ad9bdca0d64d1bebe8de66144dc",
+   "md5": "8246c048dd205b2d20e1acc65fe95f7f",
+   "url": "downloads/campus-clash-v3.0.0-b48-android.apk",
+   "note": "build 48 · Android 8.0+ · 内置启动屏/本机一键登录/纸墨大厅/牌桌 · 调试签名内测包"
   },
   {
    "id": "full",
@@ -21,34 +22,24 @@ window.SITE_DATA={
    "size": "176 MiB（解压 222 MB）",
    "sha256": "3e5ff847e9e7dd35351489ba650fb63919c2c81cd9850ef6b3dd877d447c0404",
    "md5": "1595b219067d547b82f4078044c87ca8",
-   "url": "https://github.com/AYK521-1314/xiaoyuansha-v3/releases/download/v3.0.0/campus-clash-v3.0.0-full-client.zip",
-   "note": "含网页客户端、启动登录页、墨阵大厅、学伴立绘与音频资源"
-  },
-  {
-   "id": "aab",
-   "name": "Android App Bundle（渠道构建）",
-   "file": "校园杀-v3.0.0-build47-UI优化候选.aab",
-   "size": "180 MiB",
-   "sha256": "5851caaa69e766be16e650b9ccb77f5301cf3f7fbde2a4327ee48859428351cb",
-   "md5": "—",
-   "url": "https://github.com/AYK521-1314/xiaoyuansha-v3/releases/download/v3.0.0/campus-clash-v3.0.0-build47.aab",
-   "note": "供应用商店/渠道签名分发，普通玩家请下载 APK"
+   "url": "downloads/校园杀-v3.0.0-完整客户端.zip",
+   "note": "含网页客户端、启动登录页、纸墨大厅、学伴立绘与音频资源"
   }
  ],
  "companions": [
   {
    "id": "guanyu",
-   "name": "武道社长·秦武",
+   "name": "武道社长·秦越",
    "duty": "武道社长",
    "quality": "稀有",
    "q": "rare",
    "seg": "新生学段",
    "skills": [
     {
-     "name": "武艺",
+     "name": "以武会友",
      "type": "主动技",
      "desc": "你可以将一张暖色牌当做〖攻击〗使用或打出。",
-     "voice": "武道社秦武，前来讨教！"
+     "voice": "武道社秦越，前来讨教！"
     }
    ],
    "tag": "入学试炼",
@@ -58,17 +49,17 @@ window.SITE_DATA={
   },
   {
    "id": "zhangfei",
-   "name": "篮球社长·郝勇",
+   "name": "篮球社长·郝子昂",
    "duty": "篮球社长",
    "quality": "稀有",
    "q": "rare",
    "seg": "新生学段",
    "skills": [
     {
-     "name": "连击",
+     "name": "快攻上篮",
      "type": "主动技",
      "desc": "锁定技，出牌阶段，你使用〖攻击〗没有数量限制。",
-     "voice": "篮球社郝勇，运球突破！"
+     "voice": "篮球社郝子昂，运球突破！"
     }
    ],
    "tag": "入学试炼",
@@ -78,17 +69,17 @@ window.SITE_DATA={
   },
   {
    "id": "zhaoyun",
-   "name": "学生会长·林胜",
+   "name": "学生会长·林亦然",
    "duty": "学生会长",
    "quality": "稀有",
    "q": "rare",
    "seg": "新生学段",
    "skills": [
     {
-     "name": "应变",
+     "name": "临时动议",
      "type": "主动技",
      "desc": "你可以将〖攻击〗当做〖闪避〗，或将〖闪避〗当做〖攻击〗使用或打出。",
-     "voice": "（台词待补）"
+     "voice": "临时动议，先插个队！"
     }
    ],
    "tag": "入学试炼",
@@ -98,20 +89,20 @@ window.SITE_DATA={
   },
   {
    "id": "machao",
-   "name": "田径队长·骆风",
+   "name": "田径队长·骆时行",
    "duty": "田径队长",
    "quality": "稀有",
    "q": "rare",
    "seg": "新生学段",
    "skills": [
     {
-     "name": "明理",
+     "name": "耐力分配",
      "type": "主动技",
      "desc": "锁定技，你计算与其他角色的距离时-1。",
-     "voice": "（台词待补）"
+     "voice": "配速稳住，别掉队！"
     },
     {
-     "name": "弘毅",
+     "name": "冲刺配速",
      "type": "主动技",
      "desc": "当你使用〖攻击〗指定目标后，你可以进行裁定。若结果为暖色，则此〖攻击〗不可被闪避。",
      "voice": "全速冲刺！"
@@ -124,14 +115,14 @@ window.SITE_DATA={
   },
   {
    "id": "huangzhong",
-   "name": "射箭社长·程远",
+   "name": "射箭社长·程亦舟",
    "duty": "射箭社长",
    "quality": "稀有",
    "q": "rare",
    "seg": "新生学段",
    "skills": [
     {
-     "name": "烈弓",
+     "name": "靶场瞄准",
      "type": "主动技",
      "desc": "当你使用〖攻击〗时，若目标的手牌数大于等于你的体力值，或小于等于你的攻击范围，你可令此〖攻击〗不能被响应。",
      "voice": "十环命中！"
@@ -196,7 +187,7 @@ window.SITE_DATA={
   },
   {
    "id": "xiahoudun",
-   "name": "体育委员·夏侯壮",
+   "name": "体育委员·夏知远",
    "duty": "体育委员",
    "quality": "稀有",
    "q": "rare",
@@ -216,7 +207,7 @@ window.SITE_DATA={
   },
   {
    "id": "zhangliao",
-   "name": "疾风队长·张锐",
+   "name": "疾风队长·张予行",
    "duty": "疾风队长",
    "quality": "稀有",
    "q": "rare",
@@ -236,7 +227,7 @@ window.SITE_DATA={
   },
   {
    "id": "xuzhu",
-   "name": "纪律委员·许铁面",
+   "name": "纪律委员·许一诺",
    "duty": "纪律委员",
    "quality": "稀有",
    "q": "rare",
@@ -256,7 +247,7 @@ window.SITE_DATA={
   },
   {
    "id": "guojia",
-   "name": "谋略学神·郭奇才",
+   "name": "谋略学神·郭思远",
    "duty": "谋略学神",
    "quality": "稀有",
    "q": "rare",
@@ -282,7 +273,7 @@ window.SITE_DATA={
   },
   {
    "id": "sunquan",
-   "name": "学生会顾问·孙明",
+   "name": "学生会顾问·孙予怀",
    "duty": "学生会顾问",
    "quality": "稀有",
    "q": "rare",
@@ -308,7 +299,7 @@ window.SITE_DATA={
   },
   {
    "id": "ganning",
-   "name": "游侠校草·甘风",
+   "name": "游侠校草·甘行舟",
    "duty": "游侠校草",
    "quality": "稀有",
    "q": "rare",
@@ -328,7 +319,7 @@ window.SITE_DATA={
   },
   {
    "id": "lvmeng",
-   "name": "图书委员·吕书虫",
+   "name": "图书委员·吕知书",
    "duty": "图书委员",
    "quality": "稀有",
    "q": "rare",
@@ -348,14 +339,14 @@ window.SITE_DATA={
   },
   {
    "id": "huanggai",
-   "name": "后勤主任·黄劳模",
+   "name": "后勤主任·黄知味",
    "duty": "后勤主任",
    "quality": "普通",
    "q": "normal",
    "seg": "骨干学段",
    "skills": [
     {
-     "name": "审问",
+     "name": "后厨出力",
      "type": "主动技",
      "desc": "出牌阶段，你可以失去1点体力，然后摸两张牌。",
      "voice": "请加练吧，社长！"
@@ -368,7 +359,7 @@ window.SITE_DATA={
   },
   {
    "id": "huatuo",
-   "name": "校医·华神医",
+   "name": "校医·华清和",
    "duty": "校医",
    "quality": "普通",
    "q": "normal",
@@ -394,7 +385,7 @@ window.SITE_DATA={
   },
   {
    "id": "zhenji",
-   "name": "文学社长·甄洛",
+   "name": "文学社长·甄若溪",
    "duty": "文学社长",
    "quality": "稀有",
    "q": "rare",
@@ -420,20 +411,20 @@ window.SITE_DATA={
   },
   {
    "id": "zhugeliang",
-   "name": "学习委员·诸葛明",
+   "name": "学习委员·沈知遥",
    "duty": "学习委员",
    "quality": "稀有",
    "q": "rare",
    "seg": "骨干学段",
    "skills": [
     {
-     "name": "新风",
+     "name": "晨读发言",
      "type": "主动技",
      "desc": "准备阶段，你可以观看牌堆顶的X张牌，并将其以任意顺序置于牌堆顶或牌堆底。（X为存活角色数且至多为5）",
-     "voice": "观今夜月考，知明日排名。"
+     "voice": "先把今天的题讲完。"
     },
     {
-     "name": "弘毅",
+     "name": "静心自习",
      "type": "锁定技",
      "desc": "锁定技，当你没有手牌时，你不能成为〖攻击〗或〖学业对决〗的目标。",
      "voice": "（台词待补）"
@@ -446,7 +437,7 @@ window.SITE_DATA={
   },
   {
    "id": "huangyueying",
-   "name": "科技社长·黄巧匠",
+   "name": "科技社长·黄思齐",
    "duty": "科技社长",
    "quality": "稀有",
    "q": "rare",
@@ -472,20 +463,20 @@ window.SITE_DATA={
   },
   {
    "id": "zhouyu",
-   "name": "音乐社长·周律",
+   "name": "音乐社长·周予安",
    "duty": "音乐社长",
    "quality": "稀有",
    "q": "rare",
    "seg": "骨干学段",
    "skills": [
     {
-     "name": "公正",
+     "name": "合唱排练",
      "type": "主动技",
      "desc": "摸牌阶段，你可以多摸一张牌。",
      "voice": "哈哈哈哈！"
     },
     {
-     "name": "惠心",
+     "name": "声部校准",
      "type": "主动技",
      "desc": "出牌阶段限一次。你可以令一名角色选择一种花色，然后其获得你的一张手牌。若其以此法选择的花色与其得到的牌花色不同，则你对其造成1点伤害。",
      "voice": "痛苦吧，在卷与题的题海中！"
@@ -494,18 +485,18 @@ window.SITE_DATA={
    "tag": "常驻",
    "unlock": "招生招募 / 学阶成长解锁",
    "im": "assets/img/char/cc_fine_zhouyu.jpg",
-   "die": "既生周律，何生诸葛明……"
+   "die": "同台三年，既生予安，何生知遥……"
   },
   {
    "id": "luxun",
-   "name": "辩论队长·陆儒",
+   "name": "辩论队长·陆知行",
    "duty": "辩论队长",
    "quality": "稀有",
    "q": "rare",
    "seg": "骨干学段",
    "skills": [
     {
-     "name": "弘毅",
+     "name": "辩论定式",
      "type": "主动技",
      "desc": "锁定技，你不能成为〖顺走文具〗和〖沉迷游戏〗的目标。",
      "voice": "学霸自律，不为贪玩误学之事。"
@@ -524,7 +515,7 @@ window.SITE_DATA={
   },
   {
    "id": "daqiao",
-   "name": "文艺社长·乔婉",
+   "name": "文艺社长·乔予晴",
    "duty": "文艺社长",
    "quality": "普通",
    "q": "normal",
@@ -550,7 +541,7 @@ window.SITE_DATA={
   },
   {
    "id": "sunshangxiang",
-   "name": "辩论副队·孙菱",
+   "name": "辩论副队·孙知夏",
    "duty": "辩论副队",
    "quality": "普通",
    "q": "normal",
@@ -576,7 +567,7 @@ window.SITE_DATA={
   },
   {
    "id": "lvbu",
-   "name": "无双校霸·吕强",
+   "name": "无双校霸·吕子谦",
    "duty": "无双校霸",
    "quality": "普通",
    "q": "normal",
@@ -596,7 +587,7 @@ window.SITE_DATA={
   },
   {
    "id": "diaochan",
-   "name": "文艺委员·任婵",
+   "name": "文艺委员·任思瑶",
    "duty": "文艺委员",
    "quality": "普通",
    "q": "normal",
@@ -622,7 +613,7 @@ window.SITE_DATA={
   },
   {
    "id": "menghuo",
-   "name": "校卫队长·孟虎",
+   "name": "校卫队长·孟行之",
    "duty": "校卫队长",
    "quality": "传说",
    "q": "legend",
@@ -648,7 +639,7 @@ window.SITE_DATA={
   },
   {
    "id": "zhurong",
-   "name": "舞蹈社长·祝娜",
+   "name": "舞蹈社长·祝予宁",
    "duty": "舞蹈社长",
    "quality": "传说",
    "q": "legend",
@@ -674,14 +665,14 @@ window.SITE_DATA={
   },
   {
    "id": "sunjian",
-   "name": "校友会长·孙拓",
+   "name": "校友会长·孙望舒",
    "duty": "校友会长",
    "quality": "传说",
    "q": "legend",
    "seg": "荣誉学段",
    "skills": [
     {
-     "name": "英魂",
+     "name": "薪火相传",
      "type": "主动技",
      "desc": "准备阶段开始时，你可令一名其他角色执行一项：摸X张牌，然后弃置一张牌；或摸一张牌，然后弃置X张牌（X为你已损失的体力值）。",
      "voice": "不揪出这三个迟到者，则吾死不瞑目！"
@@ -694,7 +685,7 @@ window.SITE_DATA={
   },
   {
    "id": "jiangwei",
-   "name": "接力队长·姜远",
+   "name": "接力队长·姜知远",
    "duty": "接力队长",
    "quality": "传说",
    "q": "legend",
@@ -709,7 +700,7 @@ window.SITE_DATA={
     {
      "name": "笃志",
      "type": "觉醒技",
-     "desc": "觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，并获得技能〖观星〗。",
+     "desc": "觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，并获得技能〖晨读发言〗。",
      "voice": "老师之志，学长之托，不可忘也！"
     }
    ],
@@ -722,8 +713,9 @@ window.SITE_DATA={
  "spirits": [
   {
    "id": "qin",
+   "sid": "sp_qin",
    "num": "S01",
-   "name": "音乐教室·钢琴",
+   "name": "小琴",
    "proto": "钢琴",
    "rank": "S",
    "q": 4,
@@ -744,8 +736,9 @@ window.SITE_DATA={
   },
   {
    "id": "whistle",
+   "sid": "sp_whistle",
    "num": "S02",
-   "name": "军训教官·哨子",
+   "name": "哨哨",
    "proto": "哨子",
    "rank": "S",
    "q": 4,
@@ -766,8 +759,9 @@ window.SITE_DATA={
   },
   {
    "id": "torch",
+   "sid": "sp_torch",
    "num": "S03",
-   "name": "宿管·手电",
+   "name": "光光",
    "proto": "手电",
    "rank": "S",
    "q": 4,
@@ -788,8 +782,9 @@ window.SITE_DATA={
   },
   {
    "id": "ladle",
+   "sid": "sp_ladle",
    "num": "S04",
-   "name": "食堂·大勺",
+   "name": "勺勺",
    "proto": "大勺",
    "rank": "S",
    "q": 4,
@@ -810,8 +805,9 @@ window.SITE_DATA={
   },
   {
    "id": "badge",
+   "sid": "sp_badge",
    "num": "S05",
-   "name": "学生会长·徽章",
+   "name": "徽徽",
    "proto": "校徽",
    "rank": "S",
    "q": 4,
@@ -832,8 +828,9 @@ window.SITE_DATA={
   },
   {
    "id": "pom",
+   "sid": "sp_pom",
    "num": "S06",
-   "name": "啦啦队·花球",
+   "name": "花花",
    "proto": "花球",
    "rank": "S",
    "q": 4,
@@ -854,8 +851,9 @@ window.SITE_DATA={
   },
   {
    "id": "solver",
+   "sid": "sp_solver",
    "num": "S07",
-   "name": "奥赛班·解题王",
+   "name": "小解",
    "proto": "竞赛班",
    "rank": "S",
    "q": 4,
@@ -876,8 +874,9 @@ window.SITE_DATA={
   },
   {
    "id": "redpen",
+   "sid": "sp_redpen",
    "num": "S08",
-   "name": "教务主任·红笔",
+   "name": "红笔先生",
    "proto": "红笔",
    "rank": "S",
    "q": 4,
@@ -898,8 +897,9 @@ window.SITE_DATA={
   },
   {
    "id": "jersey",
+   "sid": "sp_jersey",
    "num": "S09",
-   "name": "校队·10号",
+   "name": "小十",
    "proto": "球衣",
    "rank": "S",
    "q": 4,
@@ -920,8 +920,9 @@ window.SITE_DATA={
   },
   {
    "id": "scissors",
+   "sid": "sp_scissors",
    "num": "S10",
-   "name": "理发社·飞剪",
+   "name": "剪剪",
    "proto": "剪刀",
    "rank": "S",
    "q": 4,
@@ -942,8 +943,9 @@ window.SITE_DATA={
   },
   {
    "id": "cap",
+   "sid": "sp_cap",
    "num": "S11",
-   "name": "学士之灵·拨穗",
+   "name": "穗穗",
    "proto": "学士帽",
    "rank": "S",
    "q": 4,
@@ -964,8 +966,9 @@ window.SITE_DATA={
   },
   {
    "id": "shu",
+   "sid": "sp_shu",
    "num": "S12",
-   "name": "书法社·墨白",
+   "name": "墨白",
    "proto": "书法社",
    "rank": "S",
    "q": 4,
@@ -986,8 +989,9 @@ window.SITE_DATA={
   },
   {
    "id": "gu",
+   "sid": "sp_gu",
    "num": "S13",
-   "name": "鼓号队·雷音",
+   "name": "雷音",
    "proto": "鼓号队",
    "rank": "S",
    "q": 4,
@@ -1008,8 +1012,9 @@ window.SITE_DATA={
   },
   {
    "id": "yin",
+   "sid": "sp_yin",
    "num": "S14",
-   "name": "校印·朱砂",
+   "name": "朱砂",
    "proto": "校印",
    "rank": "S",
    "q": 4,
@@ -1030,8 +1035,9 @@ window.SITE_DATA={
   },
   {
    "id": "cat",
+   "sid": "sp_cat",
    "num": "S15",
-   "name": "校猫·橘座",
+   "name": "橘座",
    "proto": "校园猫",
    "rank": "S",
    "q": 4,
@@ -1052,8 +1058,9 @@ window.SITE_DATA={
   },
   {
    "id": "qi",
+   "sid": "sp_qi",
    "num": "A01",
-   "name": "棋社·星罗",
+   "name": "星罗",
    "proto": "象棋社",
    "rank": "A",
    "q": 3,
@@ -1071,6 +1078,742 @@ window.SITE_DATA={
      "value": 3
     }
    ]
+  },
+  {
+   "id": "sha",
+   "sid": "sp_sha",
+   "num": "A02",
+   "name": "寸阴",
+   "proto": "校钟",
+   "rank": "A",
+   "q": 3,
+   "role": "干扰 / 连击",
+   "img": "assets/img/spirit/sp_sha.webp",
+   "skills": [
+    {
+     "name": "钟声回响",
+     "type": "ctl",
+     "value": 3
+    },
+    {
+     "name": "寸阴必争",
+     "type": "combo",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "deng",
+   "sid": "sp_deng",
+   "num": "A03",
+   "name": "长明",
+   "proto": "晚自习室",
+   "rank": "A",
+   "q": 3,
+   "role": "检索 / 恢复",
+   "img": "assets/img/spirit/sp_deng.webp",
+   "skills": [
+    {
+     "name": "长明灯暖",
+     "type": "draw",
+     "value": 3
+    },
+    {
+     "name": "留灯等人",
+     "type": "heal",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "star",
+   "sid": "sp_star",
+   "num": "A04",
+   "name": "小星",
+   "proto": "台灯",
+   "rank": "A",
+   "q": 3,
+   "role": "强攻 / 护身",
+   "img": "assets/img/spirit/sp_star.webp",
+   "skills": [
+    {
+     "name": "星火燎原",
+     "type": "atk",
+     "value": 3
+    },
+    {
+     "name": "灯下护航",
+     "type": "def",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "jian",
+   "sid": "sp_jian",
+   "num": "A05",
+   "name": "青锋",
+   "proto": "击剑社",
+   "rank": "A",
+   "q": 3,
+   "role": "强攻 / 护身",
+   "img": "assets/img/spirit/sp_jian.webp",
+   "skills": [
+    {
+     "name": "亮剑一击",
+     "type": "atk",
+     "value": 3
+    },
+    {
+     "name": "亮剑护身",
+     "type": "def",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "choir",
+   "sid": "sp_choir",
+   "num": "A06",
+   "name": "和声",
+   "proto": "合唱团",
+   "rank": "A",
+   "q": 3,
+   "role": "干扰 / 恢复",
+   "img": "assets/img/spirit/sp_choir.webp",
+   "skills": [
+    {
+     "name": "高音破防",
+     "type": "ctl",
+     "value": 3
+    },
+    {
+     "name": "和声柱",
+     "type": "heal",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "astro",
+   "sid": "sp_astro",
+   "num": "A07",
+   "name": "望星",
+   "proto": "天文社",
+   "rank": "A",
+   "q": 3,
+   "role": "检索 / 控制",
+   "img": "assets/img/spirit/sp_astro.webp",
+   "skills": [
+    {
+     "name": "流星许愿",
+     "type": "draw",
+     "value": 3
+    },
+    {
+     "name": "星图推演",
+     "type": "ctl",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "paper",
+   "sid": "sp_paper",
+   "num": "A08",
+   "name": "铅字",
+   "proto": "校报",
+   "rank": "A",
+   "q": 3,
+   "role": "检索 / 强攻",
+   "img": "assets/img/spirit/sp_paper.webp",
+   "skills": [
+    {
+     "name": "铅字印刷",
+     "type": "draw",
+     "value": 3
+    },
+    {
+     "name": "头版头条",
+     "type": "atk",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "debate",
+   "sid": "sp_debate",
+   "num": "A09",
+   "name": "舌剑",
+   "proto": "辩论社",
+   "rank": "A",
+   "q": 3,
+   "role": "干扰 / 控制",
+   "img": "assets/img/spirit/sp_debate.webp",
+   "skills": [
+    {
+     "name": "舌战连珠",
+     "type": "ctl",
+     "value": 3
+    },
+    {
+     "name": "离间反问",
+     "type": "ctl",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "tube",
+   "sid": "sp_tube",
+   "num": "A10",
+   "name": "小试",
+   "proto": "实验社",
+   "rank": "A",
+   "q": 3,
+   "role": "强攻 / 群攻",
+   "img": "assets/img/spirit/sp_tube.webp",
+   "skills": [
+    {
+     "name": "试管沸腾",
+     "type": "atk",
+     "value": 3
+    },
+    {
+     "name": "爆燃实验",
+     "type": "aoe",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "hoop",
+   "sid": "sp_hoop",
+   "num": "A11",
+   "name": "板板",
+   "proto": "篮球社",
+   "rank": "A",
+   "q": 3,
+   "role": "强攻 / 觉醒",
+   "img": "assets/img/spirit/sp_hoop.webp",
+   "skills": [
+    {
+     "name": "篮板暴扣",
+     "type": "atk",
+     "value": 3
+    },
+    {
+     "name": "压哨觉醒",
+     "type": "awake",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "sprint",
+   "sid": "sp_sprint",
+   "num": "A12",
+   "name": "疾风",
+   "proto": "田径社",
+   "rank": "A",
+   "q": 3,
+   "role": "连击 / 强攻",
+   "img": "assets/img/spirit/sp_sprint.webp",
+   "skills": [
+    {
+     "name": "百米冲刺",
+     "type": "combo",
+     "value": 3
+    },
+    {
+     "name": "抢跑压制",
+     "type": "atk",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "shutter",
+   "sid": "sp_shutter",
+   "num": "A13",
+   "name": "咔咔",
+   "proto": "摄影社",
+   "rank": "A",
+   "q": 3,
+   "role": "干扰 / 护身",
+   "img": "assets/img/spirit/sp_shutter.webp",
+   "skills": [
+    {
+     "name": "快门定格",
+     "type": "ctl",
+     "value": 3
+    },
+    {
+     "name": "镜头转移",
+     "type": "def",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "medic",
+   "sid": "sp_medic",
+   "num": "A14",
+   "name": "白鸽",
+   "proto": "校医室",
+   "rank": "A",
+   "q": 3,
+   "role": "恢复 / 鼓舞",
+   "img": "assets/img/spirit/sp_medic.webp",
+   "skills": [
+    {
+     "name": "校医包扎",
+     "type": "heal",
+     "value": 3
+    },
+    {
+     "name": "病假条",
+     "type": "buff",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "index",
+   "sid": "sp_index",
+   "num": "A15",
+   "name": "阿索",
+   "proto": "图书馆",
+   "rank": "A",
+   "q": 3,
+   "role": "检索 / 过牌",
+   "img": "assets/img/spirit/sp_index.webp",
+   "skills": [
+    {
+     "name": "索引检索",
+     "type": "draw",
+     "value": 3
+    },
+    {
+     "name": "借阅登记",
+     "type": "draw",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "sid": "sp_sleeve",
+   "num": "A16",
+   "name": "红袖",
+   "proto": "志愿者社",
+   "rank": "A",
+   "q": 3,
+   "role": "护身 / 恢复",
+   "img": "assets/img/spirit/sp_sleeve.webp",
+   "skills": [
+    {
+     "name": "值周站岗",
+     "type": "def",
+     "value": 3
+    },
+    {
+     "name": "再起一岗",
+     "type": "heal",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "workbook",
+   "sid": "sp_workbook",
+   "num": "B01",
+   "name": "叠叠",
+   "proto": "作业本",
+   "rank": "B",
+   "q": 2,
+   "role": "护身 / 恢复",
+   "img": "assets/img/spirit/sp_workbook.webp",
+   "skills": [
+    {
+     "name": "本子护盾",
+     "type": "def",
+     "value": 2
+    },
+    {
+     "name": "加页作业",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "eraser2",
+   "sid": "sp_eraser2",
+   "num": "B02",
+   "name": "灰灰",
+   "proto": "黑板擦",
+   "rank": "B",
+   "q": 2,
+   "role": "群攻 / 干扰",
+   "img": "assets/img/spirit/sp_eraser2.webp",
+   "skills": [
+    {
+     "name": "粉尘迷雾",
+     "type": "aoe",
+     "value": 2
+    },
+    {
+     "name": "擦掉重点",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "speaker",
+   "sid": "sp_speaker",
+   "num": "B03",
+   "name": "小广",
+   "proto": "校园广播",
+   "rank": "B",
+   "q": 2,
+   "role": "鼓舞 / 强攻",
+   "img": "assets/img/spirit/sp_speaker.webp",
+   "skills": [
+    {
+     "name": "眼保健操",
+     "type": "buff",
+     "value": 2
+    },
+    {
+     "name": "全校通知",
+     "type": "atk",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "suan",
+   "sid": "sp_suan",
+   "num": "B04",
+   "name": "金珠",
+   "proto": "计算器",
+   "rank": "B",
+   "q": 2,
+   "role": "检索 / 干扰",
+   "img": "assets/img/spirit/sp_suan.webp",
+   "skills": [
+    {
+     "name": "金珠记账",
+     "type": "draw",
+     "value": 2
+    },
+    {
+     "name": "一键归零",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "he",
+   "sid": "sp_he",
+   "num": "B05",
+   "name": "千羽",
+   "proto": "纸鹤",
+   "rank": "B",
+   "q": 2,
+   "role": "连击 / 鼓舞",
+   "img": "assets/img/spirit/sp_he.webp",
+   "skills": [
+    {
+     "name": "千羽疾书",
+     "type": "combo",
+     "value": 2
+    },
+    {
+     "name": "千纸成翼",
+     "type": "buff",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "ink",
+   "sid": "sp_ink",
+   "num": "B06",
+   "name": "黑黑",
+   "proto": "墨水",
+   "rank": "B",
+   "q": 2,
+   "role": "干扰 / 强攻",
+   "img": "assets/img/spirit/sp_ink.webp",
+   "skills": [
+    {
+     "name": "墨染封笔",
+     "type": "ctl",
+     "value": 2
+    },
+    {
+     "name": "浓墨重彩",
+     "type": "atk",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "hua",
+   "sid": "sp_hua",
+   "num": "B07",
+   "name": "丹青",
+   "proto": "美术社",
+   "rank": "B",
+   "q": 2,
+   "role": "鼓舞 / 干扰",
+   "img": "assets/img/spirit/sp_hua.webp",
+   "skills": [
+    {
+     "name": "妙笔生花",
+     "type": "buff",
+     "value": 2
+    },
+    {
+     "name": "丹青障目",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "rubber",
+   "sid": "sp_rubber",
+   "num": "C01",
+   "name": "小擦",
+   "proto": "橡皮擦",
+   "rank": "C",
+   "q": 1,
+   "role": "干扰 / 连击",
+   "img": "assets/img/spirit/sp_rubber.webp",
+   "skills": [
+    {
+     "name": "擦除笔误",
+     "type": "ctl",
+     "value": 2
+    },
+    {
+     "name": "越擦越小",
+     "type": "combo",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "duty",
+   "sid": "sp_duty",
+   "num": "C02",
+   "name": "小值",
+   "proto": "值日牌",
+   "rank": "C",
+   "q": 1,
+   "role": "干扰 / 鼓舞",
+   "img": "assets/img/spirit/sp_duty.webp",
+   "skills": [
+    {
+     "name": "值日督查",
+     "type": "ctl",
+     "value": 2
+    },
+    {
+     "name": "扣分警告",
+     "type": "buff",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "bell",
+   "sid": "sp_bell",
+   "num": "C03",
+   "name": "叮当",
+   "proto": "电铃",
+   "rank": "C",
+   "q": 1,
+   "role": "群攻 / 连击",
+   "img": "assets/img/spirit/sp_bell.webp",
+   "skills": [
+    {
+     "name": "铃响集合",
+     "type": "aoe",
+     "value": 2
+    },
+    {
+     "name": "下课铃响",
+     "type": "combo",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "sid": "sp_card",
+   "num": "C04",
+   "name": "小饭",
+   "proto": "饭卡",
+   "rank": "C",
+   "q": 1,
+   "role": "检索 / 干扰",
+   "img": "assets/img/spirit/sp_card.webp",
+   "skills": [
+    {
+     "name": "余额提醒",
+     "type": "draw",
+     "value": 2
+    },
+    {
+     "name": "余额不足",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "cha",
+   "sid": "sp_cha",
+   "num": "C05",
+   "name": "暖暖",
+   "proto": "保温杯",
+   "rank": "C",
+   "q": 1,
+   "role": "恢复 / 护身",
+   "img": "assets/img/spirit/sp_cha.webp",
+   "skills": [
+    {
+     "name": "一盏热茶",
+     "type": "heal",
+     "value": 2
+    },
+    {
+     "name": "杯盖护心",
+     "type": "def",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "timetable",
+   "sid": "sp_timetable",
+   "num": "C06",
+   "name": "小课",
+   "proto": "课程表",
+   "rank": "C",
+   "q": 1,
+   "role": "检索 / 干扰",
+   "img": "assets/img/spirit/sp_timetable.webp",
+   "skills": [
+    {
+     "name": "课表预警",
+     "type": "draw",
+     "value": 2
+    },
+    {
+     "name": "连堂警告",
+     "type": "ctl",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "chalk",
+   "sid": "sp_chalk",
+   "num": "D01",
+   "name": "小粉",
+   "proto": "粉笔头",
+   "rank": "D",
+   "q": 1,
+   "role": "护身 / 干扰",
+   "img": "assets/img/spirit/sp_chalk.webp",
+   "skills": [
+    {
+     "name": "粉笔护盾",
+     "type": "def",
+     "value": 1
+    },
+    {
+     "name": "粉灰迷眼",
+     "type": "ctl",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "desk",
+   "sid": "sp_desk",
+   "num": "D02",
+   "name": "小桌",
+   "proto": "课桌",
+   "rank": "D",
+   "q": 1,
+   "role": "护身 / 检索",
+   "img": "assets/img/spirit/sp_desk.webp",
+   "skills": [
+    {
+     "name": "课桌庇护",
+     "type": "def",
+     "value": 1
+    },
+    {
+     "name": "抽屉藏宝",
+     "type": "draw",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "bag",
+   "sid": "sp_bag",
+   "num": "D03",
+   "name": "团子",
+   "proto": "书包",
+   "rank": "D",
+   "q": 1,
+   "role": "检索 / 强攻",
+   "img": "assets/img/spirit/sp_bag.webp",
+   "skills": [
+    {
+     "name": "收纳妙计",
+     "type": "draw",
+     "value": 1
+    },
+    {
+     "name": "团子冲撞",
+     "type": "atk",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "emblem",
+   "sid": "sp_emblem",
+   "num": "E01",
+   "name": "小徽",
+   "proto": "校徽",
+   "rank": "E",
+   "q": 1,
+   "role": "护身 / 彩蛋",
+   "img": "assets/img/spirit/sp_emblem.webp",
+   "skills": [
+    {
+     "name": "校徽认证",
+     "type": "def",
+     "value": 1
+    },
+    {
+     "name": "校规加持",
+     "type": "ctl",
+     "value": 1
+    }
+   ]
   }
  ],
  "news": [
@@ -1079,13 +1822,13 @@ window.SITE_DATA={
    "cat": "公告",
    "top": true,
    "date": "2026-12-26",
-   "title": "《校园杀》v3.0.0 build 47 正式发布：启动登录页与墨阵纸墨大厅上线",
+   "title": "《校园杀》v3.0.0 build 48 正式发布：启动登录页与纸墨大厅上线（含官网与安卓 APP）",
    "summary": "全新校园化启动登录界面与对齐《三国杀一将成名》的纸墨对战大厅同步实装，完整客户端资源包 222 MB 开放下载。",
    "body": [
-    "本次构建完成从启动屏到牌桌的完整链路：splash 启动校验 → launch 校园通行证 → hall 墨阵纸墨大厅 → 对局牌桌。启动页支持手机号验证码、本机一键登录、账号密码、游客试玩与服务器大区选择，内置用户协议、隐私政策、实名认证与适龄提示。",
-    "大厅按墨阵·三国杀纸墨视觉与信息结构实现：战役横幅、创建/加入房间、房号与邀请链接、演武残局海报、三甲将星榜、图鉴、规则书与对局回放八大模块，均不修改下游对局逻辑。",
-    "内容层按《内容圣经 v4 术语修正版》完成校准：对局出战角色统一为「学伴」，养成、家园与 PVE 伙伴统一为「学灵」，两套命名空间分离，学灵天赋不影响 PVP 平衡。",
-    "完整客户端资源包解压后 222 MB，Android APK 185 MiB；校验码已在下载中心公示。"
+    "本次构建完成从启动屏到牌桌的完整链路：splash 启动校验 → launch 校园通行证 → 大厅 → 对局牌桌。登录方式收敛为本机一键与游客试玩，不采集手机号等任何账号信息。",
+    "纸墨大厅采用宣纸、墨绿、朱砂与暗金的视觉语言（视觉参考开源项目墨阵·三国杀，独立重绘、未引用其源码），包含创建/加入房间、六位房号与邀请链接、自习残局、三优榜、图鉴、规则书与对局复盘八大模块。",
+    "内容层按《内容圣经 v6》完成校准：29 位学伴全部启用干净学生名与原创本领名，48 只学灵逐一命名（小琴、哨哨、红笔先生等），学伴 / 学灵两套命名空间严格分离。",
+    "官网同步上线配套安卓 APP（离线内置启动屏、登录页、大厅、牌桌与全部立绘音频），下载中心提供安装包与 SHA256 校验码。"
    ]
   },
   {
@@ -1110,8 +1853,8 @@ window.SITE_DATA={
    "summary": "完成五虎学伴入学试炼，解锁新生学段学伴与学分奖励，挑战演武残局可额外获得招新报名表。",
    "body": [
     "活动周期：2026-12-20 至 2027-01-10。",
-    "入学试炼完成即可获得武道社长·秦武、篮球社长·郝勇、学生会长·林胜、田径队长·骆风、射箭社长·程远五位新生学伴。",
-    "每日完成 1 场标准身份或 2 场演武残局，可领取学分与学能卡；学分用于学灵升级，不涉及任何付费内容。"
+    "完成入学试炼即可获得武道社长·秦越、篮球社长·郝子昂、学生会长·林亦然、田径队长·骆时行、射箭社长·程亦舟五位新生学伴。",
+    "每日完成 1 场班会局或 2 场自习残局，可领取学分与学能卡；学分用于学灵升级，不涉及任何付费内容。"
    ]
   },
   {
@@ -1132,12 +1875,12 @@ window.SITE_DATA={
    "cat": "赛事",
    "top": false,
    "date": "2026-12-15",
-   "title": "首届「墨阵校园邀请赛」报名开启",
+   "title": "首届「纸墨校园邀请赛」报名开启",
    "summary": "4 人欢乐与 8 人标准身份双赛道，房号入桌与邀请链接开赛，将星榜同步记录赛季积分。",
    "body": [
-    "赛制：线上房间赛，选手通过大厅「创建房间 / 加入房间」或六位房号入桌，裁判使用对局回放功能留存录像。",
-    "赛道 A：4 人欢乐 2v2；赛道 B：8 人标准身份（主忠反内）。",
-    "每场赛后由房主导出 .sgsreplay.json 并上传至社区赛事区，积分按胜场与 MVP 次数计入将星榜。",
+    "赛制：线上房间赛，选手通过大厅「创建房间 / 加入房间」或六位房号入桌，裁判使用对局复盘功能留存录像。",
+    "赛道 A：4 人双人同桌赛；赛道 B：8 人班会局（班长 / 班委 / 逃课党 / 插班生）。",
+    "每场赛后由房主导出 .sgsreplay.json 并上传至社区赛事区，积分按胜场与 MVP 次数计入三优榜。",
     "本赛事为非商业校园交流赛，不设奖金，仅颁发电子荣誉与榜单名次。"
    ]
   },
@@ -1146,12 +1889,12 @@ window.SITE_DATA={
    "cat": "公告",
    "top": false,
    "date": "2026-12-12",
-   "title": "关于渠道登录与账号安全的说明",
+   "title": "关于登录方式与个人信息的说明（不收集账号信息）",
    "summary": "官网与启动页统一提供手机号验证码、本机一键与游客试玩；渠道服登录仅作参考，不涉及任何账号收集。",
    "body": [
-    "当前版本为本地/同人演示环境，验证码演示码为 123456，不会向外部服务器发送手机号或验证码。",
-    "渠道登录（小米 / Vivo / OPPO / 华为 / B站 / WeGame）参考开源社区实现思路，仅在后续联机服阶段按需接入；任何渠道账号均需遵守对应平台规范。",
-    "请勿在非官方页面输入真实密码或支付信息；项目不提供充值、不售卖虚拟道具。"
+    "当前版本为本地 / 校园交流环境，登录仅提供「本机一键」与「游客试玩」，不提供手机号验证码，也不接入任何第三方渠道账号。",
+    "官网、客户端与安卓 APP 均不采集个人信息；对局存档仅保存在本机，卸载或清空存储即删除。",
+    "项目不提供充值、不售卖虚拟道具，请勿在非官方页面输入真实密码或支付信息。"
    ]
   },
   {
@@ -1175,7 +1918,7 @@ window.SITE_DATA={
    "title": "同人原画与壁纸征集：「纸墨校园」主题",
    "summary": "征集学伴立绘、节气壁纸与技能卡面创作，入选作品将在媒体中心与官网署名展示。",
    "body": [
-    "题材：以校园社团、课桌文具与纸墨笔触重新诠释一将成名气质。",
+    "题材：以校园社团、课桌文具与纸墨笔触，原创重绘学伴与学灵形象。",
     "提交：PNG/JPG，壁纸建议 1920×1080 与 1440×810 双尺寸，附作者署名与授权说明。",
     "作品仅用于非商业同人展示，版权归原作者所有，可随时联系撤下。"
    ]
@@ -1185,12 +1928,12 @@ window.SITE_DATA={
    "cat": "更新",
    "top": false,
    "date": "2026-11-22",
-   "title": "大厅联机酒馆与模型 AI 空席接口说明",
+   "title": "大厅「同桌广场」与「AI 同学空席」接口说明",
    "summary": "新增 AI 补位空位与模型接入预留位，支持房主设桌人数、模式与 AI 数量配置。",
    "body": [
     "房主设桌支持 6 种模式、人数选择与 AI 补位；房间创建后生成六位房号与邀请链接。",
-    "模型 AI 接入当前为空位接口，不内置任何外部模型密钥；后续可按社区规范自行接入本地或云端模型。",
-    "对局回放支持示例播放与 .sgsreplay.json 导入，便于复盘与赛事存证。"
+    "AI 同学空席预留模型接入位，不内置任何第三方密钥；空闲时由本地规则 AI 兜底，保证空席也能正常开局。",
+    "对局复盘支持示例播放与 .sgsreplay.json 导入，便于复盘与赛事存证。"
    ]
   },
   {
@@ -1201,8 +1944,8 @@ window.SITE_DATA={
    "title": "非商业同人声明与素材版权反馈通道",
    "summary": "本项目与游卡桌游《三国杀》官方及一将成名版权方无关，如涉及版权或素材问题将立即删除或替换。",
    "body": [
-    "校园杀为校园学习交流与非商业同人重制项目，不提供任何充值、抽奖或商业服务。",
-    "项目基于多项开源底座与社区规则实现构建，完整开源声明、许可清单与鸣谢名单见官网「开源与致谢」独立页面。",
+    "校园杀为校园学习交流与非商业同人项目，不提供任何充值、抽奖或商业服务。",
+    "素材均来自 AI 辅助生成与原创重绘；完整开源声明、许可矩阵与鸣谢名单见官网「开源与致谢」独立页面。",
     "版权或素材异议可通过官网「联系反馈」通道提交，维护组核实后 48 小时内处理。"
    ]
   }
@@ -1214,15 +1957,17 @@ window.SITE_DATA={
    "title": "主视觉 · 一纸墨卷",
    "desc": "官网首屏 KV（Agnes 生图）：墨绿教室黑板前，立领校服少年执粉笔立于右侧，衣缘化作水墨雾气融入黑板暗部，左侧宣纸留白入卷。",
    "img": "assets/img/scene/kv_ink_v5.jpg",
-   "download": "assets/img/scene/kv_ink_v5.jpg"
+   "download": "assets/img/scene/kv_ink_v5.jpg",
+   "ai": true
   },
   {
    "id": "m2",
    "cat": "CG",
-   "title": "校园演武场 · 课间对决",
+   "title": "校园赛场 · 课间对决",
    "desc": "教学楼与黑板前的纸墨战场，用于大厅战役横幅与赛事宣传。",
    "img": "assets/img/scene/campus_arena_bg.jpg",
-   "download": "assets/img/scene/campus_arena_bg.jpg"
+   "download": "assets/img/scene/campus_arena_bg.jpg",
+   "ai": true
   },
   {
    "id": "m3",
@@ -1230,7 +1975,8 @@ window.SITE_DATA={
    "title": "纸墨夜读 · 1440×810",
    "desc": "暗金灯火与墨色长廊，适配桌面与横屏大厅背景。",
    "img": "assets/img/ui/bg_fp_night.jpg",
-   "download": "assets/img/ui/bg_fp_night.jpg"
+   "download": "assets/img/ui/bg_fp_night.jpg",
+   "ai": true
   },
   {
    "id": "m4",
@@ -1238,7 +1984,8 @@ window.SITE_DATA={
    "title": "学期启程 · 登录界面",
    "desc": "启动登录页所用主视觉，含定向遮罩与粉笔光粒子层。",
    "img": "assets/img/ui/bg_wf_login.jpg",
-   "download": "assets/img/ui/bg_wf_login.jpg"
+   "download": "assets/img/ui/bg_wf_login.jpg",
+   "ai": true
   },
   {
    "id": "m5",
@@ -1246,15 +1993,17 @@ window.SITE_DATA={
    "title": "学业成长 · 聚学斋",
    "desc": "学灵家园与成长之路氛围图，暖金纸墨材质。",
    "img": "assets/img/ui/bg_wf_growth.jpg",
-   "download": "assets/img/ui/bg_wf_growth.jpg"
+   "download": "assets/img/ui/bg_wf_growth.jpg",
+   "ai": true
   },
   {
    "id": "m6",
    "cat": "壁纸",
-   "title": "宴席牌桌 · 墨阵对局",
+   "title": "宴席牌桌 · 课桌牌局",
    "desc": "大厅牌桌与演武背景，暗金桌纹与宣纸留白。",
    "img": "assets/img/scene/bg_table15.jpg",
-   "download": "assets/img/scene/bg_table15.jpg"
+   "download": "assets/img/scene/bg_table15.jpg",
+   "ai": true
   },
   {
    "id": "m7",
@@ -1262,7 +2011,8 @@ window.SITE_DATA={
    "title": "学伴画廊 · 社团群像",
    "desc": "29 位学伴立绘精选，覆盖新生、骨干与荣誉学段。",
    "img": "assets/img/char/cc_fine_zhugeliang.jpg",
-   "download": "assets/img/char/cc_fine_zhugeliang.jpg"
+   "download": "assets/img/char/cc_fine_zhugeliang.jpg",
+   "ai": true
   },
   {
    "id": "m8",
@@ -1270,7 +2020,8 @@ window.SITE_DATA={
    "title": "学伴画廊 · 文艺与武道",
    "desc": "学伴立绘与技能卡面体系展示。",
    "img": "assets/img/char/cc_fine_zhouyu.jpg",
-   "download": "assets/img/char/cc_fine_zhouyu.jpg"
+   "download": "assets/img/char/cc_fine_zhouyu.jpg",
+   "ai": true
   },
   {
    "id": "m9",
@@ -1278,7 +2029,8 @@ window.SITE_DATA={
    "title": "基本牌 · 攻击（墨迹）",
    "desc": "水墨笔触重绘的基本牌卡面艺术。",
    "img": "assets/img/card/ink_atk.png",
-   "download": "assets/img/card/ink_atk.png"
+   "download": "assets/img/card/ink_atk.png",
+   "ai": true
   },
   {
    "id": "m10",
@@ -1286,7 +2038,8 @@ window.SITE_DATA={
    "title": "基本牌 · 闪避（墨迹）",
    "desc": "以留白与飞白表现防御节奏。",
    "img": "assets/img/card/ink_dod.png",
-   "download": "assets/img/card/ink_dod.png"
+   "download": "assets/img/card/ink_dod.png",
+   "ai": true
   },
   {
    "id": "m11",
@@ -1294,7 +2047,8 @@ window.SITE_DATA={
    "title": "基本牌 · 补给（墨迹）",
    "desc": "暖色墨韵与宣纸底纹结合。",
    "img": "assets/img/card/ink_heal.png",
-   "download": "assets/img/card/ink_heal.png"
+   "download": "assets/img/card/ink_heal.png",
+   "ai": true
   },
   {
    "id": "m12",
@@ -1302,15 +2056,17 @@ window.SITE_DATA={
    "title": "锦囊 · 妙计（墨迹）",
    "desc": "妙计牌视觉体系示例。",
    "img": "assets/img/card/ink_trick.png",
-   "download": "assets/img/card/ink_trick.png"
+   "download": "assets/img/card/ink_trick.png",
+   "ai": true
   },
   {
    "id": "m13",
    "cat": "壁纸",
-   "title": "墨阵大厅 · 夜席",
+   "title": "纸墨大厅 · 夜席",
    "desc": "大厅底层氛围图，与宣纸主界面形成明暗对照。",
    "img": "assets/img/ui/nx_hall_bg.webp",
-   "download": "assets/img/ui/nx_hall_bg.webp"
+   "download": "assets/img/ui/nx_hall_bg.webp",
+   "ai": true
   },
   {
    "id": "m14",
@@ -1318,7 +2074,8 @@ window.SITE_DATA={
    "title": "长卷 · 学院门庭",
    "desc": "可用于赛事海报与官网章节过场。",
    "img": "assets/img/scene/ol_bg.jpg",
-   "download": "assets/img/scene/ol_bg.jpg"
+   "download": "assets/img/scene/ol_bg.jpg",
+   "ai": true
   },
   {
    "id": "m15",
@@ -1326,7 +2083,8 @@ window.SITE_DATA={
    "title": "主视觉探索稿 · 墨雾少年",
    "desc": "Agnes 免费模型探索稿：少年半身隐入黑板墨雾，衣缘水墨化，构图更居中，未采用为首屏。",
    "img": "assets/img/scene/kv_alt_agnes.jpg",
-   "download": "assets/img/scene/kv_alt_agnes.jpg"
+   "download": "assets/img/scene/kv_alt_agnes.jpg",
+   "ai": true
   },
   {
    "id": "m16",
@@ -1334,7 +2092,8 @@ window.SITE_DATA={
    "title": "主视觉探索稿 · 宣纸少年",
    "desc": "免费模型纸墨探索稿：宣纸底色与墨绿立领少年，居中原稿未采用，存入原画区备查。",
    "img": "assets/img/scene/kv_alt_b.jpg",
-   "download": "assets/img/scene/kv_alt_b.jpg"
+   "download": "assets/img/scene/kv_alt_b.jpg",
+   "ai": true
   },
   {
    "id": "m17",
@@ -1342,7 +2101,8 @@ window.SITE_DATA={
    "title": "主视觉探索稿 · 晨读教室",
    "desc": "免费模型课间氛围探索稿：黄昏教室、黑板与伏案同学，作为场景光影参考。",
    "img": "assets/img/scene/kv_alt_c.jpg",
-   "download": "assets/img/scene/kv_alt_c.jpg"
+   "download": "assets/img/scene/kv_alt_c.jpg",
+   "ai": true
   },
   {
    "id": "m18",
@@ -1350,7 +2110,8 @@ window.SITE_DATA={
    "title": "主视觉探索稿 · 立领校服",
    "desc": "免费模型服饰探索稿：绿色立领校服与暗金滚边，作为学伴服装设定参考。",
    "img": "assets/img/scene/kv_alt_a.jpg",
-   "download": "assets/img/scene/kv_alt_a.jpg"
+   "download": "assets/img/scene/kv_alt_a.jpg",
+   "ai": true
   }
  ],
  "music": [
@@ -1379,12 +2140,12 @@ window.SITE_DATA={
   {
    "cat": "安装",
    "q": "下载后如何安装校园杀客户端？",
-   "a": "Android 设备下载 APK（185 MiB）后直接安装，系统如提示「未知来源」请选择允许；完整客户端资源包（解压 222 MB）解压后，可用任意静态服务器打开，或直接双击 launch.html 进入启动登录页。安装前请核对下载中心公示的 MD5 / SHA256 校验码。"
+   "a": "Android 设备下载安卓 APP（184.5 MiB）后直接安装，系统如提示「未知来源」请选择允许；完整客户端资源包（解压 222 MB）解压后，可用任意静态服务器打开，或直接双击 launch.html 进入启动登录页。安装前请核对下载中心公示的 MD5 / SHA256 校验码。"
   },
   {
    "cat": "安装",
-   "q": "APK、AAB 与完整客户端资源包有什么区别？",
-   "a": "APK 是面向 Android 设备的可直接安装包；AAB 是供应用商店或渠道签名分发的构建包，普通玩家无需下载；完整客户端资源包包含网页版启动页、登录页、墨阵大厅、立绘、字体与音频资源，适合 PC 浏览器与本地部署。"
+   "q": "安卓 APP 与完整客户端资源包有什么区别？",
+   "a": "安卓 APP 是面向 Android 设备的安装包，由网页客户端转制并离线内置启动屏、登录页、纸墨大厅、牌桌与全部立绘音频，安装即玩（本版本为调试签名内测包）；完整客户端资源包包含网页版启动屏、登录页、纸墨大厅、立绘、字体与音频资源，适合 PC 浏览器与本地部署。"
   },
   {
    "cat": "联机",
@@ -1398,8 +2159,8 @@ window.SITE_DATA={
   },
   {
    "cat": "登录",
-   "q": "手机号登录会发送真实短信吗？渠道服怎么登录？",
-   "a": "当前版本为本地/同人演示环境，手机号验证码登录使用演示码 123456，不会向外部服务器上传手机号；本机一键登录、账号密码与游客试玩均可直接体验。渠道登录（小米 / Vivo / OPPO / 华为 / B站 / WeGame）参考开源社区思路，仅在后续联机服阶段按需接入。"
+   "q": "登录方式有哪些？会收集手机号吗？",
+   "a": "启动登录页只提供「本机一键」与「游客试玩」两种方式：本机一键仅在本机生成随机游玩凭证，游客试玩不保存进度。不发送短信、不采集手机号，也不接入任何第三方渠道账号。"
   },
   {
    "cat": "AI接入",
@@ -1419,12 +2180,37 @@ window.SITE_DATA={
   {
    "cat": "术语",
    "q": "「学伴」和「学灵」有什么区别？",
-   "a": "按《内容圣经 v4》：「学伴」是对局中选出作战的角色（对应武将，如武道社长·秦武）；「学灵」是养成、家园与 PVE 伙伴（对应将灵，如音乐教室·钢琴），其产出与助战天赋不进入 PVP，不影响竞技平衡。"
+   "a": "学伴是对局中选出作战的角色（如武道社长·秦越、学习委员·沈知遥），本领在 PVP / PVE 通用；学灵是养成、家园与 PVE 伙伴（如小琴、哨哨、红笔先生），展示 id 以 sp_ 开头，其产出与助战天赋不进入 PVP，不影响竞技平衡。"
   },
   {
    "cat": "反馈",
    "q": "发现问题或素材版权异议如何反馈？",
    "a": "可通过官网「联系反馈」表单或开源仓库 Issue 提交，附上版本号、复现步骤与截图；涉及版权或素材的问题，维护组核实后会立即删除或替换。"
+  },
+  {
+   "cat": "背景",
+   "q": "校园杀和《三国杀》是什么关系？",
+   "a": "校园杀是非官方、非商业的校园同人项目，与游卡桌游《三国杀》官方及一将成名版权方无任何隶属、授权或合作关系。项目以开源桌游引擎无名杀（GPL-3.0）为对局底座，规则思路参考 FreeKill、QSanguosha 等开源社区实现，角色、本领、卡面与文案均为校园语境原创重写。"
+  },
+  {
+   "cat": "运行",
+   "q": "需要联网才能玩吗？",
+   "a": "不需要。单人、AI 补位与本地残局均可完全离线运行；安卓 APP 与完整客户端已内置全部网页、立绘与音频资源。只有多人联机房间需要房主自行部署或约定同一局域网 / 房间地址。"
+  },
+  {
+   "cat": "安装",
+   "q": "安卓和 iOS 如何安装？",
+   "a": "安卓：在下载中心下载 安卓 APP，允许「未知来源应用」后安装即可，需 Android 8.0 及以上。iOS：当前未上架 App Store，请在 Safari 打开官网并「添加到主屏幕」以网页应用方式使用；也可以使用完整客户端在电脑浏览器中游玩。"
+  },
+  {
+   "cat": "版权",
+   "q": "素材来源与版权反馈方式？",
+   "a": "学伴立绘、学灵图、卡面与背景由 AI 辅助生成并进行原创重绘与纸墨化处理，字体为随包本地字体，图标与纸纹为本项目自绘 SVG / CSS。若您认为某素材涉及您的权利，请通过「联系反馈」提供权属证明与具体位置，核实后 48 小时内删除或替换。"
+  },
+  {
+   "cat": "玩法",
+   "q": "有哪些玩法模式？",
+   "a": "班会局（5–8 人身份局：班长 / 班委 / 逃课党 / 插班生）、双人同桌赛（2v2）、1v1 单挑、加练赛（扩展牌堆）、同院赛（同院协同双学伴）、社团展演赛、自习残局（PVE）与同桌广场（联机房间）。AI 同学空席可由房主设定补位数量，并由本地规则 AI 兜底。"
   }
  ],
  "ranks": [
@@ -1473,13 +2259,13 @@ window.SITE_DATA={
   },
   {
    "name": "zziyoo/decadeUI（十周年UI）",
-   "role": "原生布局与角色立绘表现层，实测版本 v1.5.2",
+   "role": "原生布局与角色立绘表现层，实测版本 v1.5.2；原萌修十周年UI 署名链：短歌 → 橙续缘 → 萌新 → 点点 → 子右",
    "license": "GPL-3.0",
    "url": "https://github.com/zziyoo/decadeUI"
   },
   {
    "name": "Friedforks/ink-sanguosha（墨阵 · 三国杀）",
-   "role": "纸墨大厅视觉语言、信息架构与社群源码参考",
+   "role": "纸墨视觉语言与信息架构的视觉参考（独立重绘，未引用其源码）",
    "license": "AGPL-3.0",
    "url": "https://github.com/Friedforks/ink-sanguosha"
   },
@@ -1530,6 +2316,13 @@ window.SITE_DATA={
    "role": "随客户端资源包提供的本地美术与音频素材",
    "license": "随包素材 · 许可未明示，仅非商业同人使用",
    "url": ""
+  },
+  {
+   "name": "校园杀自有内容（学伴设定 / 本领文案 / 官网 / 大厅与启动页实现）",
+   "role": "本项目原创重绘与实现",
+   "license": "GPL-3.0（代码）· CC BY-NC-SA 4.0（文案与美术设定，非商业）",
+   "url": "https://github.com/AYK521-1314/xiaoyuansha-v3"
   }
  ]
-};
+}
+;
