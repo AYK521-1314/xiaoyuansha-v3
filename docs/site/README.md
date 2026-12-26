@@ -76,7 +76,7 @@ python3.11 -m http.server 8093 --bind 127.0.0.1
 
 | 文件 | 大小 | MD5 | SHA256 |
 |---|---|---|---|
-| `campus-clash-v3.0.0-b48-android.apk` | 184.6 MiB（193,571,570 字节） | `5a059610e534a528e2bb4a34ab7982d4` | `a31dbe706b724bc119aec2d7745b3e29334a527fa745a21df01e257e48c349f2` |
+| `campus-clash-v3.0.0-b48-android.apk` | 184.6 MiB（193,571,581 字节） | `aef7f442a103b87bd69d62efab7aeea5` | `019c6255dd975aa3333d9f94e52195c2b20c838e31dadae8b186afb74ca90879` |
 | `校园杀-v3.0.0-完整客户端.zip` | 176 MiB（解压 222 MB） | `1595b219067d547b82f4078044c87ca8` | `3e5ff847e9e7dd35351489ba650fb63919c2c81cd9850ef6b3dd877d447c0404` |
 
 > 大文件不入库（`.gitignore` 忽略 `*.apk / *.aab / *.zip / docs/site/downloads/`），仅 `downloads/CHECKSUMS.txt` 强制入库。
