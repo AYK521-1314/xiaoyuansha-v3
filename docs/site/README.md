@@ -1,6 +1,6 @@
 # 校园杀官方网站 · 工程与部署说明
 
-> 版本 `v3.1.1 · build 50` ｜ 构建日期 `2026-12-26` ｜ 视觉：纸墨校园 / 暗金水墨
+> 版本 `v3.1.2 · build 51` ｜ 构建日期 `2026-12-26` ｜ 视觉：纸墨校园 / 暗金水墨
 > 与 `../launch.html`（启动登录页）、`../hall.html`（纸墨大厅）、`../index.html`（对局牌桌）共用同一视觉语言与资源体系。
 > 术语基准：`校园杀_官网审查与校园化优化清单_v6`（学伴 / 学灵 / 本领 / 妙计 / 裁定 / 班会局 / 双人同桌赛 / 自习残局 等）。
 
@@ -14,7 +14,7 @@
 | `codex.html` | 学伴图鉴 | 29 位学伴（原名保留为 id，展示名全部校园化）按学段/品质筛选、搜索与详情弹窗；**48 只学灵**全量区块 |
 | `news.html` | 新闻公告 | 10 条卷宗，公告/活动/更新/赛事分类、置顶、日期、摘要与详情弹窗（已校园化改写） |
 | `media.html` | 媒体中心 | 18 项原画/CG/壁纸/卡面网格筛选（AI 辅助生成项已逐条标注）、大图预览与原图下载、实机画面区、4 首 BGM |
-| `download.html` | 下载中心 | **安卓 APP 196.6 MiB（build 50）** / 完整客户端 ZIP 187 MiB、真实 MD5/SHA256 与复制、系统要求、四步安装教程、本机一键/游客试玩说明 |
+| `download.html` | 下载中心 | **安卓 APP 301.9 MiB（build 51）** / 完整客户端 ZIP 290 MiB、真实 MD5/SHA256 与复制、系统要求、四步安装教程、本机一键/游客试玩说明 |
 | `community.html` | 社区赛事 | 三优榜、纸墨校园邀请赛赛制、房号入桌与邀请链接说明、同人社区入口 |
 | `faq.html` | 新手引导 / FAQ | 四步上手、15 条分类 FAQ（安装 / 联机 / 登录 / AI / 报错 / 术语 / 版权 / 隐私）手风琴 |
 | `opensource.html` | 开源与致谢 | 路线 A 声明（对局与大厅跑无名杀 1.11.8 + 十周年UI v1.5.2）、逐项许可清单、署名链、免责与隐私、联系反馈 |
@@ -37,8 +37,8 @@ website/
 │   ├── audio/               # 4 首本地 BGM
 │   └── img/                 # 场景、UI、29 张学伴立绘、48 只学灵图、水墨卡面
 ├── downloads/
-│   ├── campus-clash-v3.1.1-b49-android.apk   # build 50 安卓 APP（真文件，约 196.6 MiB）
-│   ├── 校园杀-v3.1.1-完整客户端.zip            # 符号链接 → /workspace/releases/
+│   ├── campus-clash-v3.1.2-b49-android.apk   # build 51 安卓 APP（真文件，约 301.9 MiB）
+│   ├── 校园杀-v3.1.2-完整客户端.zip            # 符号链接 → /workspace/releases/
 │   └── CHECKSUMS.txt                          # 全部校验码（与页面一致）
 └── shots/ 或 screenshots/   # 验收截图
 ```
@@ -61,9 +61,9 @@ python3.11 -m http.server 8093 --bind 127.0.0.1
 # 打开 http://127.0.0.1:8093/index.html
 ```
 
-浏览器验收（Playwright，1440×810）：10 栏目全部 200、0 console error、图鉴 29 学伴 + 48 学灵渲染正常、下载按钮 href 指向 `downloads/campus-clash-v3.1.1-b49-android.apk`、校验码与 `CHECKSUMS.txt` 一致。详见 `screenshots/website/v6_*.png`。
+浏览器验收（Playwright，1440×810）：10 栏目全部 200、0 console error、图鉴 29 学伴 + 48 学灵渲染正常、下载按钮 href 指向 `downloads/campus-clash-v3.1.2-b49-android.apk`、校验码与 `CHECKSUMS.txt` 一致。详见 `screenshots/website/v6_*.png`。
 
-## 5. 安卓 APP（build 50）
+## 5. 安卓 APP（build 51）
 
 - 工程：`/opt/apkbuild`（Capacitor 7.6.11 + Android，JDK 21，compileSdk 35 / targetSdk 35，minSdk 23）。
 - 资源：`www/` 为改名后的网页客户端全量拷贝；入口 `server.appStartPath = splash.html`（启动屏 → 本机一键登录 / 游客试玩 → 纸墨大厅 → 牌桌），锁定横屏。
@@ -72,12 +72,12 @@ python3.11 -m http.server 8093 --bind 127.0.0.1
 - 构建：`cd /opt/apkbuild/android && ./gradlew assembleDebug --no-daemon`（离线构建，JDK 21：`JAVA_HOME=/root/.sdkman/candidates/java/21.0.5-tem ./gradlew assembleDebug --offline`）。
 - 签名：调试签名内测包（非应用商店签名）；商店分发需另用 release keystore 签名。
 
-## 6. 版本与校验码（build 50）
+## 6. 版本与校验码（build 51）
 
 | 文件 | 大小 | MD5 | SHA256 |
 |---|---|---|---|
-| `campus-clash-v3.1.1-b49-android.apk` | 196.6 MiB（195,432,749 字节） | `07362171cf0eaae8661b1b85fc0c0295` | `7c836fffa2be226a9a93522f3d57701d7ab0e02c3d3c969db3f8c4593c3f8b42` |
-| `校园杀-v3.1.1-完整客户端.zip` | 187 MiB（解压 236 MB） | `07fe3bb6cd1b2085847c9d3df1ba60f6` | `9d68bff2a528f3ea0c690bad905fc01b33a9f940b4378d27a84349f49308e266` |
+| `campus-clash-v3.1.2-b49-android.apk` | 301.9 MiB（195,432,749 字节） | `8c4444c723ab643e6d4a5f66b7a7d3c6` | `d23dc5555250c1a3c116714ef686d769cdaf74dfda39cce1ec0707836cbdf099` |
+| `校园杀-v3.1.2-完整客户端.zip` | 290 MiB（解压 355 MB） | `cba6ba383bc9c95dadff11ddf47b3c79` | `c2ee8142d058242375a25f98c1f63983bba81014ca80b6ea9e5450c8e12be3c4` |
 
 > 大文件不入库（`.gitignore` 忽略 `*.apk / *.aab / *.zip / docs/site/downloads/`），仅 `downloads/CHECKSUMS.txt` 强制入库。
 > 下载地址集中在 `assets/data.js` 的 `downloads[]`；改 CDN 时只改 `url` 三个字段即可。

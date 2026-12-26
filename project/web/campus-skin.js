@@ -60,7 +60,8 @@ const TERMS = {
  "nanman": "课间喧哗",
  "wanjian": "全场突击",
  "taoyuan": "同窗互助",
- "jiedao": "借力解题"
+ "jiedao": "借力解题",
+ "bingliang": "停课通知"
 };
 const CHARS = {
  "shen_caocao": {
@@ -475,6 +476,7 @@ const BR = {
  "桃": "补",
  "酒": "加练",
  "五谷丰登": "加餐",
+ "兵粮寸断": "停课通知",
  "过河拆桥": "借橡皮",
  "无懈可击": "有理有据",
  "乐不思蜀": "挂科预警",
@@ -936,79 +938,7 @@ export function applySchoolSkin() {
   }
   // 4.7) 数字/花色清晰化：观感规则已直接写入 layout/default/layout.css 末尾，
   //      遵循"照内核现有文件写法换皮"，不再用 JS 动态注入 style。
-  // 5) 右上角「菜单」按钮 + 下拉（仿一将成名：右上角为菜单，而不是直接写“大厅”）
-  try {
-    if (typeof document !== 'undefined' && !document.getElementById('cc-go-lobby')) {
-      const btn = document.createElement('div');
-      btn.id = 'cc-go-lobby';
-      btn.setAttribute('role', 'button');
-      btn.innerHTML = '<span class="ico">☰</span><span>菜单</span>';
-      const pop = document.createElement('div');
-      pop.id = 'cc-menu-pop';
-      pop.innerHTML =
-        '<button data-cc-act="resume">继续游戏</button>' +
-        '<button data-cc-act="restart">重新开始</button>' +
-        '<button data-cc-act="bgm" id="cc-menu-bgm">背景音乐：开</button>' +
-        '<button data-cc-act="lobby">返回校园大厅</button>';
-      const syncBgmBtn = () => {
-        const bb = document.getElementById('cc-menu-bgm');
-        if (bb) bb.textContent = '背景音乐：' + ((window.CCBgm && window.CCBgm.isEnabled()) ? '开' : '关');
-      };
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        pop.classList.toggle('on');
-        syncBgmBtn();
-      });
-      pop.addEventListener('click', (e) => {
-        const b = e.target && e.target.closest ? e.target.closest('[data-cc-act]') : null;
-        if (!b) return;
-        e.stopPropagation();
-        const act = b.getAttribute('data-cc-act');
-        pop.classList.remove('on');
-        if (act === 'resume') return;
-        if (act === 'bgm') {
-          if (window.CCBgm) window.CCBgm.setEnabled(!window.CCBgm.isEnabled());
-          syncBgmBtn();
-          return;
-        }
-        if (act === 'restart') {
-          try { game.reload(); } catch (err) { location.reload(); }
-          return;
-        }
-        // 返回大厅
-        if (localStorage.getItem('cc_guide_duel') === 'done') {
-          location.href = 'guide.html';
-          return;
-        }
-        if (localStorage.getItem('cc_guide_duel') === 'playing') {
-          // 引导中途主动退出：放弃本次引导，清掉引导进度（下次从试炼页重新开始）
-          ['cc_guide_duel', 'cc_guide_hero', 'cc_guide_level', 'cc_guide_tut'].forEach((k) => {
-            try { localStorage.removeItem(k); } catch (err) {}
-          });
-        }
-        location.href = 'lobby-v3.html';
-      });
-      document.addEventListener('click', () => pop.classList.remove('on'));
-      (document.body || document.documentElement).appendChild(btn);
-      (document.body || document.documentElement).appendChild(pop);
-    }
-  } catch (e) {
-    console.error('[校园杀] 菜单按钮注入失败', e);
-  }
-  // 5.5) 顶阶「名誉校长」专属金色阵面（学阶 10 阶联动：金框 + 金色阵面）
-  try {
-    if (typeof document !== 'undefined' && !document.getElementById('cc-gold-arena')) {
-      const raw = localStorage.getItem('cc_save_v2');
-      const sv = raw ? JSON.parse(raw) : null;
-      if (sv && sv.rank && (sv.rank.level | 0) >= 10) {
-        const g = document.createElement('div');
-        g.id = 'cc-gold-arena';
-        g.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9990;border:6px solid rgba(255,211,77,.85);' +
-          'box-shadow:inset 0 0 70px rgba(255,200,80,.42),inset 0 0 14px rgba(255,232,160,.92);';
-        (document.body || document.documentElement).appendChild(g);
-      }
-    }
-  } catch (e) {}
+  // 5) v9：已删除自创右上角「菜单」按钮 / 下拉 / 金色阵面（回归十周年UI 原生菜单与界面）
   // v7 · 先同步装载玩法内核（原创本领注册 + 学伴替换 + AI + PVE），避免与开局选将竞态
   try { installCampusCore(); } catch (e) { console.error('[校园杀] 玩法内核装载失败', e); }
   // 6) 对局入口 · 统一走内核原生单挑通道（不自造牌局页面）
@@ -1123,12 +1053,7 @@ export function applySchoolSkin() {
         });
       });
     } else {
-      // 正式对局（重载后）：选将界面由 choose.js 接管
-      try {
-        installCampusChoose({ lib, game, get, ui, _status });
-      } catch (e) {
-        console.error('[校园杀] 选将引擎装载失败', e);
-      }
+      // v9：删除自创选将界面（choose.js），回归十周年UI 原生选将界面（池子仍由下方 lib.characterSingle 过滤为校园学伴）
     }
   } catch (e) {
     console.error('[校园杀] 对局入口对接失败', e);
@@ -1929,25 +1854,23 @@ function tickTurnBar(ctx, state) {
 }
 
 function startGameHud(ctx) {
+  // v9：自创牌局 HUD（牌堆条/技能栏/整理手牌条/倒计时/牌桌 v2 样式/手牌重排/场景原画内联定位）全部停用，
+  //     只保留「文本与卡名换皮」在牌局就绪后补放一次（应对晚加载的牌包键）。
   if (typeof document === 'undefined') return;
-  injectHudStyle();
   if (__ccHudTimer) clearInterval(__ccHudTimer);
-  const state = { t0: Date.now(), total: 0, skillsKey: '', skillTimer: 0, lastHud: 0, lastTurn: 0, turn: null };
+  let done = false;
   const tick = () => {
-    const now = Date.now();
-    // 文本/HUD 约 400ms 刷一次；原画层/手牌紧挨排布/弹窗按钮每 50ms 校对，弹窗一出现立即归位，不等下一拍
-    if (!state.lastHud || now - state.lastHud >= 400) {
-      state.lastHud = now;
-      tickGameHud(ctx, state);
-      try { syncHudVars(); } catch (e) {}
-    }
-    if (!state.lastTurn || now - state.lastTurn >= 100) {
-      state.lastTurn = now;
-      try { tickTurnBar(ctx, state); } catch (e) {}
-    }
-    try { applySceneArt(); applyHandLayout(); positionGameControls(); } catch (e) {}
+    if (done) return;
+    const arena = document.getElementById('arena');
+    const me = ctx.game && ctx.game.me;
+    if (!(arena && me && me.name)) return;
+    done = true;
+    try { reapplyTranslateSkin(); } catch (e) {}
+    try { installCardNameSkin(); } catch (e) {}
+    try { installTextFallbackFilter(); } catch (e) {}
+    if (__ccHudTimer) { clearInterval(__ccHudTimer); __ccHudTimer = null; }
   };
-  __ccHudTimer = setInterval(tick, 50);
+  __ccHudTimer = setInterval(tick, 400);
   tick();
   setTimeout(tick, 30);
 }

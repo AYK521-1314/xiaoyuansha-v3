@@ -39,6 +39,17 @@ async function boot() {
   setWindowListener();
   setOnError({ lib, game, get, _status });
   await loadConfig();
+  // v9 接线：老存档若未启用十周年UI或仍用旧布局，自动迁移到「无名杀本体 + 十周年UI（nova）」原生界面
+  try {
+    let _ccMig = false;
+    if (!Array.isArray(lib.config.extensions)) lib.config.extensions = [];
+    if (!lib.config.extensions.includes("十周年UI")) { lib.config.extensions.push("十周年UI"); _ccMig = true; }
+    if (lib.config.layout !== "nova") { lib.config.layout = "nova"; _ccMig = true; }
+    if (_ccMig && game && game.saveConfig) {
+      game.saveConfig("extensions", lib.config.extensions);
+      game.saveConfig("layout", "nova");
+    }
+  } catch (e) {}
   for (const name in get.config("translate")) {
     lib.translate[name] = get.config("translate")[name];
   }
