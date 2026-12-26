@@ -3,15 +3,15 @@ window.SITE_DATA =
 {
  "version": "v3.0.0 · build 48",
  "buildDate": "2026-12-26",
- "packageSize": "222 MB（解压完整包） / 184.5 MiB（安卓 APP）",
+ "packageSize": "222 MB（解压完整包） / 184.6 MiB（安卓 APP）",
  "downloads": [
   {
    "id": "apk",
    "name": "校园杀 安卓 APP（客户端转制安装包）",
    "file": "校园杀-v3.0.0-b48-安卓APP.apk",
-   "size": "184.5 MiB",
-   "sha256": "b6c547af2d436326a462be11844e063b16072ad9bdca0d64d1bebe8de66144dc",
-   "md5": "8246c048dd205b2d20e1acc65fe95f7f",
+   "size": "184.6 MiB",
+   "sha256": "019c6255dd975aa3333d9f94e52195c2b20c838e31dadae8b186afb74ca90879",
+   "md5": "aef7f442a103b87bd69d62efab7aeea5",
    "url": "downloads/campus-clash-v3.0.0-b48-android.apk",
    "note": "build 48 · Android 8.0+ · 内置启动屏/本机一键登录/纸墨大厅/牌桌 · 调试签名内测包"
   },
@@ -2140,7 +2140,7 @@ window.SITE_DATA =
   {
    "cat": "安装",
    "q": "下载后如何安装校园杀客户端？",
-   "a": "Android 设备下载安卓 APP（184.5 MiB）后直接安装，系统如提示「未知来源」请选择允许；完整客户端资源包（解压 222 MB）解压后，可用任意静态服务器打开，或直接双击 launch.html 进入启动登录页。安装前请核对下载中心公示的 MD5 / SHA256 校验码。"
+   "a": "Android 设备下载安卓 APP（184.6 MiB）后直接安装，系统如提示「未知来源」请选择允许；完整客户端资源包（解压 222 MB）解压后，可用任意静态服务器打开，或直接双击 launch.html 进入启动登录页。安装前请核对下载中心公示的 MD5 / SHA256 校验码。"
   },
   {
    "cat": "安装",
@@ -2325,4 +2325,5 @@ window.SITE_DATA =
   }
  ]
 }
+
 ;
