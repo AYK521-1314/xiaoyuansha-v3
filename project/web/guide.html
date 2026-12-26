@@ -5,208 +5,86 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>新手引导 · 校园杀</title>
 <style>
-@font-face{font-family:"TitleXinwei";src:url("fonts/title-xinwei.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-:root{
-  --gold:#f7d774;--gold-d:#c99a1f;--gold-l:#ffeaa8;--ink:#1a1206;
-  --g-bg:linear-gradient(180deg,rgba(26,30,38,.44),rgba(6,8,12,.5));
-  --g-bg2:linear-gradient(180deg,rgba(18,22,28,.55),rgba(4,6,10,.6));
-  --g-line:rgba(255,255,255,.12);--g-hi:rgba(255,255,255,.16);
-  --g-shadow:0 8px 24px rgba(0,0,0,.34);
-  --ease:cubic-bezier(.16,1,.3,1);
-}
+:root{--gold:#f7d774;--gold-d:#c99a1f;--gold-l:#ffeaa8;--ink:#1a1206}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#05060a;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
-#stage{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#05060a}
-.num{font-family:"DIN Alternate","Bahnschrift","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-
-/* ---------- 背景：暗调校园夜景（金色光柱压暗 60%）+ 斜向速度纹 + 暗角 ---------- */
-.scene{position:absolute;inset:0;overflow:hidden;background:#05060a}
-.scene .bg-img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 55%;
-  opacity:.66;filter:blur(1.5px) saturate(1.06) brightness(.9);transform:scale(1.03)}
-.scene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
-  background:repeating-linear-gradient(115deg,rgba(255,235,190,.028) 0 2px,transparent 2px 9px),
-    radial-gradient(ellipse 64% 58% at 50% 44%,transparent 20%,rgba(3,4,8,.42) 100%)}
-.scene::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:
-    radial-gradient(ellipse 74% 60% at 50% 40%,rgba(120,78,26,.14),rgba(5,6,10,.42) 66%,rgba(3,4,8,.92) 100%),
-    linear-gradient(180deg,rgba(3,4,8,.72) 0%,rgba(3,4,8,.16) 24%,rgba(3,4,8,.20) 62%,rgba(3,4,8,.9) 100%)}
-.rays{position:absolute;left:50%;top:50%;width:1800px;height:1800px;transform:translate(-50%,-50%);z-index:2;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(247,215,116,.06) 0deg 5deg,transparent 5deg 20deg);
-  border-radius:50%;opacity:.5;filter:blur(12px);
-  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,rgba(0,0,0,.6) 32%,transparent 66%);
-  mask-image:radial-gradient(circle at 50% 50%,#000 0%,rgba(0,0,0,.6) 32%,transparent 66%);
-  animation:spin 90s linear infinite}
-@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
-  background:radial-gradient(ellipse 96% 92% at 50% 48%,transparent 50%,rgba(2,3,6,.86) 100%)}
-/* 四角硬边取景框（绝区零式 HUD 角标） */
-.corner{position:absolute;width:54px;height:54px;z-index:14;pointer-events:none;border:2px solid rgba(247,215,116,.55)}
-.corner.tl{left:26px;top:22px;border-right:0;border-bottom:0}
-.corner.tr{right:26px;top:22px;border-left:0;border-bottom:0}
-.corner.bl{left:26px;bottom:20px;border-right:0;border-top:0}
-.corner.br{right:26px;bottom:20px;border-left:0;border-top:0}
-
-/* ---------- 顶部：斜切玻璃标签 ---------- */
-.hd{position:absolute;left:0;right:0;top:26px;padding:0 48px;z-index:20;display:flex;align-items:center;justify-content:space-between}
-.hd .step{display:inline-flex;align-items:center;height:46px;padding:0 22px 0 20px;font-size:28px;font-weight:600;letter-spacing:3px;color:#ffeec4;
-  background:var(--g-bg);border:0;box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-line),inset 4px 0 0 var(--gold);
-  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
-  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.hd .step b{color:var(--gold-l);font-weight:800;margin-right:6px}
-.hd .skip{display:inline-flex;align-items:center;height:46px;padding:0 26px;font:600 25px/1 "PingFang SC",sans-serif;letter-spacing:3px;color:rgba(246,236,210,.86);cursor:pointer;
-  background:var(--g-bg);border:0;box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-line);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:color .18s,background .18s}
-.hd .skip:hover{color:#fff6dc;background:linear-gradient(180deg,rgba(247,215,116,.18),rgba(6,8,12,.5))}
-.hd .skip:active{transform:scale(.96)}
-
-/* ---------- 标题层级：粗重主标题 88px / 正文 28px（≥3 倍字号差、字重 900 vs 500） ---------- */
-.title{position:absolute;top:86px;left:0;right:0;text-align:center;z-index:12;pointer-events:none}
-.title .kicker{display:inline-flex;align-items:center;gap:14px;font:700 18px/1 "DIN Alternate","Bahnschrift",sans-serif;letter-spacing:9px;color:rgba(247,215,116,.72);margin-bottom:14px}
-.title .kicker::before,.title .kicker::after{content:"";width:54px;height:1px;background:linear-gradient(90deg,transparent,rgba(247,215,116,.7))}
-.title .kicker::after{transform:scaleX(-1)}
-.title h1{font-family:"TitleXinwei","STKaiti","KaiTi","Songti SC",serif;font-size:92px;font-weight:900;line-height:1.06;letter-spacing:14px;color:#fff3cf;
-  text-shadow:0 3px 0 #7c5117,0 4px 0 #4a2e0c,0 8px 34px #000,0 0 60px rgba(247,215,116,.34)}
-.title h1::after{content:"";display:block;width:340px;height:3px;margin:16px auto 0;
-  background:linear-gradient(90deg,transparent,rgba(247,215,116,.9) 22%,rgba(255,240,200,.95) 50%,rgba(247,215,116,.9) 78%,transparent);
-  clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,6px 100%)}
-.title p{margin-top:14px;font-size:29px;font-weight:500;line-height:1.4;letter-spacing:4px;color:#f1e2c0;text-shadow:0 2px 12px #000,0 0 20px rgba(0,0,0,.8)}
-
-/* ---------- 五卡焦点布局：斜切卡框 + 渐变描边 + 玻璃信息条 ---------- */
-.cardRow{position:absolute;left:50%;top:60.5%;transform:translate(-50%,-50%);display:flex;gap:54px;z-index:12;align-items:flex-end;justify-content:center}
-.cardUnit{width:272px;display:flex;flex-direction:column;align-items:center;position:relative}
-.cardUnit .arrow{position:absolute;right:-46px;top:41%;width:38px;height:38px;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;
-  background:var(--g-bg);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-line);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-.cardUnit .arrow::before{content:"";width:11px;height:11px;border-right:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(-45deg);margin-left:-3px;filter:drop-shadow(0 0 6px rgba(247,215,116,.6))}
-.cardUnit:last-child .arrow{display:none}
-
-/* 卡框：外层渐变描边（裁剪留 2px）+ clip-path 双斜切角（硬边几何） */
-.gain{width:272px;height:560px;position:relative;padding:2px;border-radius:0;overflow:hidden;background:linear-gradient(155deg,#ffeeb8 0%,#e0b055 16%,#74501a 40%,#f3cb68 62%,#8a5e1c 84%,#ffe7a4 100%);cursor:pointer;
-  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,24px 100%,0 calc(100% - 24px));
-  filter:drop-shadow(0 16px 26px rgba(0,0,0,.62));
-  transition:transform .34s var(--ease),opacity .3s,filter .3s;
-  opacity:0;transform:translateY(46px) scale(.94)}
-.gain.in{opacity:.62;transform:translateY(8px) scale(.93);filter:drop-shadow(0 14px 24px rgba(0,0,0,.58)) saturate(.82) brightness(.86)}
-.gain.in:hover{opacity:1;transform:translateY(-8px) scale(.97);filter:drop-shadow(0 22px 30px rgba(0,0,0,.65)) drop-shadow(0 0 16px rgba(247,215,116,.3)) saturate(1) brightness(1)}
-.gain img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;filter:contrast(1.02)}
-.gain .ve{position:absolute;inset:2px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,6,10,.06) 0%,rgba(4,6,10,0) 40%,rgba(4,6,10,.58) 74%,rgba(4,6,10,.96) 100%)}
-.gain .ve::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 44px rgba(0,0,0,.45);pointer-events:none}
-/* 卡内大号序号（细金描边字，硬边几何排印） */
-.gain .no{position:absolute;left:18px;top:14px;z-index:3;font:900 56px/1 "DIN Alternate","Bahnschrift",sans-serif;letter-spacing:1px;color:transparent;
-  -webkit-text-stroke:1.6px rgba(255,232,168,.66);text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none}
-.gain .nm{position:absolute;left:0;right:0;bottom:22px;padding:0 8px;text-align:center;font-size:30px;font-weight:800;line-height:1.2;
-  color:#ffe9b8;letter-spacing:2px;text-shadow:0 2px 10px #000,0 0 18px rgba(0,0,0,.9);white-space:nowrap;z-index:3}
-.gain .nm::before{content:"";display:block;width:42px;height:2px;margin:0 auto 8px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-/* 当前出战主卡：上移放大 + 暖金呼吸辉光（filter 不破坏斜切角） */
-.gain.in.pick{opacity:1;transform:translateY(-28px) scale(1.06);z-index:4;
-  animation:pickBreath 1.9s ease-in-out infinite}
-.gain.in.pick .no{-webkit-text-stroke-color:rgba(255,240,190,.9)}
-.gain.in.pick .nm{color:#fff6d6;bottom:24px}
-@keyframes pickBreath{
-  0%,100%{filter:drop-shadow(0 20px 28px rgba(0,0,0,.66)) drop-shadow(0 0 10px rgba(247,215,116,.22))}
-  50%{filter:drop-shadow(0 24px 32px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(247,215,116,.55))}
-}
-
-/* 卡牌下方状态条：斜切轨道 + 金色渐变进度 + 等宽数字 */
-.statebar{width:272px;margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:.3s var(--ease)}
-.statebar .sb-k{font-size:21px;font-weight:700;line-height:1;letter-spacing:3px;color:rgba(244,232,206,.62);font-variant-numeric:tabular-nums}
-.statebar .sb-track{display:block;width:100%;height:9px;border-radius:0;background:rgba(8,10,14,.46);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.10);
-  clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);overflow:hidden}
-.statebar .sb-track b{display:block;height:100%;width:0;border-radius:0;
-  background:linear-gradient(90deg,#c9973f,#f7d774 52%,#fff3cf);transition:width .4s var(--ease)}
-.cardUnit.active .statebar{margin-top:6px}
-.cardUnit.active .statebar .sb-k{color:#fff3cf;font-weight:800;text-shadow:0 0 14px rgba(247,215,116,.42)}
-.cardUnit.active .statebar .sb-track{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(247,215,116,.55),0 0 16px rgba(247,215,116,.28)}
-.cardUnit.active .statebar .sb-track b{width:100%}
-.cardUnit:not(.active) .statebar .sb-track b{width:0}
-
-/* ---------- 底部操作：斜切主按钮（呼吸光晕） + 次级提示 ---------- */
-.foot{position:absolute;left:0;right:0;bottom:26px;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:20px;z-index:13;padding-right:36px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:76px;padding:0 58px;font-size:32px;font-weight:900;letter-spacing:6px;color:var(--ink);cursor:pointer;
-  background:linear-gradient(180deg,#fff4c6 0%,#ffd768 42%,#e39e2a 100%);border:0;
-  clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
-  filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));
-  transition:transform .16s var(--ease),filter .16s;animation:btnBreath 2.3s ease-in-out infinite;position:relative}
-.btn::after{content:"";position:absolute;inset:2px;pointer-events:none;
-  clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);
-  box-shadow:inset 0 1px 0 rgba(255,252,235,.9),inset 0 -1px 0 rgba(120,70,6,.35)}
-.btn:hover{filter:drop-shadow(0 12px 22px rgba(0,0,0,.6)) brightness(1.05)}
-.btn:active{transform:scale(.95)}
-@keyframes btnBreath{
-  0%,100%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(247,215,116,.28))}
-  50%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,202,96,.72))}
-}
-.hint{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 4px;font-size:23px;white-space:nowrap;font-weight:500;line-height:1.3;letter-spacing:2px;color:#f0e2bd;text-shadow:0 2px 8px #000}
-.hint::before{content:"";width:16px;height:3px;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 3px) 100%,0 100%);flex:0 0 auto}
-.hint b{color:var(--gold-l);font-weight:700}
-
-/* ---------- 状态4：五星学伴全部入学 ---------- */
+html,body{width:100%;height:100%;overflow:hidden;background:#050409;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;user-select:none}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#050409}
+/* 场景背景 */
+.scene{position:absolute;inset:0;background:url('assets/hall_hero.jpg') center 30%/cover no-repeat;filter:brightness(.42) saturate(.85)}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(120,70,20,.38),transparent 62%),linear-gradient(180deg,rgba(4,3,8,.6),rgba(4,3,8,.4) 45%,rgba(4,3,8,.94))}
+/* 顶部 */
+.hd{position:absolute;left:0;right:0;top:0;padding:26px 44px;z-index:20;display:flex;align-items:center;justify-content:space-between}
+.hd .step{font-size:26px;color:var(--gold-l);letter-spacing:3px;text-shadow:0 2px 8px #000}
+.hd .skip{font-size:18px;color:rgba(246,236,210,.65);border:1px solid rgba(247,215,116,.4);padding:8px 20px;border-radius:20px;cursor:pointer;background:rgba(8,5,2,.5)}
+.btn{display:inline-block;padding:18px 54px;font-size:30px;font-weight:900;letter-spacing:4px;color:var(--ink);cursor:pointer;border-radius:12px;
+  background:linear-gradient(180deg,#fff0b8,#f0c24c 46%,#c9931f 100%);border:2px solid #ffe9a0;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 24px rgba(247,215,116,.45)}
+.btn:active{transform:scale(.97)}
+/* ===== 状态0 / 状态4：五虎学伴五卡页 ===== */
 .page{position:absolute;inset:0;z-index:10;display:none}
 .page.on{display:block}
-.gain.staticc{opacity:1;transform:none;filter:drop-shadow(0 16px 28px rgba(0,0,0,.6));animation:gainIn .5s var(--ease) both;cursor:default}
-.gain.staticc:hover{transform:translateY(-8px) scale(1.02);opacity:1}
-@keyframes gainIn{from{opacity:0;transform:translateY(40px) scale(.95)}to{opacity:1;transform:none}}
-.gain .new{position:absolute;top:14px;right:-40px;transform:rotate(45deg);min-width:150px;text-align:center;padding:5px 0;font:800 19px/1.1 "DIN Alternate","PingFang SC",sans-serif;color:#fff;letter-spacing:2px;
-  background:linear-gradient(180deg,#e5483a,#b8302a);box-shadow:0 2px 8px #000;z-index:4}
-
+.title{position:absolute;top:84px;left:0;right:0;text-align:center;z-index:12}
+.title h1{font-family:"STKaiti","KaiTi",serif;font-size:78px;letter-spacing:12px;color:#fff3cf;text-shadow:0 4px 30px #000,0 0 50px rgba(247,215,116,.55)}
+.title p{margin-top:16px;font-size:26px;color:var(--gold-l);letter-spacing:3px;text-shadow:0 2px 8px #000}
+.rays{position:absolute;left:50%;top:50%;width:1500px;height:1500px;transform:translate(-50%,-50%);z-index:9;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(247,215,116,.09) 0deg 8deg,transparent 8deg 18deg);animation:spin 40s linear infinite;border-radius:50%}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.cardRow{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:22px;z-index:12;align-items:center}
+.gain{width:266px;height:566px;border:4px solid rgba(247,215,116,.85);border-radius:16px;overflow:hidden;position:relative;background:#140d06;
+  box-shadow:0 0 0 3px rgba(247,215,116,.22),0 20px 56px rgba(0,0,0,.8),0 0 60px rgba(255,170,50,.22);
+  cursor:pointer;transition:.3s cubic-bezier(.2,.9,.2,1);opacity:0;transform:translateY(50px) scale(.92)}
+.gain.in{opacity:1;transform:translateY(0) scale(1)}
+.gain:hover{transform:translateY(-10px) scale(1.03)}
+.gain img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.gain .ve{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,5,2,.95) 100%)}
+.gain .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 0;text-align:center;font-size:29px;font-weight:900;color:var(--gold-l);text-shadow:0 2px 8px #000}
+.gain .new{position:absolute;top:16px;right:-42px;transform:rotate(45deg);width:168px;text-align:center;padding:6px 0;font-size:18px;font-weight:900;color:#fff;background:#c0392b;box-shadow:0 2px 8px #000}
+.gain .tag{position:absolute;top:0;left:0;right:0;padding:10px 0;text-align:center;font-size:18px;font-weight:900;color:#3a2400;background:linear-gradient(180deg,#ffe9a8,#e8b13c)}
+.gain.pick{border-color:#ffe9a8;box-shadow:0 0 0 5px rgba(247,215,116,.5),0 24px 66px rgba(0,0,0,.85),0 0 70px rgba(255,190,70,.55);transform:translateY(-16px) scale(1.05)}
+.gain.pick .nm{color:#fff6d6}
+.gain.dim{filter:brightness(.72) saturate(.85);border-color:rgba(247,215,116,.35)}
+.gain.dim:hover{transform:translateY(-4px) scale(1.01)}
+.foot{position:absolute;left:0;right:90px;bottom:40px;display:flex;flex-direction:column;align-items:flex-end;gap:14px;z-index:13}
+.foot .hint{font-size:22px;color:#f0e2bd;text-shadow:0 2px 8px #000;letter-spacing:1px}
+.foot .hint b{color:var(--gold-l)}
 /* 竖屏提示 */
-#rotateTip{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#141a22,#05060a 72%);align-items:center;justify-content:center;flex-direction:column;gap:26px;text-align:center;padding:30px}
-#rotateTip .rotIcon{width:110px;height:110px;border:4px solid var(--gold);border-radius:0;position:relative;animation:rotHint 1.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-#rotateTip .rotIcon::before{content:"";width:52px;height:84px;border:3px solid var(--gold-l);border-radius:6px}
-#rotateTip h2{font-size:30px;color:var(--gold-l);font-weight:900;letter-spacing:2px}
+#rotateTip{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#1a1206,#070503 70%);align-items:center;justify-content:center;flex-direction:column;gap:26px;text-align:center;padding:30px}
+#rotateTip .rotIcon{width:110px;height:110px;border:4px solid var(--gold);border-radius:18px;position:relative;animation:rotHint 1.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
+#rotateTip .rotIcon::before{content:"";width:52px;height:84px;border:3px solid var(--gold-l);border-radius:8px}
+#rotateTip h2{font-size:30px;color:var(--gold-l)}
 #rotateTip p{font-size:19px;color:#e8d9b6;line-height:1.7;max-width:340px}
 @keyframes rotHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rotateTip{display:flex}}
 
 /* 超宽屏 UI 水平居中补偿：背景层铺满，页面内容居中 */
-#stage > .page > *{margin-left:0}
-
-@media (prefers-reduced-motion:reduce){
-  .rays,.gain,.gain.in.pick,.btn,.gain.staticc{animation:none!important;transition:none!important}
-  .gain.in.pick{transform:translateY(-28px) scale(1.06)}
-}
+#stage > .scene,#stage > .rays{margin-left:0}
+#stage > .page > *{margin-left:var(--cx,0px)}
 </style>
 </head>
 <body>
 <div id="rotateTip"><div class="rotIcon"></div><h2>请横屏体验</h2><p>校园杀 · 课间对决为横屏游戏<br>请将手机旋转至横屏，获得完整体验</p></div>
 <div id="stage">
-  <div class="scene" id="scene"><img class="bg-img" src="assets/v7/bg_guide.webp" alt="" aria-hidden="true"></div>
-  <div class="rays" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-  <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
-  <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+  <div class="scene" id="scene"></div>
+  <div class="rays"></div>
 
   <!-- 状态0：新手引导总入口（五虎学伴预览 + 选择从谁开始） -->
   <div class="page on" id="s0">
-    <div class="hd"><div class="step"><b>01</b>新手引导 · 1/3 选择你的五虎学伴</div><div class="skip" id="skipBtn" role="button" tabindex="0">跳过引导</div></div>
-    <div class="title">
-      <div class="kicker">CAMPUS CLASH · ROOKIE TRIAL</div>
-      <h1>五虎学伴 · 入学试炼</h1>
-      <p id="s0sub">从左到右依次试炼 5 位学伴，通关 5 关 1V1 实战后五位全部入学</p>
-    </div>
+    <div class="hd"><div class="step">新手引导 · 1/3 选择你的五虎学伴</div><div class="skip" id="skipBtn">跳过引导</div></div>
+    <div class="title"><h1>五虎学伴 · 入学试炼</h1><p id="s0sub">从左到右依次试炼 5 位学伴，通关 5 关 1V1 实战后五位全部入学</p></div>
     <div class="cardRow" id="pickRow"></div>
     <div class="foot">
-      <div class="btn" id="btnStart" role="button" tabindex="0">确定开始</div>
-      <div class="hint" id="pickHint">点击卡牌调整出战顺序</div>
+      <div class="hint" id="pickHint"></div>
+      <div class="btn" id="btnStart">确定开始</div>
     </div>
   </div>
 
   <!-- 状态4：五星学伴一次性发放 -->
   <div class="page" id="s4">
-    <div class="hd"><div class="step"><b>02</b>新手引导 · 五虎学伴全部入学</div><div></div></div>
-    <div class="title">
-      <div class="kicker">CAMPUS CLASH · ALL CLEAR</div>
-      <h1>五星学伴 · 全部入学</h1>
-      <p>五位学伴已加入你的班级！</p>
-    </div>
+    <div class="hd"><div class="step">新手引导 · 五虎学伴全部入学</div><div></div></div>
+    <div class="title"><h1>五星学伴 · 全部入学</h1><p>五位学伴已加入你的班级！</p></div>
     <div class="cardRow" id="gainRow"></div>
     <div class="foot">
-      <div class="btn" id="btnEnter" role="button" tabindex="0">进入校园大厅</div>
       <div class="hint">5 关 1V1 实战全部通过，奖励已发放</div>
+      <div class="btn" id="btnEnter">进入校园大厅</div>
     </div>
   </div>
 
@@ -220,11 +98,11 @@ addEventListener('resize',fit);fit();
 
 /* 五星学伴数据：后台 key 对应无名杀角色 key，显示用校园化名字/立绘（双层映射） */
 const HEROES=[
-  {key:'guanyu', name:'秦武', title:'武道社长', img:'assets/v7/hero_guanyu.webp'},
-  {key:'zhangfei', name:'郝勇', title:'篮球社长', img:'assets/v7/hero_zhangfei.webp'},
-  {key:'zhaoyun', name:'林胜', title:'学生会长', img:'assets/v7/hero_zhaoyun.webp'},
-  {key:'machao', name:'骆风', title:'田径队长', img:'assets/v7/hero_machao.webp'},
-  {key:'huangzhong', name:'程远', title:'射箭社长', img:'assets/v7/hero_huangzhong.webp'},
+  {key:'guanyu', name:'秦越', title:'武道社长', img:'assets/char_lizhi/cc_fine_guanyu.jpg'},
+  {key:'zhangfei', name:'郝子昂', title:'篮球社长', img:'assets/char_lizhi/cc_fine_zhangfei.jpg'},
+  {key:'zhaoyun', name:'林亦然', title:'学生会长', img:'assets/char_lizhi/cc_fine_zhaoyun.jpg'},
+  {key:'machao', name:'骆时行', title:'田径队长', img:'assets/char_lizhi/cc_fine_machao.jpg'},
+  {key:'huangzhong', name:'程亦舟', title:'射箭社长', img:'assets/char_lizhi/cc_fine_huangzhong.jpg'},
 ];
 HEROES.forEach(h=>h.fullName=h.title+'·'+h.name);
 
@@ -235,32 +113,27 @@ function save(){let s={};try{s=JSON.parse(localStorage.getItem('cc_save_v2')||'{
   s.ledger=s.ledger||[];s.rank=s.rank||defaultRank();migrateRank(s);
   return s;}
 
-/* ---------- 状态0：五虎学伴选人页（按试炼顺序展开，主卡焦点放大） ---------- */
+/* ---------- 状态0：五虎学伴选人页 ---------- */
 function renderPick(){
   var row=document.getElementById('pickRow');
-  /* 按 startIdx 旋转展示：最左 = 第 1 关出战；卡间箭头表达试炼顺序（不再重复底部文字） */
-  var order=[];for(var j=0;j<HEROES.length;j++)order.push(HEROES[(startIdx+j)%HEROES.length]);
-  row.innerHTML=order.map(function(h,i){
-    var on=(i===0);
-    return '<div class="cardUnit'+(on?' active':'')+'">'+
-      '<div class="gain in'+(on?' pick':'')+'" data-key="'+h.key+'" style="transition-delay:'+(i*70)+'ms" role="button" tabindex="0" aria-label="'+h.fullName+'（第'+(i+1)+'关出战）">'+
-        (on?'':'<div class="new">NEW</div>')+
-        '<i class="no" aria-hidden="true">0'+(i+1)+'</i>'+
-        '<img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div>'+
-        '<div class="nm">'+h.fullName+'</div>'+
-      '</div>'+
-      '<div class="statebar"><span class="sb-k num">第 '+(i+1)+' 关</span><i class="sb-track"><b></b></i></div>'+
-      '<span class="arrow" aria-hidden="true"></span>'+
-    '</div>';
+  /* 5 张卡按固定顺序从左到右展示；默认最左=第 1 关出战；点哪张=从谁开始（之后仍依次试炼 5 位） */
+  row.innerHTML=HEROES.map(function(h,i){
+    var on=(i===startIdx);
+    return '<div class="gain in'+(on?' pick':' dim')+'" data-key="'+h.key+'" style="transition-delay:'+(i*70)+'ms">'+
+      (on?'<div class="tag">第 1 关出战</div>':'<div class="new">NEW</div>')+
+      '<img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div>'+
+      '<div class="nm">'+h.fullName+'</div></div>';
   }).join('');
   row.querySelectorAll('.gain').forEach(function(el){
     el.addEventListener('click',function(){
       var k=el.getAttribute('data-key');
       var idx=HEROES.findIndex(function(x){return x.key===k;});
-      if(idx>=0 && idx!==startIdx){ startIdx=idx; renderPick(); }
+      if(idx>=0){ startIdx=idx; renderPick(); }
     });
   });
-  document.getElementById('pickHint').textContent='点击卡牌调整出战顺序';
+  var cur=HEROES[startIdx];
+  var order=[];for(var j=0;j<HEROES.length;j++)order.push(HEROES[(startIdx+j)%HEROES.length].name);
+  document.getElementById('pickHint').innerHTML='点击学伴可改从谁开始，选好后点确定开始试炼 · 试炼顺序：<b>'+order.join(' → ')+'</b>';
   document.getElementById('btnStart').textContent='确定开始';
 }
 
@@ -279,9 +152,10 @@ document.getElementById('btnStart').addEventListener('click',function(){
 /* ---------- 状态4：五将一次性获得 ---------- */
 function renderGain(){
   var row=document.getElementById('gainRow');
-  row.innerHTML=HEROES.map(function(h,i){
-    return '<div class="gain staticc"><div class="new">NEW</div><i class="no" aria-hidden="true">0'+(i+1)+'</i><img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div><div class="nm">'+h.fullName+'</div></div>';
+  row.innerHTML=HEROES.map(function(h){
+    return '<div class="gain"><div class="new">NEW</div><img src="'+h.img+'" alt="'+h.name+'"><div class="ve"></div><div class="nm">'+h.fullName+'</div></div>';
   }).join('');
+  row.querySelectorAll('.gain').forEach(function(el,i){setTimeout(function(){el.classList.add('in');},200+150*i);});
 }
 document.getElementById('btnEnter').addEventListener('click',function(){
   completeGuide(HEROES.map(function(h){return h.key;}));
@@ -297,29 +171,13 @@ function skipGuide(){
 document.getElementById('skipBtn').addEventListener('click',skipGuide);
 
 function completeGuide(keys){
-  keys=keys||[];
-  var km=keys.map(function(k){return k==='zhaoyun'?'zy':k;});
-  /* v14 修复：奖励同时写入大厅真实存档 cc_lobby_v3（旧版只写 cc_save_v2 导致5学伴未到账） */
-  var s={}; try{s=JSON.parse(localStorage.getItem('cc_lobby_v3')||'{}')||{};}catch(e){}
+  var s=save();
   s.flags=s.flags||{}; s.flags.guideDone=true; s.flags.newbieDone=true;
-  s.wallet=s.wallet||{credit:0,coin:0,voucher:0}; s.ledger=Array.isArray(s.ledger)?s.ledger:[];
-  s.heroes=Array.from(new Set((s.heroes||[]).concat(keys)));
-  s.collection=Array.from(new Set((s.collection||[]).concat(km)));
-  s.granted=s.granted||{}; s.granted.tutorial5v14=Date.now();
-  s.wallet.credit=(s.wallet.credit||0)+500; s.wallet.voucher=(s.wallet.voucher||0)+5; s.wallet.coin=(s.wallet.coin||0)+10;
-  s.ledger.push({t:'新手引导奖励（五虎学伴 + 学分/奖学金）',d:new Date().toISOString(),ts:Date.now()});
-  localStorage.setItem('cc_lobby_v3',JSON.stringify(s));
-  /* 兼容旧存档键 */
-  var l={}; try{l=JSON.parse(localStorage.getItem('cc_save_v2')||'{}')||{};}catch(e){}
-  l.flags=l.flags||{}; l.flags.guideDone=true; l.flags.newbieDone=true;
-  l.wallet=l.wallet||{credit:0,coin:0,voucher:0}; l.wallet.credit=(l.wallet.credit||0)+500; l.wallet.voucher=(l.wallet.voucher||0)+5; l.wallet.coin=(l.wallet.coin||0)+10;
-  l.heroes=Array.from(new Set((l.heroes||[]).concat(keys)));
-  l.collection=Array.from(new Set((l.collection||[]).concat(km)));
-  l.granted=l.granted||{}; l.granted.tutorial5v14=Date.now();
-  l.ledger=Array.isArray(l.ledger)?l.ledger:[];
-  addSpirit(l,1000000);
-  l.ledger.push({t:'新手引导奖励（学灵 +1,000,000）',d:new Date().toISOString()});
-  localStorage.setItem('cc_save_v2',JSON.stringify(l));
+  s.heroes=Array.from(new Set((s.heroes||[]).concat(keys||[])));
+  s.wallet.credit+=500;s.wallet.voucher+=5;s.wallet.coin+=10;
+  addSpirit(s,1000000);
+  s.ledger.push({t:'新手引导奖励（学灵 +1,000,000）',d:new Date().toISOString()});
+  localStorage.setItem('cc_save_v2',JSON.stringify(s));
 }
 /* BGM 由 assets/bgm-player.js 统一接管 */
 

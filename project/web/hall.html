@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#172E2A">
+<title>校园杀 · 对战大厅</title>
+<style>
+:root{
+  --paper:#F6F4EE; --paper-bright:#FAF8F0; --surface:#FFFFFF; --surface-2:#EFECE2; --surface-3:#E5E1D4;
+  --ink:#282C26; --ink-2:#4E5B52; --ink-3:#576159; --line:#DCD8CD; --line-soft:#E6E2D6;
+  --green:#172E2A; --green-2:#263A30; --green-3:#304335; --light-ink:#FFF7E6; --light-2:#EDE4D0;
+  --seal:#A73E2B; --seal-hover:#903225; --gold:#C6B58A; --clay:#D79A69;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;
+  --r-1:5px; --r-2:9px; --r-3:14px;
+  --fs-1:12px; --fs-2:14px; --fs-3:18px; --fs-4:24px; --fs-5:34px; --fs-6:52px;
+  --dur-1:120ms; --dur-2:180ms; --dur-3:240ms; --dur-4:320ms;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-1:0 2px 6px rgba(26,44,36,.08);
+  --shadow-2:0 8px 26px rgba(26,44,36,.16),0 24px 48px -20px rgba(26,44,36,.22);
+  --nav-h:62px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:var(--fs-2);line-height:1.6;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+svg{width:16px;height:16px;flex:none}
+.shell{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden}
+
+/* 顶栏：墨绿纸墨 */
+.topbar{position:relative;z-index:20;height:var(--nav-h);flex:none;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:linear-gradient(160deg,#263B34,#152721 72%);color:var(--light-ink);border-bottom:1px solid #354B42}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .seal{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:var(--r-1);color:var(--gold);background:#1B302A}
+.brand .seal svg{width:20px;height:20px}
+.brand strong{display:block;font-family:var(--serif);font-size:var(--fs-3);letter-spacing:.05em}
+.brand small{display:block;font-size:10px;letter-spacing:.18em;color:var(--gold)}
+.nav{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 11px;border-radius:var(--r-1);
+  color:var(--light-2);font-size:var(--fs-2);white-space:nowrap;transition:background var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
+.nav button:hover{background:#364E42;color:#FFF6E3}
+.nav button.on{background:#364E42;color:#FFF6E3;font-weight:700;box-shadow:inset 2px 0 var(--clay)}
+.top-right{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border:1px solid #466055;
+  border-radius:999px;background:#1B302A;color:var(--light-2);font-size:var(--fs-1)}
+.pill i{width:6px;height:6px;border-radius:50%;background:#9BBB9E}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #466055;border-radius:var(--r-1);color:var(--light-2);background:#1B302A}
+.icon-btn:hover{border-color:var(--gold);color:#FFF6E3}
+.profile{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 12px 0 4px;border:1px solid #466055;border-radius:999px;background:#1B302A;color:var(--light-ink)}
+.profile:hover{border-color:var(--gold)}
+.profile img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.profile strong{display:block;font-size:var(--fs-1)}
+.profile small{display:block;font-size:10px;color:var(--gold)}
+
+/* 滚动舞台 */
+.stage{position:relative;z-index:10;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+  background:radial-gradient(ellipse at 80% 0%,#FAF8F0,transparent 61%),var(--paper)}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 32px 32px}
+.page-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-1);letter-spacing:.14em;color:var(--ink-2)}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--seal)}
+.page-head h1{font-family:var(--serif);font-size:var(--fs-5);letter-spacing:.03em;color:var(--ink);line-height:1.2}
+.page-head p{color:var(--ink-2);font-size:var(--fs-2)}
+.status-chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:var(--fs-1)}
+
+/* 战役大横幅（纸墨视觉 campaign） */
+.campaign{position:relative;overflow:hidden;min-height:clamp(260px,32vh,390px);aspect-ratio:3.15;max-height:390px;
+  border:1px solid var(--line);border-radius:var(--r-2);box-shadow:var(--shadow-1);display:flex;align-items:flex-end;
+  background:url('assets/v6/bg_full.jpg') center 30%/cover no-repeat}
+.campaign::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(94deg,#172E2A 0%,#263A30F0 21%,#304335B8 38%,#33473720 68%,transparent 90%)}
+.campaign-content{position:relative;z-index:1;padding:clamp(20px,3vw,40px);width:min(100%,720px);color:var(--light-ink)}
+.campaign-label{display:inline-flex;align-items:center;gap:8px;color:var(--light-2);font-size:var(--fs-1);letter-spacing:.12em}
+.campaign-label .mark{background:var(--seal);color:#FFEBCE;border:1px solid var(--clay);padding:2px 8px;border-radius:3px}
+.campaign h1{font-family:var(--serif);font-size:clamp(34px,4.4vw,62px);line-height:1.2;letter-spacing:.055em;margin:10px 0 6px;color:#FFF7E6}
+.campaign p{color:var(--light-2);font-size:var(--fs-2);line-height:1.6;max-width:56ch}
+.campaign-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 20px;border-radius:var(--r-1);
+  font-size:var(--fs-2);font-weight:700;letter-spacing:.03em;border:1px solid transparent;
+  transition:transform var(--dur-1) var(--ease),background var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn-primary{background:var(--seal);color:#FFF7E6;border-color:var(--clay);box-shadow:0 2px 8px rgba(32,22,18,.15)}
+.btn-primary:hover{background:var(--seal-hover)}
+.btn-paper{background:#F7F1DE;color:#25372F;border-color:#EEE1C6}
+.btn-paper:hover{background:#FFF9EC}
+.btn-ink{background:#21352DEE;color:#FFF0CF;border-color:var(--gold)}
+.btn-ink:hover{background:#384D40}
+.btn-outline{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-outline:hover{border-color:var(--seal);background:var(--paper-bright)}
+.btn-sm{min-height:34px;padding:0 12px;font-size:var(--fs-1)}
+
+/* 数据条 */
+.home-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:14px;border:1px solid var(--line);
+  border-radius:var(--r-1);background:var(--paper-bright);overflow:hidden}
+.home-stat div{padding:14px 20px;border-right:1px solid var(--line);display:flex;align-items:baseline;gap:8px}
+.home-stat div:last-child{border-right:none}
+.home-stat b{font-family:var(--serif);font-size:var(--fs-4);color:var(--seal)}
+.home-stat span{font-size:var(--fs-1);color:var(--ink-2)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);padding:20px;box-shadow:var(--shadow-1)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-h h2{font-family:var(--serif);font-size:var(--fs-3);color:var(--ink)}
+.card-h span{font-size:var(--fs-1);color:var(--ink-2)}
+.muted{color:var(--ink-2);font-size:var(--fs-1)}
+.gold{color:var(--seal)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.section-title h2{font-family:var(--serif);font-size:var(--fs-4)}
+.section-title span{font-size:var(--fs-1);color:var(--ink-2)}
+
+/* 折叠设桌 / 入桌 */
+.setup-panel{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);box-shadow:var(--shadow-1);overflow:hidden}
+.setup-head{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.setup-head b{font-family:var(--serif);font-size:var(--fs-3)}
+.setup-body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright);padding:10px;text-align:left;
+  transition:border-color var(--dur-2) var(--ease),background var(--dur-2) var(--ease)}
+.mode:hover{border-color:var(--gold)}
+.mode.on{border-color:var(--seal);background:#FBF3EC;box-shadow:inset 2px 0 var(--seal)}
+.mode strong{display:block;font-size:var(--fs-2);color:var(--ink)}
+.mode small{display:block;color:var(--ink-2);font-size:var(--fs-1)}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:var(--fs-1);color:var(--ink-2)}
+.seg{display:inline-flex;gap:4px}
+.seg button{min-width:34px;height:30px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright);color:var(--ink-2);font-size:var(--fs-1)}
+.seg button.on{border-color:var(--seal);color:var(--seal);background:#FBF3EC;font-weight:700}
+.inp{height:36px;padding:0 10px;background:var(--paper-bright);border:1px solid var(--line);border-radius:var(--r-1);outline:none;font-size:var(--fs-2);color:var(--ink)}
+.inp:focus{border-color:var(--seal)}
+.room-line{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.room-code{font-family:var(--serif);font-size:var(--fs-4);font-weight:700;letter-spacing:.2em;color:var(--seal)}
+.check{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.check input{accent-color:var(--seal)}
+.mini-btn{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright);
+  color:var(--seal);font-size:var(--fs-1);white-space:nowrap}
+.mini-btn:hover{border-color:var(--seal);background:#FBF3EC}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 自习海报三栏 */
+.poster{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-2);min-height:190px;
+  display:flex;align-items:flex-end;box-shadow:var(--shadow-1)}
+.poster::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,46,42,.20) 0%,rgba(23,46,42,.55) 38%,rgba(23,46,42,.96) 100%)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .p{position:relative;z-index:1;padding:16px;color:var(--light-ink)}
+.poster small{display:block;color:var(--gold);font-size:var(--fs-1);letter-spacing:.1em}
+.poster b{display:block;font-family:var(--serif);font-size:var(--fs-3);margin:4px 0}
+.poster p{font-size:var(--fs-1);color:var(--light-2)}
+.poster .btn{margin-top:10px;min-height:32px;font-size:var(--fs-1);padding:0 12px}
+
+/* 榜单与列表 */
+.list{display:flex;flex-direction:column;gap:8px}
+.row-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright)}
+.row-item:hover{border-color:var(--gold)}
+.row-item .idx{width:26px;text-align:center;font-family:var(--serif);font-weight:700;color:var(--seal)}
+.row-item img{width:40px;height:40px;border-radius:var(--r-1);object-fit:cover;border:1px solid var(--line)}
+.row-item .meta{min-width:0;flex:1}
+.row-item .meta b{display:block;font-size:var(--fs-2);font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-item .meta small{color:var(--ink-2);font-size:var(--fs-1)}
+.rows{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;
+  border-bottom:1px solid var(--line-soft);font-size:var(--fs-2);color:var(--ink)}
+.rows.head{color:var(--ink-2);font-size:var(--fs-1)}
+.rows:last-child{border-bottom:none}
+
+/* 图鉴 / 规则书工具条 */
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-block:1px solid var(--line);margin-bottom:14px}
+.tools button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright);font-size:var(--fs-1);color:var(--ink-2)}
+.tools button.on{border-color:var(--seal);color:var(--seal);background:#FBF3EC;font-weight:700}
+.tools .inp{margin-left:auto;min-width:220px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+.hero-card{overflow:hidden;border:1px solid var(--line);border-radius:var(--r-1);background:var(--paper-bright);text-align:left;
+  transition:border-color var(--dur-2) var(--ease),transform var(--dur-2) var(--ease)}
+.hero-card:hover{border-color:var(--seal);transform:translateY(-2px)}
+.hero-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.hero-card .cap{padding:8px 10px}
+.hero-card strong{display:block;font-size:var(--fs-2);color:var(--ink)}
+.hero-card small{display:block;color:var(--ink-2);font-size:var(--fs-1)}
+.rule-sec{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.rule-sec:last-child{border-bottom:none}
+.rule-sec h4{font-family:var(--serif);font-size:var(--fs-3);color:var(--ink);margin-bottom:4px}
+.rule-sec p{color:var(--ink-2);font-size:var(--fs-2)}
+
+.statusbar{position:relative;z-index:20;height:38px;flex:none;display:flex;align-items:center;gap:18px;padding:0 28px;
+  background:#EFECE2;border-top:1px solid var(--line);font-size:var(--fs-1);color:var(--ink-2)}
+.statusbar .spacer{flex:1}
+.statusbar a:hover{color:var(--seal)}
+.toast{position:absolute;left:50%;top:74px;transform:translateX(-50%) translateY(-8px);z-index:90;padding:10px 18px;
+  border:1px solid var(--gold);border-radius:var(--r-1);background:var(--green);color:var(--light-ink);font-size:var(--fs-2);
+  opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--ease),transform var(--dur-2) var(--ease)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:rgba(23,46,42,.55);padding:24px;backdrop-filter:blur(4px)}
+.modal-card{width:min(600px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--paper-bright);
+  border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-2)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-family:var(--serif);font-size:var(--fs-3)}
+.modal-body{padding:18px 22px;overflow:auto}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.replay-bar{height:6px;border-radius:999px;background:var(--surface-3);margin:16px 0;overflow:hidden}
+.replay-bar i{display:block;height:100%;width:35%;background:var(--seal)}
+.rotate{display:none;position:fixed;inset:0;z-index:999;background:var(--green);flex-direction:column;align-items:center;
+  justify-content:center;gap:20px;text-align:center;padding:32px;color:var(--light-ink)}
+.rotate .box{width:96px;height:96px;border:3px solid var(--gold);border-radius:16px;display:grid;place-items:center;animation:rot 1.8s ease-in-out infinite}
+.rotate .box::before{content:"";width:44px;height:72px;border:2px solid var(--gold);border-radius:6px}
+.rotate h2{font-size:var(--fs-4);font-family:var(--serif)}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
+@media (max-width:1180px){.setup-body{grid-template-columns:1fr}.home-stat{grid-template-columns:repeat(2,1fr)}.home-stat div:nth-child(2){border-right:none}
+  .grid-3{grid-template-columns:1fr 1fr}.wrap{padding:18px 20px}.nav button{padding:0 8px;font-size:var(--fs-1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="launch.html" title="返回启动界面">
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3 3 7l9 4 9-4-9-4Z"/><path d="M6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+      <span><strong>校园杀 · 对战大厅</strong><small>INK SANGUOSHA HALL</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="大厅导航"></nav>
+    <div class="top-right">
+      <span class="pill" id="roomPill" hidden><i></i><span id="roomPillText"></span></span>
+      <span class="pill"><i></i>在线 <b id="onlineNum">1,284</b></span>
+      <button class="icon-btn" id="motionBtn" aria-label="切换动效" title="切换动效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg></button>
+      <a class="profile" href="launch.html" title="切换账号">
+        <img src="assets/v6/char_changsheng.jpg" alt="头像">
+        <span><strong id="meName">访客同学</strong><small id="meRole">未入席</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="stage"><div class="wrap" id="view"></div></main>
+
+  <footer class="statusbar">
+    <span>纸墨暗金水墨大厅外壳 · 校园版</span><span>基于无名杀 · GPL-3.0</span>
+    <span class="spacer"></span>
+    <a href="launch.html">返回启动界面</a><a href="splash.html">原版启动屏</a><a href="lobby-v3.html">校园主题大厅</a><a href="index.html">直接进入牌桌</a>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modalTitle">预览</h3><button class="icon-btn" id="modalClose" aria-label="关闭" style="color:var(--ink);background:var(--surface-2);border-color:var(--line)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot"><button class="btn btn-outline btn-sm" data-close>关闭</button></div>
+    </div>
+  </div>
+</div>
+<div class="rotate"><div class="box"></div><h2>请横屏体验</h2><p>校园杀 · 对战大厅为横屏界面<br>请将设备旋转至横屏</p></div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  let acc={};try{acc=JSON.parse(localStorage.getItem('cc_account')||'{}');}catch(e){}
+  const nick=acc.nickname||'访客同学', srv=acc.server||'教学楼一区 · 开学季';
+  $('#meName').textContent=nick;
+  $('#meRole').textContent=(acc.method==='游客试玩'?'未登录 · 点击入籍':'ID '+Math.floor(100000+Math.random()*900000));
+  const toastEl=$('#toast');let tt;
+  function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600);}
+  const ICON={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/>',table:'<path d="M4 7h16v10H4z"/><path d="M8 11h.01M12 13h.01M16 11h.01"/>',
+    tavern:'<circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M4 20a5 5 0 0 1 10 0M13 20a4 4 0 0 1 7 0"/>',
+    practice:'<path d="M12 3 4 7v6c0 4 3.4 7 8 8 4.6-1 8-4 8-8V7l-8-4Z"/>',rank:'<path d="M3 18h18M5 18V9m7 9V5m7 13v-6"/>',
+    heroes:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>',
+    rules:'<path d="M4 4h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4V4Z"/><path d="M20 4h-3a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h3V4Z"/>',
+    replay:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'};
+  const NAVS=[['home','对战大厅'],['table','我的牌桌'],['tavern','同桌广场'],['practice','自习残局'],['rank','三优榜'],['heroes','学伴图鉴'],['rules','规则书'],['replay','对局复盘']];
+  const MODES=[['identity','班会局','5–8 人 · 108 张牌'],['junzheng','八人加练赛','8 人 · 160 张牌'],['guozhan','经典同院赛','4–8 人 · 双学伴暗置'],
+    ['single','单挑擂台','1v1 · 快速对决'],['2v2','双人同桌赛','2v2 · 四人局'],['pve','自习残局','单机闯关 · 支持 AI']];
+  const HEROES=[['秦越','武道社长','理','cc_fine_guanyu.jpg'],['郝子昂','篮球社长','文','cc_fine_zhangfei.jpg'],['林亦然','学生会长','文','cc_fine_zhaoyun.jpg'],
+    ['骆时行','田径队长','文','cc_fine_machao.jpg'],['苏正仁','校长','理','cc_fine_caocao.jpg'],['陈铁面','教导主任','理','cc_fine_simayi.jpg'],
+    ['沈知遥','学习委员','文','cc_fine_zhugeliang.jpg'],['周予安','音乐社长','商','cc_fine_zhouyu.jpg'],['郭思远','谋略学神','理','cc_fine_guojia.jpg'],
+    ['甄若溪','文学社长','文','cc_fine_zhenji.jpg'],['任思瑶','文艺委员','艺','cc_com_diaochan.jpg'],['吕子谦','无双校霸','艺','cc_com_lvbu.jpg']];
+  let state={nav:'home',mode:'identity',count:5,ai:false,room:null,setup:null,faction:'全院系',query:'',ruleTab:'卡牌',claim:[false,false,false],matching:false};
+  let PVE_LEVELS=[],SPIRIT_LIST=[],SKILL_CARDS=[];
+  $('#nav').innerHTML=NAVS.map(([k,t])=>'<button type="button" data-nav="'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">'+ICON[k]+'</svg><span>'+t+'</span></button>').join('');
+
+  const modal=$('#modal');
+  function showModal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;modal.hidden=false;$('#modalClose').focus();}
+  function closeModal(){modal.hidden=true;}
+  $('#modalClose').addEventListener('click',closeModal);
+  $$('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
+  modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
+
+  function setupPanel(kind){
+    return `<div class="setup-panel"><div class="setup-head"><b>${kind==='create'?'房主设桌':'房号入桌'}</b>
+      <button class="mini-btn" id="closeSetup">收起</button></div><div class="setup-body">
+      <div><div class="card-h"><h2>创建房间</h2><span>分享邀请链接或六位房号</span></div>
+        <div class="mode-grid">${MODES.map(([k,t,d])=>'<button class="mode'+(state.mode===k?' on':'')+'" data-mode="'+k+'"><strong>'+t+'</strong><small>'+d+'</small></button>').join('')}</div>
+        <div class="form-row"><span>人数</span><div class="seg">${[2,4,5,6,8].map(n=>'<button data-count="'+n+'" class="'+(state.count===n?'on':'')+'">'+n+'</button>').join('')}</div></div>
+        <div class="form-row"><label class="check"><input type="checkbox" id="aiFill" ${state.ai?'checked':''}> AI 同学空席（本地规则兜底）</label></div>
+        <div class="room-line"><button class="btn btn-primary btn-sm" id="createRoom">创建房间</button>
+          ${state.room?'<span class="room-code">'+state.room.code+'</span><button class="mini-btn" id="copyInvite">复制邀请链接</button><button class="btn btn-ink btn-sm" id="enterTable">进入牌桌</button>':'<span class="muted">坐满后由房主开战</span>'}</div>
+      </div>
+      <div><div class="card-h"><h2>房号加入</h2><span>也可粘贴邀请链接</span></div>
+        <p class="muted" style="margin-bottom:12px">输入好友分享的六位房号，或打开邀请链接直接回到座位。支持观战与席位置入模型。</p>
+        <div class="room-line"><input class="inp" id="joinCode" maxlength="6" placeholder="六位房号" style="flex:1">
+          <button class="btn btn-outline btn-sm" id="joinRoom">加入房间</button></div>
+        <div class="card-h" style="margin-top:18px"><h2>开放房间</h2><span>点击加入</span></div>
+        <div class="list">
+          <div class="row-item"><span class="idx">01</span><div class="meta"><b>班会局 · 5 人教学桌</b><small>房号 482910 · 等待 2 人 · 新手友好</small></div><button class="mini-btn" data-join="482910">加入</button></div>
+          <div class="row-item"><span class="idx">02</span><div class="meta"><b>八人加练赛 · 全学伴自由选将</b><small>房号 703518 · 等待 1 人 · 含模型席</small></div><button class="mini-btn" data-join="703518">加入</button></div>
+        </div>
+      </div></div></div>`;
+  }
+
+  function render(){
+    $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.nav));
+    const v=$('#view'), sub=state.room?'当前房间 · '+state.room.code:'与好友或 AI 入席，同桌对弈。';
+    if(state.nav==='home'){
+      v.innerHTML=`
+      <div class="page-head"><div><div class="eyebrow">对战大厅 · 标准版</div><h1>开一桌，定胜负</h1></div>
+        <span class="status-chip">${sub}</span></div>
+      <div class="campaign">
+        <div class="campaign-content">
+          <div class="campaign-label"><span class="mark">赛季 01</span>班会局 · 八人加练赛 · 经典同院赛</div>
+          <h1>与好友或 AI 入席<br>同桌对弈</h1>
+          <p>创建房间并把邀请链接或六位房号发给朋友；空位可「接入模型」由 AI 担任，支持纯模型、人机混合与真人局。坐满后由房主开战。</p>
+          <div class="campaign-actions">
+            <button class="btn btn-primary" id="btnCreate">${state.room?'返回牌桌':'创建房间'}</button>
+            <button class="btn btn-paper" id="btnJoin">加入房间</button>
+            <button class="btn btn-ink" id="btnReplay">对局回放</button>
+            <button class="btn btn-ink" id="btnEffects">试看特效</button>
+          </div>
+        </div>
+      </div>
+      <div class="home-stat">
+        <div><b>4–8</b><span>人对局</span></div><div><b>138</b><span>位学伴</span></div>
+        <div><b>108</b><span>张经典班会局牌</span></div><div><b>AI</b><span>AI 同学空席</span></div>
+      </div>
+      ${state.setup?setupPanel(state.setup):''}
+      <div class="section-title"><h2>自习海报</h2><span>三种核心玩法 · 点击开一桌</span></div>
+      <div class="grid-3">
+        <div class="poster"><img src="assets/v6/ban_arena.jpg" alt="班会局" loading="lazy"><div class="p"><small>IDENTITY · 5–8 人</small><b>班会局</b><p>班长、班委、逃课党、插班生；108 张标准含 EX 牌堆，坐满由房主开战。</p><button class="btn btn-paper" data-quick="identity">开一桌</button></div></div>
+        <div class="poster"><img src="assets/v6/ban_rank.jpg" alt="八人加练赛" loading="lazy"><div class="p"><small>MILITARY · 8 人</small><b>八人加练赛</b><p>160 张牌堆，加入火点、雷点、藤甲与白银狮子；全学伴自由选将。</p><button class="btn btn-paper" data-quick="junzheng">开一桌</button></div></div>
+        <div class="poster"><img src="assets/v6/ban_collection.jpg" alt="经典同院赛" loading="lazy"><div class="p"><small>KINGDOM · 4–8 人</small><b>经典同院赛</b><p>四院系基础版，私看候选暗置同院系双学伴，先明置决定院系。</p><button class="btn btn-paper" data-quick="guozhan">开一桌</button></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-h"><h2>三优榜</h2><span>本周 · 实装立绘</span></div>
+          <div class="list">${[['青雀08','9,840','cc_fine_zhaoyun.jpg'],['林亦然','9,210','cc_fine_zhugeliang.jpg'],['周予安','8,760','cc_fine_zhouyu.jpg']].map((x,i)=>
+            '<div class="row-item"><span class="idx">'+(i+1)+'</span><img src="assets/char_lizhi/'+x[2]+'" alt=""><div class="meta"><b>'+x[0]+'</b><small>本周积分 '+x[1]+'</small></div><span class="gold">'+['S','S','A+'][i]+'</span></div>').join('')}</div>
+          <div class="room-line"><button class="mini-btn" data-nav-inline="rank">查看完整榜单 &gt;</button></div></div>
+        <div class="card"><div class="card-h"><h2>速配与复盘</h2><span>无需等待</span></div>
+          <p class="muted">快速匹配自动凑齐班会局 5 人桌；支持导入本地 .sgsreplay.json 逐帧复盘，或预览本领特效与牌谱。</p>
+          <div class="room-line"><button class="btn btn-primary btn-sm" id="quickMatch">${state.matching?'匹配中…':'速配开战'}</button>
+            <button class="btn btn-outline btn-sm" data-nav-inline="replay">对局回放</button>
+            <button class="btn btn-outline btn-sm" data-nav-inline="rules">规则书</button></div>
+          <div class="card-h" style="margin-top:18px"><h2>每日学业</h2><span>3 / 5</span></div>
+          <div class="row-item" style="margin-bottom:6px"><div class="meta"><b>完成 1 场班会局</b><small>奖励：学分 ×100</small></div><button class="mini-btn" data-task="0">${state.claim[0]?'已领':'领取'}</button></div>
+          <div class="row-item"><div class="meta"><b>登录学籍系统</b><small>奖励：签到券 ×1</small></div><button class="mini-btn" data-task="1">${state.claim[1]?'已领':'领取'}</button></div>
+        </div>
+      </div>`;
+      bindHome();
+    } else if(state.nav==='table'){
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">我的牌桌</div><h1>返回正在进行中的房间</h1></div></div>
+      <div class="card" style="padding:24px">${state.room?
+        `<p>房号 <b class="room-code">${state.room.code}</b> · ${state.room.modeLabel} · ${state.room.count} 人 · ${state.room.ai?'含模型补位':'真人局'}</p>
+         <div class="room-line"><button class="btn btn-primary" id="enterTable">返回牌桌</button><button class="btn btn-outline" id="copyInvite">复制邀请链接</button></div>`
+        :`<p class="muted">当前没有进行中的牌桌。</p><div class="room-line"><button class="btn btn-primary" data-nav-inline="home">去创建房间</button><a class="btn btn-outline" href="index.html">直接进入本地对局</a></div>`}</div>`;
+      $('#enterTable')?.addEventListener('click',enterTable);$('#copyInvite')?.addEventListener('click',copyInvite);
+    } else if(state.nav==='tavern'){
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">同桌广场</div><h1>房间 · 组队 · 聊天</h1></div><span class="status-chip">${srv}</span></div>
+      <div class="card"><p class="muted">创建房间后分享邀请链接或六位房号；准备、对局与结算页顶栏都有「房间聊天」，输入 @ 可指定席位或模型，每条最多 160 字。</p>
+        <div class="room-line"><button class="btn btn-primary" id="openCreate">创建房间</button>
+        <input class="inp" id="joinCode" maxlength="6" placeholder="输入六位房号"><button class="btn btn-outline" id="joinRoom">加入房间</button></div>
+        <div class="card-h" style="margin-top:20px"><h2>开放房间</h2><span>点击加入</span></div>
+        <div class="list"><div class="row-item"><span class="idx">01</span><div class="meta"><b>班会局 · 5 人教学桌</b><small>482910 · 等待 2 人</small></div><button class="mini-btn" data-join="482910">加入</button></div>
+        <div class="row-item"><span class="idx">02</span><div class="meta"><b>八人加练赛 · 全学伴自由选将</b><small>703518 · 等待 1 人</small></div><button class="mini-btn" data-join="703518">加入</button></div></div></div>`;
+      $('#openCreate')?.addEventListener('click',()=>{state.nav='home';state.setup='create';render();});
+      $('#joinRoom')?.addEventListener('click',()=>joinRoom($('#joinCode')?.value.trim()));
+      $$('[data-join]').forEach(b=>b.addEventListener('click',()=>joinRoom(b.dataset.join)));
+    } else if(state.nav==='practice'){
+      const cleared=(()=>{try{const a=JSON.parse(localStorage.getItem('cc_pve5_clear')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
+      const LVS=PVE_LEVELS.length?PVE_LEVELS:[
+        {id:1,name:'开学摸底',tip:'熟悉【点】/【到】/【补】与出牌流程'},
+        {id:2,name:'小组作业',tip:'技能联动：用【靶场瞄准】压制会偷牌的对手'},
+        {id:3,name:'月考周',tip:'资源管理：监考在旁，手卡超过 3 张要弃 1 张；用【快攻上篮】抢节奏'},
+        {id:4,name:'运动会',tip:'距离与精力博弈：体育委员每回合多摸一张，速战速决'},
+        {id:5,name:'期末考',tip:'两阶段班主任：精力降到 2 及以下时回复 1 点精力、摸 2 张，解锁【快攻上篮】并获得【高机动】光环'}];
+      const imgs=['assets/v6/ban_arena.jpg','assets/v6/ban_rank.jpg','assets/v6/ban_collection.jpg','assets/v6/ban_arena.jpg','assets/v6/ban_rank.jpg'];
+      const curSpirit=localStorage.getItem('cc_pve5_spirit')||'';
+      const spiritOpts=SPIRIT_LIST.length
+        ? SPIRIT_LIST.map(x=>'<option value="'+x.id+'" '+(x.id===curSpirit?'selected':'')+'>'+x.num+' '+x.name+(x.talent?' · '+x.talent.name+'（'+(x.talent.text||'')+'）':'')+'</option>').join('')
+        : '<option value="">（学灵数据加载中…）</option>';
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">自习残局 · 五关</div><h1>单机闯关 · 学灵助战仅此模式生效</h1></div><span class="status-chip">已通关 ${cleared.length} / ${LVS.length}</span></div>
+      <div class="grid-3">${LVS.map((lv,i)=>'<div class="poster"><img src="'+imgs[i%imgs.length]+'" alt="" loading="lazy"><div class="p"><small>第 '+lv.id+' 关'+(cleared.includes(lv.id)?' · 已通关':'')+'</small><b>'+lv.name+'</b><p>'+lv.tip+'</p><button class="btn btn-paper" type="button" onclick="ccStartPve('+lv.id+')">'+(cleared.includes(lv.id)?'再战本关':'开始挑战')+'</button></div></div>').join('')}</div>
+      <div class="card" style="margin-top:18px"><div class="card-h"><h2>学灵助战（仅 PVE 生效，不进 PVP）</h2><span>48 只学灵 · 助战天赋</span></div>
+        <div class="room-line"><select id="pveSpirit" class="inp" style="min-width:280px;max-width:100%">${spiritOpts}</select>
+          <button class="btn btn-primary btn-sm" type="button" onclick="ccStartPve(parseInt(localStorage.getItem('cc_pve5_last')||'1',10)||1)">按所选学灵开打</button></div>
+        <p class="muted" style="margin-top:8px">通关记录保存在本机（cc_pve5_clear）；结算后可点「下一关」连续挑战，第五关为两阶段班主任。</p></div>
+      <div class="section-title" style="margin-top:26px"><h2>技能卡图鉴</h2><span>${SKILL_CARDS.length||24} 张原创本领卡 · 卡面由免费生图模型生成</span></div>
+      <div class="card">${SKILL_CARDS.length
+        ? '<div class="gallery">'+SKILL_CARDS.map(c=>'<div class="hero-card" style="cursor:default" title="'+c.effect.replace(/"/g,'&quot;')+'"><img src="'+c.img+'" alt="'+c.name+'" loading="lazy"><div class="cap"><strong>'+c.name+'</strong><small>'+c.heroName+' · '+c.type+'</small></div></div>').join('')+'</div>'
+        : '<p class="muted">技能卡数据加载中…</p>'}</div>`;
+      const sel=$('#pveSpirit'); if(sel) sel.addEventListener('change',()=>{localStorage.setItem('cc_pve5_spirit',sel.value);toast('已选择学灵助战');});
+    } else if(state.nav==='rank'){
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">三优榜</div><h1>三甲与本周积分</h1></div><span class="status-chip">只认对局周积分 · battle_id 幂等</span></div>
+      <div class="card"><div class="rows head"><span>#</span><span>玩家</span><span>胜率</span><span>积分</span></div>
+      ${[['青雀08','72%','9,840'],['林亦然','68%','9,210'],['周予安','65%','8,760'],['沈知遥','63%','8,120'],['秦越','61%','7,690'],['郝子昂','59%','7,240'],[nick,'—','1,200']].map((x,i)=>
+        '<div class="rows"><span class="gold">'+(i+1)+'</span><span>'+x[0]+'</span><span>'+x[1]+'</span><span class="gold">'+x[2]+'</span></div>').join('')}</div>`;
+    } else if(state.nav==='heroes'){
+      const factions=['全院系','理','文','商','艺'];
+      const list=HEROES.filter(h=>(state.faction==='全院系'||h[2]===state.faction)&&(h[0]+h[1]).includes(state.query.trim()));
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">学伴图鉴</div><h1>院系 · 扩展 · 本领</h1></div><span class="status-chip">共 ${list.length} 位符合条件</span></div>
+      <div class="card"><div class="tools">${factions.map(f=>'<button class="'+(state.faction===f?'on':'')+'" data-faction="'+f+'">'+f+'</button>').join('')}
+        <input class="inp" id="heroQuery" placeholder="搜索学伴名 / 院系" value="${state.query}"></div>
+        ${list.length?'<div class="gallery">'+list.map(h=>'<a class="hero-card" href="index.html"><img src="assets/char_lizhi/'+h[3]+'" alt="'+h[0]+'" loading="lazy"><div class="cap"><strong>'+h[0]+'</strong><small>'+h[1]+' · '+h[2]+'</small></div></a>').join('')+'</div>'
+        :'<p class="muted" style="padding:24px 0;text-align:center">未找到符合条件的学伴。</p>'}</div>`;
+      $$('[data-faction]').forEach(b=>b.addEventListener('click',()=>{state.faction=b.dataset.faction;render();}));
+      $('#heroQuery').addEventListener('input',e=>{state.query=e.target.value;const p=e.target.selectionStart;render();$('#heroQuery').focus();$('#heroQuery').setSelectionRange(p,p);});
+    } else if(state.nav==='rules'){
+      const rules=[['从建房到开战','经典班会局供 5–8 人使用标准含 EX 与加练篇的 160 张牌。纯班会局使用 108 张标准含 EX 游戏牌。八人加练赛固定八席，经典同院赛使用独立四院系牌堆。空位可接入模型，坐满后由房主开战。'],
+        ['身份与胜负','班长开局亮明身份，其他人阵亡时亮身份。逃课党和插班生都阵亡，班长与班委获胜；班长阵亡时若只剩插班生一人存活则插班生获胜，否则逃课党获胜。打满 120 轮仍未分胜负则和局。'],
+        ['经典同院赛 · 四院系基础版','4–8 人，每人私看四名候选，依次锁定同院系主将和副将。两将均暗置开局，先明置的一方决定院系，超过开局总人数一半时后来明置者成为各自独立的野心家。'],
+        ['八人加练赛 · 160 张','班长一人、班委两人、逃课党四人、插班生一人。108 张标准含 EX 游戏牌加入加练篇 52 张；火点与雷点共用出杀次数，加练可加强下一张【点】，铁索妙计让属性伤害传导给横置学伴。'],
+        ['回合与手牌','每回合依次经过准备、裁定、摸牌、出牌、弃牌和结束阶段。通常摸两张牌，出牌阶段限使用一张【点】。点可用手牌直接使用，弃牌选满即一起提交。'],
+        ['观战与重连','有真人参战时旁观席显示公开牌面；用原浏览器重新打开邀请链接可以找回座位。房间连续 24 小时无状态更新后过期。']];
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">规则书</div><h1>模式 · 卡牌 · 结算</h1></div></div>
+      <div class="card"><div class="tools">${['卡牌','本领衍生牌','模式规则'].map(t=>'<button class="'+(state.ruleTab===t?'on':'')+'" data-rtab="'+t+'">'+t+'</button>').join('')}</div>
+        ${rules.map(r=>'<div class="rule-sec"><h4>'+r[0]+'</h4><p>'+r[1]+'</p></div>').join('')}</div>`;
+      $$('[data-rtab]').forEach(b=>b.addEventListener('click',()=>{state.ruleTab=b.dataset.rtab;render();}));
+    } else if(state.nav==='replay'){
+      v.innerHTML=`<div class="page-head"><div><div class="eyebrow">对局回放</div><h1>逐步复盘与导入</h1></div></div>
+      <div class="card"><p class="muted">可观看示例五人身份回放，或导入本地 .sgsreplay.json 逐帧查看选将、出牌与终局身份揭晓。</p>
+        <div class="room-line"><button class="btn btn-primary" id="playDemo">播放示例回放</button>
+          <label class="btn btn-outline">导入回放文件<input type="file" accept=".json" id="replayFile" hidden></label></div></div>`;
+      $('#playDemo').addEventListener('click',openReplay);
+      $('#replayFile').addEventListener('change',e=>toast('已选择回放：'+(e.target.files[0]?.name||'')));
+    }
+    $$('[data-nav-inline]').forEach(b=>b.addEventListener('click',()=>{state.nav=b.dataset.navInline;render();}));
+  }
+
+  function openReplay(){showModal('对局回放 · 五人身份示例',
+    '<p class="muted">示例牌谱 · 从选将到结算，共 42 步</p><div class="replay-bar"><i></i></div>'+
+    '<div class="list"><div class="row-item"><span class="idx">01</span><div class="meta"><b>选将阶段</b><small>主公先选，其余玩家各从三名独立候选中选一名</small></div></div>'+
+    '<div class="row-item"><span class="idx">02</span><div class="meta"><b>第 3 轮 · 南蛮入侵</b><small>群体牌逐座结算，标出受影响角色与响应</small></div></div>'+
+    '<div class="row-item"><span class="idx">03</span><div class="meta"><b>终局 · 身份揭晓</b><small>反贼阵亡，班长与班委获胜</small></div></div></div>');}
+  function openEffects(){showModal('试看特效',
+    '<p class="muted">牌桌特效预览：水墨指向线、属性伤害传导、状态标记与减少动态效果开关。</p>'+
+    '<div class="grid-2" style="margin-top:12px"><div class="poster" style="min-height:140px"><img src="assets/v6/ban_arena.jpg" alt=""><div class="p"><b>火焰 / 雷电传伤</b><p>铁索连环横置角色依次点亮</p></div></div>'+
+    '<div class="poster" style="min-height:140px"><img src="assets/v6/ban_rank.jpg" alt=""><div class="p"><b>水墨指向线</b><p>指向正在结算的角色</p></div></div></div>');}
+
+  function bindHome(){
+    $('#btnCreate')?.addEventListener('click',()=>{if(state.room){state.nav='table';render();return;}state.setup='create';render();});
+    $('#btnJoin')?.addEventListener('click',()=>{state.setup='join';render();});
+    $('#btnReplay')?.addEventListener('click',openReplay);
+    $('#btnEffects')?.addEventListener('click',openEffects);
+    $('#closeSetup')?.addEventListener('click',()=>{state.setup=null;render();});
+    $$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.quick;state.setup='create';render();}));
+    $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;render();}));
+    $$('[data-count]').forEach(b=>b.addEventListener('click',()=>{state.count=+b.dataset.count;render();}));
+    $('#aiFill')?.addEventListener('change',e=>state.ai=e.target.checked);
+    $('#createRoom')?.addEventListener('click',()=>{
+      const code=String(Math.floor(100000+Math.random()*900000));
+      const modeLabel=(MODES.find(m=>m[0]===state.mode)||MODES[0])[1];
+      state.room={code,modeLabel,count:state.count,ai:state.ai};
+      $('#roomPill').hidden=false;$('#roomPillText').textContent='房号 '+code;
+      toast('房间 '+code+' 创建成功');render();
+    });
+    $('#copyInvite')?.addEventListener('click',copyInvite);
+    $('#enterTable')?.addEventListener('click',enterTable);
+    $('#joinRoom')?.addEventListener('click',()=>joinRoom($('#joinCode')?.value.trim()));
+    $$('[data-join]').forEach(b=>b.addEventListener('click',()=>joinRoom(b.dataset.join)));
+    $$('[data-task]').forEach(b=>b.addEventListener('click',()=>{
+      const i=+b.dataset.task;if(state.claim[i]){toast('今日已领取');return;}
+      state.claim[i]=true;b.textContent='已领';b.disabled=true;toast('领取成功');
+    }));
+    $('#quickMatch')?.addEventListener('click',()=>{
+      if(state.matching)return;state.matching=true;const b=$('#quickMatch');b.disabled=true;
+      let n=3;b.textContent='匹配中… '+n+'s';const t=setInterval(()=>{n--;
+        if(n>0)b.textContent='匹配中… '+n+'s';else{clearInterval(t);state.matching=false;
+          state.room={code:String(Math.floor(100000+Math.random()*900000)),modeLabel:'速配 · 班会局',count:5,ai:true};
+          $('#roomPill').hidden=false;$('#roomPillText').textContent='房号 '+state.room.code;
+          toast('匹配成功，已为你开桌');render();
+        }},1000);
+    });
+  }
+  function copyInvite(){
+    if(!state.room){toast('请先创建或加入房间');return;}
+    const url=location.href.split('#')[0]+'?room='+state.room.code;
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>toast('已复制房间邀请链接')).catch(()=>toast('邀请码：'+state.room.code));
+    else toast('邀请码：'+state.room.code);
+  }
+  function enterTable(){localStorage.setItem('cc_games',String(+(localStorage.getItem('cc_games')||0)+1));location.href='index.html';}
+  function joinRoom(code){
+    if(!/^\d{6}$/.test(code||'')){toast('请输入六位数字房号');return;}
+    state.room={code,modeLabel:'好友房间',count:5,ai:false};
+    $('#roomPill').hidden=false;$('#roomPillText').textContent='房号 '+code;
+    toast('已加入房间 '+code);state.nav='table';render();
+  }
+  $$('#nav button').forEach(b=>b.addEventListener('click',()=>{state.nav=b.dataset.nav;render();}));
+  $('#motionBtn').addEventListener('click',()=>{
+    const off=document.body.classList.toggle('no-motion');
+    if(off){const st=document.createElement('style');st.id='motionOff';st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';document.head.appendChild(st);}
+    else document.getElementById('motionOff')?.remove();
+    toast(off?'已关闭界面动效':'已开启界面动效');
+  });
+  const q=new URLSearchParams(location.search).get('room');if(q&&/^\d{6}$/.test(q))joinRoom(q);
+  setInterval(()=>$('#onlineNum').textContent=(1240+Math.floor(Math.random()*90)).toLocaleString(),6000);
+  window.ccStartPve=function(lv){
+    const sel=document.getElementById('pveSpirit');
+    if(sel) localStorage.setItem('cc_pve5_spirit',sel.value||'');
+    localStorage.setItem('cc_pve5_level',String(lv||1));
+    localStorage.removeItem('cc_guide_duel');localStorage.removeItem('cc_match_pending');
+    localStorage.setItem('cc_pve5','pending');
+    location.href='index.html';
+  };
+  async function loadCampusMods(){
+    try{
+      const [a,b,c]=await Promise.all([
+        import('./extension/校园杀/pve_levels.js'),
+        import('./extension/校园杀/spirits_talent.js'),
+        import('./extension/校园杀/cards_data.js')
+      ]);
+      PVE_LEVELS=a.CAMPUS_PVE_LEVELS||[];
+      SPIRIT_LIST=b.SPIRIT_TALENT_LIST||[];
+      SKILL_CARDS=c.SKILL_CARDS||[];
+    }catch(e){console.warn('[校园杀] 大厅模块加载失败',e);}
+    render();
+  }
+  render();
+  loadCampusMods();
+})();
+</script>
+</body>
+</html>

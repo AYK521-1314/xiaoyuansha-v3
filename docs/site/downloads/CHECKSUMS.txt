@@ -1,19 +1,19 @@
-# 校园杀 v3.1.0 · build 49 校验码（构建日期 2026-12-26）
+# 校园杀 v3.1.1 · build 50 校验码（构建日期 2026-12-26）
 # 下载后请核对；Android 安装前建议先核对 SHA256
 #
-# [安卓 APP] 线上文件：campus-clash-v3.1.0-b49-android.apk
-#  显示名：校园杀-v3.1.0-b49-安卓APP.apk
-#  大小：186.4 MiB（195.4 MB）（195,432,749 字节）
-#  MD5   ：d3f7a6eff6b7db6319ba86d5e9de5595
-#  SHA256：ae06b3c1bd894d937a964bbcdb5fb34bd9660621fa12de6cb16a398dc944e6c7
+# [安卓 APP] 线上文件：campus-clash-v3.1.1-b50-android.apk
+#  显示名：校园杀-v3.1.1-b50-安卓APP.apk
+#  大小：196.6 MiB（206.2 MB）（206,161,741 字节）
+#  MD5   ：07362171cf0eaae8661b1b85fc0c0295
+#  SHA256：7c836fffa2be226a9a93522f3d57701d7ab0e02c3d3c969db3f8c4593c3f8b42
 #
 # [完整客户端资源包]
-#  文件：校园杀-v3.1.0-完整客户端.zip
-#  大小：177 MiB（185,194,900 字节）
-#  MD5   ：e2f001f1d25abf19df75e6c5aed8dbd5
-#  SHA256：e1ead694ccb676f514aed50b0299bf193f196cf6741502e5d079a92cbe7f1aa3
+#  文件：校园杀-v3.1.1-完整客户端.zip
+#  大小：187 MiB（196,214,651 字节）
+#  MD5   ：07fe3bb6cd1b2085847c9d3df1ba60f6
+#  SHA256：9d68bff2a528f3ea0c690bad905fc01b33a9f940b4378d27a84349f49308e266
 #
-d3f7a6eff6b7db6319ba86d5e9de5595  校园杀-v3.1.0-b49-安卓APP.apk
-ae06b3c1bd894d937a964bbcdb5fb34bd9660621fa12de6cb16a398dc944e6c7  校园杀-v3.1.0-b49-安卓APP.apk
-e2f001f1d25abf19df75e6c5aed8dbd5  校园杀-v3.1.0-完整客户端.zip
-e1ead694ccb676f514aed50b0299bf193f196cf6741502e5d079a92cbe7f1aa3  校园杀-v3.1.0-完整客户端.zip
+07362171cf0eaae8661b1b85fc0c0295  校园杀-v3.1.1-b50-安卓APP.apk
+7c836fffa2be226a9a93522f3d57701d7ab0e02c3d3c969db3f8c4593c3f8b42  校园杀-v3.1.1-b50-安卓APP.apk
+07fe3bb6cd1b2085847c9d3df1ba60f6  校园杀-v3.1.1-完整客户端.zip
+9d68bff2a528f3ea0c690bad905fc01b33a9f940b4378d27a84349f49308e266  校园杀-v3.1.1-完整客户端.zip

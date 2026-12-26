@@ -20,7 +20,7 @@ export const TUTORIAL_LEVELS = [
     n: 1,
     title: "出牌与选目标",
     enemy: "sunquan",
-    enemyName: "孙明",
+    enemyName: "孙予怀",
     first: "me",
     hand: [
       { c: "sha", suit: "spade", num: 8 },
@@ -31,9 +31,9 @@ export const TUTORIAL_LEVELS = [
   },
   {
     n: 2,
-    title: "闪避响应",
+    title: "到响应",
     enemy: "huangyueying",
-    enemyName: "黄巧匠",
+    enemyName: "黄思齐",
     first: "enemy",
     hand: [
       { c: "sha", suit: "club", num: 9 },
@@ -44,9 +44,9 @@ export const TUTORIAL_LEVELS = [
   },
   {
     n: 3,
-    title: "补给回血",
+    title: "补精力回复",
     enemy: "zhouyu",
-    enemyName: "周律",
+    enemyName: "周予安",
     first: "enemy",
     hand: [
       { c: "sha", suit: "spade", num: 10 },
@@ -59,7 +59,7 @@ export const TUTORIAL_LEVELS = [
     n: 4,
     title: "妙计辅助",
     enemy: "luxun",
-    enemyName: "陆儒",
+    enemyName: "陆知行",
     first: "me",
     hand: [
       { c: "wuzhong", suit: "heart", num: 7 },
@@ -72,7 +72,7 @@ export const TUTORIAL_LEVELS = [
     n: 5,
     title: "综合演练",
     enemy: "lvmeng",
-    enemyName: "吕书虫",
+    enemyName: "吕知书",
     first: "me",
     hand: [
       { c: "wuzhong", suit: "heart", num: 8 },
@@ -106,21 +106,6 @@ export function installTutorial(ctx) {
 
   state = { hero, level, def, ctx, started: false, over: false, stepId: null, locked: false };
   window.__ccTut = state;
-
-  // 0) 教学关禁用「出牌阶段超时自动托管」：新手需要时间读引导，不能被 AI 接管出牌或自动跳过濒死询问
-  try {
-    if (!ui.click.__ccTutAutoHooked) {
-      const rawAuto = ui.click.auto;
-      ui.click.auto = function () {
-        // 教学关期间屏蔽一切自动托管入口（超时 forced / 其他无参调用）；引导层自带的「取消」自动点击不经过这里
-        if (isTutOn()) return;
-        return rawAuto.apply(this, arguments);
-      };
-      ui.click.__ccTutAutoHooked = true;
-    }
-  } catch (e) {
-    console.error("[校园杀][教程] hook 自动托管失败", e);
-  }
 
   // 1) 拦截单挑模式对 game.chooseCharacter 的赋值：开局直接强制指定双方学伴
   let stored;
@@ -202,7 +187,7 @@ function tutorialChoose(st) {
   const enemy = game.players.find((p) => p !== me);
   if (!me || !enemy) return;
 
-  // 身份/先手：默认玩家先手；学闪避/补给的关卡由对手先手出招
+  // 身份/先手：默认玩家先手；学到/补的关卡由对手先手出招
   const firstEnemy = def.first === "enemy";
   me.identity = firstEnemy ? "fan" : "zhu";
   enemy.identity = firstEnemy ? "zhu" : "fan";
@@ -216,7 +201,7 @@ function tutorialChoose(st) {
 
   me.init(st.hero);
   enemy.init(def.enemy);
-  // 教学关固定体力：我方 4，对手 1（保证每个教学点完成后一击收尾）
+  // 教学关固定精力：我方 4，对手 1（保证每个教学点完成后一击收尾）
   me.maxHp = 4;
   me.hp = 4;
   me.update();
@@ -267,7 +252,7 @@ function tutorialChoose(st) {
           return;
         }
         // 任一角色回合开始（含敌方先手的回合）就启动引导层：
-        // 第 2/3 关敌方先手出【攻击】，响应窗口出现在敌方回合内，引导条必须提前就位
+        // 第 2/3 关敌方先手出【点】，响应窗口出现在敌方回合内，引导条必须提前就位
         if (trigger.name === "phase" && player === (game.zhu || game.players[0])) {
           if (!st.started) {
             st.started = true;
@@ -360,10 +345,9 @@ function startLevelUI(st) {
       if (!st.started || st.over || !st.locked) return;
       const t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest(".cc-tut-allow") || t.closest("#cc-go-lobby") || t.closest("#cc-menu-pop") || t.closest("#cc-tut-clear") || t.closest(".cc-skillchip") || t.closest(".cc-sortbtn") || t.closest("#cc-dying") || t.closest("#cc-mute") || t.closest("#cc-hand-expand") || t.closest("#cc-hand-grid")) return;
+      if (t.closest(".cc-tut-allow") || t.closest("#cc-go-lobby") || t.closest("#cc-menu-pop") || t.closest("#cc-tut-clear") || t.closest(".cc-skillchip") || t.closest(".cc-sortbtn")) return;
       e.stopPropagation();
       e.preventDefault();
-      try { if (window.__ccBfxIllegal) window.__ccBfxIllegal(t); } catch (e2) {}
       flashBanner(st);
     },
     true
@@ -400,11 +384,6 @@ function showClear(st, win, last) {
 function getStep(st) {
   const my = st.ctx.game && st.ctx.game.me;
   if (!my) return null;
-  // 0) 新手救援成功：教学目的已达成（对手被救活），不再要求继续出牌，直接引导本关通过
-  const bfx = window.__ccBattleFx;
-  if (bfx && bfx.dying && bfx.dying.resolved && !st.over) {
-    return { id: "rescued_pass", prompt: "已救活对手！本关完成，即将进入下一关…" };
-  }
   const cards = [...document.querySelectorAll("#handcards1 .card, #handcards2 .card")];
   const findCard = (name) => cards.find((c) => c.getAttribute("data-card-name") === name) || null;
   const has = (name) => !!findCard(name);
@@ -419,28 +398,28 @@ function getStep(st) {
     .map((d) => d.innerText || "")
     .join("\n");
 
-  // 1) 濒死询问：对手体力归零时，点击【取消】不救场 → 对手出局，本关结束
+  // 1) 濒死询问：对手精力归零时，点击【取消】不救场 → 对手出局，本关结束
   if (cancelBtn && dialogTxt.indexOf("濒死") !== -1) {
     return {
       id: "rescue_cancel",
-      prompt: "对手濒死！可选「帮助救援」消耗 1 点救援次数，或「放弃」结束本关",
+      prompt: "对手倒下了！点击【取消】不救援，结束本关",
       cancel: true,
     };
   }
 
-  // 2) 对手出【攻击】时的响应窗口
+  // 2) 对手出【点】时的响应窗口
   if (cancelBtn) {
     if (st.level === 2 && has("shan")) {
       return {
         id: "resp_shan",
-        prompt: "对手对你使用了【攻击】！点击手牌中的【闪避】抵消",
+        prompt: "对手对你使用了【点】！点击手牌中的【到】抵消",
         card: "shan",
       };
     }
     if (st.level === 3) {
       return {
         id: "resp_cancel",
-        prompt: "对手使用了【攻击】！本关先点击【取消】硬吃伤害，学习用【补给】回血",
+        prompt: "对手使用了【点】！本关先点击【取消】硬吃伤害，学习用【补】精力回复",
         cancel: true,
       };
     }
@@ -465,7 +444,7 @@ function getStep(st) {
   if (st.level === 3 && has("tao")) {
     return {
       id: "pick_tao",
-      prompt: "体力受损！点击【补给】回复 1 点体力",
+      prompt: "精力受损！点击【补】回复 1 点精力",
       card: "tao",
     };
   }
@@ -474,13 +453,13 @@ function getStep(st) {
     if (shaEl && shaEl.classList.contains("selected")) {
       return {
         id: "pick_target",
-        prompt: "已选中【攻击】！点击对手【" + st.def.enemyName + "】出牌",
+        prompt: "已选中【点】！点击对手【" + st.def.enemyName + "】出牌",
         target: true,
       };
     }
     return {
       id: "pick_sha",
-      prompt: "点击手牌中的【攻击】",
+      prompt: "点击手牌中的【点】",
       card: "sha",
     };
   }
@@ -503,19 +482,6 @@ function drive(st) {
   st.locked = true;
   clearAllow();
   setPrompt(st, step.prompt);
-
-  if (step.id === "rescued_pass") {
-    // 救援成功即完成本关（避免补牌后同回合无法再出【攻击】而卡在引导循环）
-    if (!st.rescuePassed) {
-      st.rescuePassed = true;
-      setTimeout(() => {
-        if (st.over) return;
-        st.over = true;
-        tutorialOnOver(st, true);
-      }, 700);
-    }
-    return;
-  }
 
   if (step.card) {
     const el = [...document.querySelectorAll("#handcards1 .card, #handcards2 .card")].find(

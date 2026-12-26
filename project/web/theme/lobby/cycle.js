@@ -154,15 +154,6 @@
   var CN = { voucher: '奖学金', ticket: '学券', credit: '学分', star: '学星', chalk: '粉笔', coupon: '抵价券', stoneC: '学能卡·小', stoneR: '学能卡·中', stoneL: '学能卡·大', spiritShardA: '学灵碎片·A', spiritShardB: '学灵碎片·B', spiritShardS: '学灵碎片·S', invokeTicket: '招新报名表', evoStone: '升学推荐信', transmute: '跳级申请表' };
   function rname(k) { return CN[k] || k; }
   function rwText(r) { return r.type === 'coupon' ? '抵价券(满' + r.min + '减' + r.face + '·' + (r.days || 14) + '天)' : rname(r.type) + '×' + r.amount; }
-  /* v15：奖励缩略图（活动中心大物品图 + 任务奖励缩略图） */
-  function rwImg(r) {
-    var m = { ticket: 'item_xuequan.webp', credit: 'item_xuefen.webp', voucher: 'item_jiangxuejin.webp', chalk: 'item_rename_card.webp', star: 'item_xuexing.webp', coupon: 'item_dijiaquan.webp', spiritShardB: 'item_spirit_shard_b.webp', spiritShardS: 'item_spirit_shard_s.webp', spiritShard: 'item_spirit_shard_s.webp', recruitcard: 'item_draw_ticket.webp', invokeTicket: 'item_draw_ticket.webp', giftpack: 'item_gift_box_1.webp', pickD: 'item_draw_ticket.webp', pickS: 'item_draw_ticket.webp', pickA: 'item_draw_ticket.webp', pickB: 'item_draw_ticket.webp', renamecard: 'item_rename_card.webp', mark: 'item_exclusive_mark.webp', stoneL: 'item_xueneng_l.webp', xueneng: 'item_xueneng_m.webp' };
-    return 'assets/ui_visual/items/' + (m[r.type] || 'item_gift_box_1.webp');
-  }
-  function rwThumb(r) {
-    var tag = r.type === 'coupon' ? ('满' + r.min + '减' + r.face) : ('×' + r.amount);
-    return '<span class="cy-rw" title="' + esc(rwText(r)) + '"><img src="' + rwImg(r) + '" alt=""><b>' + esc(tag) + '</b></span>';
-  }
   function money(k) { var u = L3() && L3().ui; return u ? u.money(k) : ''; }
   function icon(n) { var u = L3() && L3().ui; return u ? u.svg(n) : ''; }
 
@@ -1029,7 +1020,7 @@
       return '<div class="c cy-logrow"><b>' + esc(a.name) + '</b><span>' + fmt(a.startAt).slice(5) + ' ~ ' + fmt(a.endAt).slice(5) + ' · ' + (a.type === 'sign' ? '签到' : a.type === 'pve' ? '挑战' : '任务') + '</span>' + st + '</div>';
     }).join('');
     var logs = '<div class="sect-t">最近结算日志</div>' + (d.log.length ? d.log.map(function (l) { return '<div class="c cy-logrow"><b>' + fmt(l.at).slice(5) + '</b><span>' + esc(l.text) + '</span></div>'; }).join('') : '<div class="c desc-card">暂无结算日志</div>');
-    return ui.head({ t: '时间控制台', s: '单机本地调度 · 时间校准与验收', r: '' })
+    return ui.head({ t: '时间控制台', s: '单机本地调度 · 调试与验收', r: '' })
       + '<div class="pg-body">' + info + btns + acts + logs
       + '<div class="c desc-card">说明：不常驻后台定时器，仅在启动、切回前台、时间跳转时调用同一入口 <code>CC.cycle.settle()</code> 补算；离线超过 ' + ((cfg().time.maxOfflineCatchupDays) || 45) + ' 天时按上限窗口补算并截断历史累计（streak 重置），防止调表刷取；系统时间回退超过 ' + Math.round(((cfg().time.rollbackToleranceMs) || 300000) / 60000) + ' 分钟将触发锁定并暂停结算。</div></div>';
   }
@@ -1040,18 +1031,6 @@
     if (action === 'cyActSign') { actSign(ds.key); return; }
     if (action === 'cyActClaim') { actClaim(ds.key, ds.task || ''); return; }
     if (action === 'cyActGo') { try { L3().nav('pveMap', {}); } catch (e) {} return; }
-    if (action === 'cyActDetail') {
-      var insts = instancesAt(loadState(), now());
-      var f = null; for (var i = 0; i < insts.length; i++) { if (insts[i].key === ds.key) { f = insts[i]; break; } }
-      if (f) {
-        var df = f.def; var rw = '';
-        if (df.type === 'sign') rw = (df.days || []).map(function (x, ix) { return '第' + (ix + 1) + '天：' + (x.rewards || []).map(rwText).join('+'); }).join('；');
-        else if (df.type === 'task') rw = (df.tasks || []).map(function (x) { return x.name + ' → ' + (x.rewards || []).map(rwText).join('+'); }).join('；');
-        else rw = (df.rewards || []).map(rwText).join('、');
-        try { L3().rulesModal(f.name, '<p>' + esc(df.desc || '') + '</p><p><b>活动奖励</b>：' + esc(rw) + '</p><p>时间：' + fmt(f.startAt).slice(5) + ' ~ ' + fmt(f.endAt).slice(5) + '（' + (f.state === 'active' ? '进行中' : '未开启') + '）</p>'); } catch (e) {}
-      }
-      return;
-    }
     if (action === 'cyDebugJump') { debugJump(ds.k); return; }
   }
 
@@ -1070,9 +1049,8 @@
     if (!list.length) return '';
     return list.map(function (inst) {
       var def = inst.def; var act = inst.state === 'active' ? s.acts[inst.key] : null;
-      var head = '<div class="cy-ev-h"><b>' + esc(inst.name) + '</b><span class="pill ' + (inst.state === 'active' ? 'cy-st-on' : 'cy-st-standby') + '">' + (inst.state === 'active' ? '进行中' : '未开启') + '</span><span class="cy-ev-cd">' + (inst.state === 'active' ? '剩余 <em data-cy-cd="' + inst.endAt + '">' + fmtLeft(inst.endAt - t) + '</em>' : '<em data-cy-until="' + inst.startAt + '">还有 ' + fmtLeft(inst.startAt - t) + '</em>') + '</span><button class="cy-det" data-act="cyActDetail" data-key="' + inst.key + '">详情</button></div>'
+      var head = '<div class="cy-ev-h"><b>' + esc(inst.name) + '</b><span class="pill ' + (inst.state === 'active' ? 'cy-st-on' : 'cy-st-standby') + '">' + (inst.state === 'active' ? '进行中' : '未开启') + '</span><span class="cy-ev-cd">' + (inst.state === 'active' ? '剩余 <em data-cy-cd="' + inst.endAt + '">' + fmtLeft(inst.endAt - t) + '</em>' : '<em data-cy-until="' + inst.startAt + '">还有 ' + fmtLeft(inst.startAt - t) + '</em>') + '</span></div>'
         + '<p class="cy-ev-d">' + esc(def.desc || '') + '</p>';
-      var detBtn = '<button class="cy-det" data-act="cyActDetail" data-key="' + inst.key + '">活动详情</button>';
       var body = '';
       if (inst.state !== 'active') return '<div class="c cy-ev upcoming">' + head + '<div class="cy-ev-rw">奖励：' + (def.type === 'sign' ? (def.days || []).map(function (d) { return (d.rewards || []).map(rwText).join('+'); }).slice(0, 3).join(' ｜ ') : def.type === 'task' ? (def.tasks || []).map(function (x) { return x.name + ' → ' + (x.rewards || []).map(rwText).join('+'); }).join(' ｜ ') : (def.rewards || []).map(rwText).join('、')) + '</div></div>';
       if (def.type === 'sign') {
@@ -1080,17 +1058,14 @@
         var todayDone = (act.lastSignDate === dateKey(t));
         var cols = (def.days || []).map(function (d, i) {
           var done = (act.signDays || []).indexOf(i) >= 0; var cur = i === dayIdx;
-          var big = total >= 5 && (i === total - 1 || i === total - 3);
-          return '<div class="cy-day' + (done ? ' done' : '') + (cur ? ' cur' : '') + (big ? ' cy-big' : '') + '"><b>第' + (i + 1) + '天' + (big ? '<i>大奖</i>' : '') + '</b><span class="cy-rws">' + (d.rewards || []).map(rwThumb).join('') + '</span><em>' + (done ? '已领' : cur ? '今日' : '') + '</em></div>';
+          return '<div class="cy-day' + (done ? ' done' : '') + (cur ? ' cur' : '') + '"><b>第' + (i + 1) + '天</b><span>' + (d.rewards || []).map(rwText).join('<br>') + '</span><em>' + (done ? '已领' : cur ? '今日' : '') + '</em></div>';
         }).join('');
         body = '<div class="cy-days">' + cols + '</div><div class="cy-ev-act"><span class="cy-sub">已签到 ' + (act.signDays || []).length + ' / ' + total + ' 天</span><button class="btn ' + (todayDone ? 'p is-off' : 'pri') + ' sm" data-act="cyActSign" data-key="' + inst.key + '">' + (todayDone ? '今日已签到' : '签到领取第' + (Math.min(total, dayIdx + 1)) + '天') + '</button></div>';
       } else if (def.type === 'task') {
         body = '<div class="cy-tasks">' + (def.tasks || []).map(function (tk) {
           var cur = Math.min(tk.need, sumMetric(s, tk.metric, inst.startAt, Math.min(t, inst.endAt)));
           var done = cur >= tk.need; var claimed = act.claimed['t:' + tk.id];
-          var tico = icon(tk.id === 'rankwin2' ? 'trophy' : (tk.id === 'spend200' ? 'shop' : 'task'));
-          var tname = String(tk.name || '').replace(/（[^）]*）/g, '');
-          return '<div class="cy-trow' + (done ? ' done' : '') + '"><span class="cy-tico">' + tico + '</span><div class="cy-tmid"><b title="' + esc(tk.name) + '">' + esc(tname) + '</b><div class="prog"><i style="width:' + Math.round(cur / tk.need * 100) + '%"></i></div><span>' + cur + ' / ' + tk.need + '</span></div><span class="cy-trw">' + (tk.rewards || []).map(rwThumb).join('') + '</span><button class="btn ' + (claimed ? 'p is-off' : (done ? 'pri' : 'p is-off')) + ' sm" data-act="cyActClaim" data-key="' + inst.key + '" data-task="' + tk.id + '">' + (claimed ? '已领取' : done ? '领取' : '未完成') + '</button></div>';
+          return '<div class="cy-trow"><div class="cy-tmid"><b>' + esc(tk.name) + '</b><div class="prog"><i style="width:' + Math.round(cur / tk.need * 100) + '%"></i></div><span>' + cur + ' / ' + tk.need + '</span></div><span class="cy-trw">' + (tk.rewards || []).map(rwText).join('、') + '</span><button class="btn ' + (claimed ? 'p is-off' : (done ? 'pri' : 'p is-off')) + ' sm" data-act="cyActClaim" data-key="' + inst.key + '" data-task="' + tk.id + '">' + (claimed ? '已领取' : done ? '领取' : '未完成') + '</button></div>';
         }).join('') + '</div>';
       } else if (def.type === 'pve') {
         var cur2 = Math.min(def.need || 1, sumMetric(s, def.metric || 'pve', inst.startAt, Math.min(t, inst.endAt)));

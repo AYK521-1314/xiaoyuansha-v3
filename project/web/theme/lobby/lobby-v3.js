@@ -73,9 +73,6 @@ const IC = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
   alert: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
   flame: '<path d="M12 3c3 4 6 6 6 10a6 6 0 01-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-6 2-9z"/>',
-  star: '<path d="M12 3l2.6 6 6.5.6-4.9 4.3 1.5 6.4L12 17l-5.7 3.3 1.5-6.4L3 9.6 9.4 9z"/>',
-  trash: '<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',
-  down: '<path d="M12 4v14M6 12l6 7 6-7"/>',
 };
 const IAL = { giftpack: 'gift', lotasign: 'lota', wishstar: 'wish', monthcard: 'month', shopbag: 'shop', orb: 'orb', lantern: 'lantern', coins: 'coins' };
 const svg = (n) => `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || IC[IAL[n]] || IC.more}</svg>`;
@@ -90,9 +87,7 @@ const ITEM_ICON_SVG = {
   spiritShard: '<svg class="curi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.2 5.4 5.8.5-4.4 3.8 1.4 5.7L12 15.8 6.9 18.9l1.4-5.7L4 9.4l5.8-.5z" fill="rgba(176,128,31,.3)" stroke="#B0801F" stroke-width="1.3"/><path d="M12 8v7M9 11h6" stroke="#B0801F" stroke-width="1.1"/></svg>',
   coupon: '<svg class="curi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="rgba(176,128,31,.18)" stroke="#B0801F" stroke-width="1.4"/><path d="M8 6v12" stroke="#B0801F" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M11.5 10.2h6M11.5 13.6h6" stroke="#B0801F" stroke-width="1.3"/><circle cx="17.2" cy="15.4" r="1" fill="#B0801F"/></svg>',
 };
-/* v16：货币图标统一为暗金国风小图（ui_visual items） */
-const CURI_IMG = { voucher: 'item_jiangxuejin.webp', ticket: 'item_xuequan.webp', credit: 'item_xuefen.webp', star: 'item_xuexing.webp', chalk: 'item_fenbi.webp' };
-const money = (k) => ITEM_ICON_SVG[k] || (CURI_IMG[k] ? `<img class="curi" src="assets/ui_visual/items/${CURI_IMG[k]}" alt="">` : `<img class="curi" src="assets/v6/items/${k}.png" alt="">`);
+const money = (k) => ITEM_ICON_SVG[k] || `<img class="curi" src="assets/v6/items/${k}.png" alt="">`;
 const Q_OF = { gold: '精英', purple: '稀有', blue: '普通' };
 const qCls = (q) => q === '精英' ? 'elite' : (q === '稀有' ? 'rare' : (q === '传说' ? 'legend' : 'common'));
 export const iconSvg = (k) => { const m = { giftbox: 'gift', voucher: 'coins', ticket: 'recruit', credit: 'book', star: 'wish', chalk: 'renamecard' }; return ic(IC[k] ? k : (m[k] || 'more')); };
@@ -457,61 +452,13 @@ function migrate(s) {
   if (!out.aiMode) out.aiMode = 'A';
   if (!out.aiPersona) out.aiPersona = 'cs';
   if (typeof out.chalkRegenAt !== 'number' || !out.chalkRegenAt) out.chalkRegenAt = TimeBase.now();
-  /* v14 学伴图鉴修复：旧存档 heroes 键并入 collection；zhaoyun 与 zy 同为「林胜」 */
-  if (!Array.isArray(out.heroes)) out.heroes = [];
-  if (!out.granted || typeof out.granted !== 'object') out.granted = {};
-  const KMAP = { zhaoyun: 'zy' };
-  const validK = (k) => { try { return HEROES.some(h => h.k === k); } catch (e) { return true; } };
-  out.heroes.forEach(k => { const kk = KMAP[k] || k; if (validK(kk) && !out.collection.includes(kk)) out.collection.push(kk); });
-  const fl = out.flags || {};
-  if ((fl.newbieDone || fl.guideDone) && !out.granted.tutorial5v14) {
-    ['guanyu', 'zhangfei', 'zy', 'machao', 'huangzhong'].forEach(k => { if (!out.collection.includes(k)) out.collection.push(k); });
-    out.granted.tutorial5v14 = Date.now();
-    out._tutorialPatched = true;
-  }
-  /* v19：邮箱奖学金总额压到 1 万以内（旧存档未领取的新生礼包同步压缩）；补齐邮件时间戳用于详情展示 */
-  const nm19 = out.mails.find(m => m.id === 'newbie');
-  if (nm19) {
-    if (!nm19.ts) { nm19.ts = TimeBase.now() - 60 * 1000; out._mailV19 = true; }
-    if (!nm19.claimedAt && Array.isArray(nm19.attachments)) {
-      nm19.attachments.forEach(a => { if (a.type === 'voucher' && a.amount > 10000) { a.amount = 10000; out._mailV19 = true; } });
-    }
-  }
   return out;
 }
-/* v20：存档读缓存（raw 未变直接复用解析结果）+ 写盘合并防抖（80ms 合并多次写） */
-let _SRAW = null, _SOBJ = null, _saveT = null, _savePend = null;
-function saveFlush() {
-  if (_saveT) { clearTimeout(_saveT); _saveT = null; }
-  if (_savePend !== null) { try { localStorage.setItem(SKEY, _savePend); } catch (e) {} _savePend = null; }
-}
-try {
-  window.addEventListener('pagehide', saveFlush);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveFlush(); });
-} catch (e) {}
 export function load() {
-  try {
-    let raw = localStorage.getItem(SKEY);
-    if (!raw) { const legacy = localStorage.getItem('cc_save_v2'); if (legacy) raw = legacy; }
-    if (raw) {
-      if (_savePend !== null && _SOBJ) return _SOBJ; /* 防抖窗口内：待写盘的新档优先于盘上旧值 */
-      if (raw === _SRAW && _SOBJ) return _SOBJ;
-      const m = migrate(JSON.parse(raw)); if (m._tutorialPatched || m._mailV19) { delete m._tutorialPatched; delete m._mailV19; save(m); }
-      _SRAW = _savePend !== null ? _savePend : localStorage.getItem(SKEY); _SOBJ = m;
-      if (_SRAW === null) _SRAW = raw;
-      return m;
-    }
-  } catch (e) {}
-  if (_SOBJ) return _SOBJ;
-  const m = migrate(null); _SOBJ = m; _SRAW = null; return m;
+  try { const raw = localStorage.getItem(SKEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) {}
+  return migrate(null);
 }
-export function save(s) {
-  const raw = JSON.stringify(s);
-  _SOBJ = s; _SRAW = raw;
-  _savePend = raw;
-  if (_saveT) return;
-  _saveT = setTimeout(() => { _saveT = null; saveFlush(); }, 80);
-}
+export function save(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} }
 let _lastWallet = null;
 
 /* ---------- 发奖/扣费（统一入口，幂等） ---------- */
@@ -608,7 +555,6 @@ function mountPage(entry) {
 }
 function push(name, params = {}, opts = {}) {
   const prev = STACK[STACK.length - 1];
-  try { if (typeof closeHeroGuide === 'function') closeHeroGuide(); } catch (e) {}
   if (prev) prev.el.classList.add('under');
   const el = document.createElement('section');
   el.className = 'page'; el.dataset.route = name;
@@ -870,7 +816,7 @@ function renderLobby() {
   const promo = $('#lv3Promo');
   if (promo) {
     const g = giftClaimableCount(s);
-    promo.innerHTML = `<div class="lpromo" data-act="gift"><span class="i n v16-gift"><img src="assets/ui_visual/items/item_gift_box_1.webp" alt=""></span>
+    promo.innerHTML = `<div class="lpromo" data-act="gift"><span class="i n">${svg('gift')}</span>
       <div class="tx"><b>新生报到礼进行中</b><span>三日卷轴奖励 · 第 7 日签到得奖学金 · 全勤宝箱</span></div>
       <span class="lnk">${g > 0 ? '可领 ' + g + ' 份' : '查看福利'}<i>›</i></span></div>`;
   }
@@ -950,13 +896,6 @@ function prog(p, need) {
 function emptyBox(icoName, title, desc, btnText, act, attrs = '') {
   return `<div class="empty"><span class="eb">${svg(icoName)}</span><b>${title}</b><span>${desc}</span>${btnText ? `<button class="btn p" data-act="${act}" ${attrs}>${btnText}</button>` : ''}</div>`;
 }
-/* v19 统一大厂化空状态卡：深色磨砂 + 暗金细边 + 主题徽章/插画 + 状态与预期文案 */
-function emptyCard(o) {
-  return `<div class="v19-empty-card${o.cls ? ' ' + o.cls : ''}"${o.hint ? ` data-hint="${o.hint}"` : ''}>
-    <span class="vec-art">${o.img ? `<img src="${o.img}" alt="">` : svg(o.ico || 'mail')}</span>
-    <div class="vec-tx"><b>${o.t}${o.tag ? `<em class="vec-tag">${o.tag}</em>` : ''}</b><span class="vec-d">${o.d}</span></div>
-  </div>`;
-}
 function rewardIcons(types) { return types.map(k => `<span class="rw">${['voucher', 'ticket', 'credit', 'star', 'chalk'].includes(k) ? money(k) : svg(k)}</span>`).join(''); }
 function balOf(k, v) { return `<span class="bal">${money(k)}<b>${fmt(v)}</b></span>`; }
 
@@ -1006,10 +945,10 @@ const CHECKIN = [
 const CHECKIN_D7_EXTRA = { type: 'pickD', amount: 1 };
 const HEROES = [
   { k: 'cs', n: '常胜', t: '全能型', im: 'assets/v6/char_changsheng.jpg', q: '精英' },
-  { k: 'zy', n: '林胜', t: '学生会长', im: 'assets/v6/char_linsheng.jpg', q: '稀有' },
-  { k: 'zy2', n: '周律', t: '音乐社长', im: 'assets/v6/char_zhoulyu.jpg', q: '稀有' },
-  { k: 'sq', n: '孙明', t: '学生会顾问', im: 'assets/v6/char_sunming.jpg', q: '稀有' },
-  { k: 'lv', n: '吕强', t: '校霸', im: 'assets/v6/char_lvqiang.jpg', q: '普通' },
+  { k: 'zy', n: '林亦然', t: '学生会长', im: 'assets/v6/char_linsheng.jpg', q: '稀有' },
+  { k: 'zy2', n: '周予安', t: '音乐社长', im: 'assets/v6/char_zhoulyu.jpg', q: '稀有' },
+  { k: 'sq', n: '孙予怀', t: '学生会顾问', im: 'assets/v6/char_sunming.jpg', q: '稀有' },
+  { k: 'lv', n: '吕子谦', t: '校霸', im: 'assets/v6/char_lvqiang.jpg', q: '普通' },
   { k: 'chen', n: '陈班', t: '班长', im: 'assets/v6/char_chenban.jpg', q: '普通' },
   { k: 'xuke', n: '许可', t: '学习委员', im: 'assets/v6/char_xuke.jpg', q: '普通' },
   { k: 'zhaop', n: '赵跑', t: '体育委员', im: 'assets/v6/char_zhaopao.jpg', q: '普通' },
@@ -1017,21 +956,9 @@ const HEROES = [
   { k: 'wus', n: '吴婶', t: '食堂阿姨', im: 'assets/v6/char_wushen.jpg', q: '普通' },
   { k: 'shuj', n: '舒静', t: '图书管理员', im: 'assets/v6/char_shujing.jpg', q: '普通' },
   { k: 'baix', n: '白校', t: '校医', im: 'assets/v6/char_baixiao.jpg', q: '稀有' },
-  { k: 'guanyu', n: '秦武', t: '武道社长', im: 'assets/char_lizhi/cc_fine_guanyu.jpg', q: '稀有' },
-  { k: 'zhangfei', n: '郝勇', t: '篮球社长', im: 'assets/char_lizhi/cc_fine_zhangfei.jpg', q: '稀有' },
-  { k: 'machao', n: '骆风', t: '田径队长', im: 'assets/char_lizhi/cc_fine_machao.jpg', q: '稀有' },
-  { k: 'huangzhong', n: '程远', t: '射箭社长', im: 'assets/char_lizhi/cc_fine_huangzhong.jpg', q: '稀有' },
-  { k: 'caocao', n: '苏正仁', t: '校长', im: 'assets/char_lizhi/cc_fine_caocao.jpg', q: '稀有' },
-  { k: 'simayi', n: '陈铁面', t: '教导主任', im: 'assets/char_lizhi/cc_fine_simayi.jpg', q: '稀有' },
-  { k: 'xiahoudun', n: '夏侯壮', t: '体育委员', im: 'assets/char_lizhi/cc_fine_xiahoudun.jpg', q: '稀有' },
-  { k: 'zhangliao', n: '张锐', t: '疾风队长', im: 'assets/char_lizhi/cc_fine_zhangliao.jpg', q: '稀有' },
-  { k: 'xuzhu', n: '许铁面', t: '纪律委员', im: 'assets/char_lizhi/cc_fine_xuzhu.jpg', q: '稀有' },
-  { k: 'guojia', n: '郭奇才', t: '谋略学神', im: 'assets/char_lizhi/cc_fine_guojia.jpg', q: '稀有' },
-  { k: 'ganning', n: '甘风', t: '游侠校草', im: 'assets/char_lizhi/cc_fine_ganning.jpg', q: '稀有' },
-  { k: 'lvmeng', n: '吕书虫', t: '图书委员', im: 'assets/char_lizhi/cc_fine_lvmeng.jpg', q: '稀有' },
 ];
 /* U-19 新增 7 位学伴：前 5 位沿用招募，7 位校园角色可用学分解锁 */
-const HERO_UNLOCK = Object.assign({ chen: 600, xuke: 800, zhaop: 600, fangb: 900, wus: 900, shuj: 1000, baix: 1200, caocao: 1200, simayi: 1000, xiahoudun: 900, zhangliao: 700, xuzhu: 800, guojia: 1000, ganning: 1100, lvmeng: 900 }, (window.CC_CONFIG && window.CC_CONFIG.heroUnlock) || {});
+const HERO_UNLOCK = (window.CC_CONFIG && window.CC_CONFIG.heroUnlock) || { chen: 600, xuke: 800, zhaop: 600, fangb: 900, wus: 900, shuj: 1000, baix: 1200 };
 const HERO_INFO = {
   cs: { hp: 4, role: '全能型 · 前排', rec: '练习场 / 经典场', vo: { login: '常胜来了，今天先冲哪一科？', start: '先手，就是我的底气。', sk: '先声夺人——这局我先讲。', win: '赢了，收工。' }, skills: [
     { n: '先声', d: '出牌阶段首次打出妙计时，摸一张牌，本回合手牌上限 +1。' }, { n: '定心', d: '回合结束时若体力不低于上限，额外获得 1 学分。' }] },
@@ -1057,19 +984,6 @@ const HERO_INFO = {
     { n: '查重', d: '每轮限一次，取消一张对你使用的重复牌名。' }, { n: '续借', d: '你使用的装备牌可回到手牌。' }] },
   baix: { hp: 3, role: '校医 · 恢复', rec: '经典场', vo: { login: '张嘴，啊——', start: '先量个体温。', sk: '假条——这回合免一次。', win: '好了，可以回去了。' }, skills: [
     { n: '量体温', d: '回合开始时，可查看一名角色的体力并摸一张牌。' }, { n: '开假条', d: '濒死时，每局一次，将体力回复至 1。' }] },
-
-  guanyu: { hp: 4, role: '均衡 · 武道社长', rec: '练习场 / 经典场', vo: { login: '武道社长·秦武前来报到，今天一起加油。', start: '预备——开局！', sk: '武道社秦武，前来讨教！', win: '这一局，拿下。' }, skills: [{ n: '武艺', d: '你可以将一张暖色牌当做〖攻击〗使用或打出。' }, { n: '队列', d: '出牌阶段限一次，你可以展示一张手牌：若为冷色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  zhangfei: { hp: 4, role: '均衡 · 篮球社长', rec: '练习场 / 经典场', vo: { login: '篮球社长·郝勇前来报到，今天一起加油。', start: '预备——开局！', sk: '篮球社郝勇，运球突破！', win: '这一局，拿下。' }, skills: [{ n: '连击', d: '锁定技，出牌阶段，你使用〖攻击〗没有数量限制。' }, { n: '笔记', d: '出牌阶段限一次，你可以展示一张手牌：若为暖色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  machao: { hp: 4, role: '均衡 · 田径队长', rec: '练习场 / 经典场', vo: { login: '田径队长·骆风前来报到，今天一起加油。', start: '预备——开局！', sk: '田径队长·骆风，看好了！', win: '这一局，拿下。' }, skills: [{ n: '明理', d: '锁定技，你计算与其他角色的距离时-1。' }, { n: '弘毅', d: '当你使用〖攻击〗指定目标后，你可以进行裁定。若结果为暖色，则此〖攻击〗不可被闪避。' }] },
-  huangzhong: { hp: 4, role: '均衡 · 射箭社长', rec: '练习场 / 经典场', vo: { login: '射箭社长·程远前来报到，今天一起加油。', start: '预备——开局！', sk: '十环命中！', win: '这一局，拿下。' }, skills: [{ n: '烈弓', d: '当你使用〖攻击〗时，若目标的手牌数大于等于你的体力值，或小于等于你的攻击范围，你可令此〖攻击〗不能被响应。' }, { n: '晨读', d: '出牌阶段限一次，你可以展示一张手牌：若为冷色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  caocao: { hp: 3, role: '均衡 · 校长', rec: '排位赛 / 经典场', vo: { login: '校长·苏正仁前来报到，今天一起加油。', start: '预备——开局！', sk: '宁可我多刷十套卷，不可一套卷为难我。', win: '这一局，拿下。' }, skills: [{ n: '笃诚', d: '当你受到伤害后，你可以获得对你造成伤害的牌。' }, { n: '自强', d: '班长技，当你需要使用或打出一张〖闪避〗时，你可以令其他同阵营同学选择是否打出一张〖闪避〗。若有角色响应，则你视为使用或打出了一张〖闪避〗。' }] },
-  simayi: { hp: 3, role: '均衡 · 教导主任', rec: '排位赛 / 经典场', vo: { login: '教导主任·陈铁面前来报到，今天一起加油。', start: '预备——开局！', sk: '操场欠的圈，早晚要还的。', win: '这一局，拿下。' }, skills: [{ n: '慎思', d: '当你受到伤害后，你可以获得伤害来源的一张牌。' }, { n: '威仪', d: '一名角色的裁定牌生效前，你可以打出一张手牌代替之。' }] },
-  xiahoudun: { hp: 4, role: '均衡 · 体育委员', rec: '练习场 / 赋分场', vo: { login: '体育委员·夏侯壮前来报到，今天一起加油。', start: '预备——开局！', sk: '是谁在走廊喧哗！', win: '这一局，拿下。' }, skills: [{ n: '奋进', d: '当你受到伤害后，你可以裁定。若结果不为♥，则伤害来源须弃置两张手牌，否则其受到来自你的1点伤害。' }, { n: '错题', d: '出牌阶段限一次，你可以展示一张手牌：若为暖色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  zhangliao: { hp: 3, role: '均衡 · 疾风队长', rec: '排位赛 / 经典场', vo: { login: '疾风队长·张锐前来报到，今天一起加油。', start: '预备——开局！', sk: '哼，没想到吧！', win: '这一局，拿下。' }, skills: [{ n: '果敢', d: '摸牌阶段，你可以改为获得至多两名其他角色的各一张手牌。' }, { n: '广播', d: '出牌阶段限一次，你可以展示一张手牌：若为冷色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  xuzhu: { hp: 4, role: '均衡 · 纪律委员', rec: '练习场 / 赋分场', vo: { login: '纪律委员·许铁面前来报到，今天一起加油。', start: '预备——开局！', sk: '冲！', win: '这一局，拿下。' }, skills: [{ n: '博学', d: '摸牌阶段，你可以少摸一张牌。若如此做，当你本轮次内使用〖攻击〗或〖学业对决〗造成伤害时，此伤害+1。' }, { n: '值日', d: '出牌阶段限一次，你可以展示一张手牌：若为暖色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  guojia: { hp: 3, role: '均衡 · 谋略学神', rec: '排位赛 / 经典场', vo: { login: '谋略学神·郭奇才前来报到，今天一起加油。', start: '预备——开局！', sk: '罢了罢了。', win: '这一局，拿下。' }, skills: [{ n: '审问', d: '当你的裁定牌生效后，你可以获得之。' }, { n: '明理', d: '当你受到1点伤害后，你可以观看牌堆顶的两张牌，然后将其分配给任意角色。' }] },
-  ganning: { hp: 3, role: '均衡 · 游侠校草', rec: '排位赛 / 经典场', vo: { login: '游侠校草·甘风前来报到，今天一起加油。', start: '预备——开局！', sk: '接招吧！', win: '这一局，拿下。' }, skills: [{ n: '疾行', d: '你可以将一张冷色牌当做〖抽走笔记〗使用。' }, { n: '队列', d: '出牌阶段限一次，你可以展示一张手牌：若为冷色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
-  lvmeng: { hp: 3, role: '均衡 · 图书委员', rec: '经典场 / 排位赛', vo: { login: '图书委员·吕书虫前来报到，今天一起加油。', start: '预备——开局！', sk: '不是不报，时候未到！', win: '这一局，拿下。' }, skills: [{ n: '辩才', d: '弃牌阶段开始时，若你于本轮次的出牌阶段内没有使用或打出过〖攻击〗，则你可以跳过此阶段。' }, { n: '笔记', d: '出牌阶段限一次，你可以展示一张手牌：若为暖色牌，你摸一张牌，否则本回合手牌上限+1。' }] },
 };
 const SHOP = [
   { id: 's1', name: '卡背 · 学园夜色', type: 'cardback', amount: 1, price: 300, q: '稀有', ico: 'cardback' },
@@ -1129,9 +1043,9 @@ function ensureNewbieMail(s) {
   s.newPlayer = true;
   if (!s.mails.some(m => m.id === 'newbie')) {
     s.mails.push({ id: 'newbie', sender: '校务处', title: '新生入学礼包',
-      body: '欢迎来到校园杀！这是你的入学启动资金，好好利用～\n\n邮箱奖学金已控制在 1 万以内；更多奖学金与资源可通过每日任务、活动中心、对局与 PVE 闯关获得。',
-      attachments: [{ type: 'voucher', amount: 10000 }, { type: 'ticket', amount: 2000 }, { type: 'chalk', amount: 10 }],
-      readAt: null, claimedAt: null, expiresAt: 0, deletedAt: null, ts: TimeBase.now(), starred: false });
+      body: '欢迎来到校园杀！这是你的入学启动资金，好好利用～',
+      attachments: [{ type: 'voucher', amount: 100000 }, { type: 'ticket', amount: 2000 }, { type: 'chalk', amount: 10 }],
+      readAt: null, claimedAt: null, expiresAt: 0, deletedAt: null });
   }
   save(s);
   return s;
@@ -1148,60 +1062,6 @@ function mailListOf(s) {
     if (ca !== cb) return ca - cb;
     return (b.ts || 0) - (a.ts || 0);
   });
-}
-/* ---------- v19 邮箱：时间 / 过期倒计时 / 品质 / 奖励弹窗工具 ---------- */
-function mailTime(ts) {
-  const t = ts || TimeBase.now();
-  const d = new Date(t), p = (n) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-}
-function mailExpiryText(m) {
-  if (m.claimedAt) return '已领取';
-  if (mailExpired(m)) return '已过期';
-  if (!m.expiresAt) return '永久有效';
-  const days = Math.max(0, Math.ceil((m.expiresAt - TimeBase.now()) / 86400000));
-  return days + '天后过期';
-}
-function mailDeletable(m) { return !!m.readAt && !m.deletedAt; }
-const ITEM_VIS = {
-  voucher: 'item_jiangxuejin.webp', ticket: 'item_xuequan.webp', credit: 'item_xuefen.webp', star: 'item_xuexing.webp', chalk: 'item_fenbi.webp',
-  coupon: 'item_dijiaquan.webp', spiritShard: 'item_spirit_shard_s.webp', spiritShardA: 'item_spirit_shard_s.webp', spiritShardS: 'item_spirit_shard_s.webp',
-  lingyun: 'item_xueneng_m.webp', transmute: 'item_rename_card.webp', evoStone: 'item_exclusive_mark.webp', invokeTicket: 'item_draw_ticket.webp',
-  renamecard: 'item_rename_card.webp', mark: 'item_exclusive_mark.webp', recruitcard: 'item_draw_ticket.webp', avatarframe: 'item_exclusive_mark.webp',
-  pickD: 'item_draw_ticket.webp', pickC: 'item_draw_ticket.webp', pickB: 'item_draw_ticket.webp', pickA: 'item_draw_ticket.webp', pickS: 'item_draw_ticket.webp',
-  luckyBag: 'item_gift_box_2.webp', stoneC: 'item_xueneng_s.webp', stoneR: 'item_xueneng_m.webp', stoneL: 'item_xueneng_l.webp',
-  hourglass: 'item_spirit_shard_s.webp', gift: 'item_gift_box_1.webp', hero: 'item_draw_ticket.webp', cardback: 'item_draw_ticket.webp',
-};
-function itemImg(type) { return 'assets/ui_visual/items/' + (ITEM_VIS[type] || 'item_gift_box_1.webp'); }
-function itemQ(type) {
-  if (['voucher', 'star', 'coupon', 'pickA', 'pickS', 'luckyBag', 'mark', 'evoStone', 'stoneL', 'transmute'].includes(type)) return 'gold';
-  if (['ticket', 'credit', 'spiritShard', 'spiritShardA', 'spiritShardS', 'lingyun', 'invokeTicket', 'recruitcard', 'renamecard', 'stoneR', 'avatarframe'].includes(type)) return 'purple';
-  return 'blue';
-}
-function itemStars(type) { const q = itemQ(type); return q === 'gold' ? 5 : (q === 'purple' ? 4 : 3); }
-function rewardPush(arr, type, amount, name) {
-  const nm = name || curName(type), key = type + '|' + nm;
-  const hit = arr.find(x => x.key === key);
-  if (hit) hit.amount += amount; else arr.push({ key, type, amount, name: nm });
-}
-/* v19 领取奖励弹窗（对标「获得 / 邮件附件」）：汇总展示、点击空白或任意区域关闭 */
-function mailRewardModal(items) {
-  if (!items || !items.length) return;
-  const cards = items.map(it => {
-    const q = itemQ(it.type), stars = itemStars(it.type);
-    return `<div class="mrw-card q-${q}">
-      <span class="mrw-art"><img src="${itemImg(it.type)}" alt=""></span>
-      <span class="mrw-starbar">${'★'.repeat(stars)}<i>${'★'.repeat(5 - stars)}</i></span>
-      <b class="mrw-amt">×${fmt(it.amount)}</b>
-      <span class="mrw-name">${esc(it.name)}</span>
-    </div>`;
-  }).join('');
-  modal(`<div class="mrw" data-act="rewardClose">
-    <div class="mrw-hd"><i></i><span class="mrw-sp">✦</span><h2>获得</h2><span class="mrw-sp">✦</span><i></i></div>
-    <div class="mrw-sub">邮件附件</div>
-    <div class="mrw-grid${items.length > 4 ? ' many' : ''}">${cards}</div>
-    <div class="mrw-tip">点击空白区域继续</div>
-  </div>`, 'mail-rw-ov');
 }
 function giftClaimableCount(s = load()) {
   let n = 0;
@@ -1221,26 +1081,18 @@ function vHeroes() {
   const own = (h) => s.collection.includes(h.k) || h.k === 'cs';
   const f = UI.heroF, q = (UI.heroQ || '').trim();
   let list = HEROES.filter(h => (f === 'own' ? own(h) : f === 'none' ? !own(h) : true) && (!q || h.n.includes(q) || h.t.includes(q)));
-  if (f === 'all') {
-    const hr = (h) => own(h) ? 0 : (HERO_UNLOCK[h.k] ? 2 : 1);
-    list = list.map((h, i) => ({ h, i })).sort((a, b) => (hr(a.h) - hr(b.h)) || (a.i - b.i)).map(x => x.h);
-  }
+  if (f === 'all') list = [...list.filter(h => !own(h)), ...list.filter(h => own(h))];
   const cnt = HEROES.filter(own).length;
   const cards = list.map(h => {
     const o = own(h);
-    const d = HERO_INFO[h.k] || HERO_INFO.cs || {};
-    const seg = String(d.role || '均衡').split('·').map(x => x.trim()).filter(Boolean);
-    const role = (seg[1] && seg[1] !== h.t) ? seg[1] : (seg[0] || '均衡');
-    const stars = h.q === '精英' ? 3 : (h.q === '稀有' ? 2 : 1);
-    const badgeTxt = o ? '已拥有' : (HERO_UNLOCK[h.k] ? HERO_UNLOCK[h.k] + ' 学分解锁' : '可招募');
     return `<button class="hcard qf-${qCls(h.q)}${o ? ' owned' : ' unowned'}" data-act="heroOpen" data-k="${h.k}">
-      <div class="hc-im"><img src="${h.im}" alt="${h.n}">${o ? '' : `<span class="hc-lock" title="未获得">${svg('lock')}</span>`}<span class="hc-badge ${o ? 'own' : 'no'}">${o ? '已拥有' : badgeTxt}</span><span class="hc-star" aria-label="星级 ${stars}">${'★'.repeat(stars)}</span><span class="hc-role">${role}</span></div>${qb(h.q)}
-      <div class="hc-nm"><b>${h.n}</b><span>${h.t} · ${role}</span></div></button>`;
+      <div class="hc-im"><img src="${h.im}" alt="${h.n}">${o ? '' : `<span class="hc-lock">${svg('lock')}未获得</span>`}</div>${qb(h.q)}
+      <div class="hc-nm"><b>${h.n}</b><span>${h.t}</span><em class="${o ? 'own' : 'no'}">${o ? '已拥有' : (HERO_UNLOCK[h.k] ? '未获得 · ' + HERO_UNLOCK[h.k] + ' 学分解锁' : '未获得 · 可招募')}</em></div></button>`;
   }).join('');
   const body = list.length ? `<div class="hgrid">${cards}</div>` : emptyBox('cards', '没有符合条件的学伴', '换个筛选条件，或去招生办招募新的学伴', '重置筛选', 'heroReset');
   const filters = pgChips([{ k: 'all', n: '全部' }, { k: 'own', n: '已拥有' }, { k: 'none', n: '未获得' }], f, 'heroF')
     + `<label class="pg-search">${svg('search')}<input id="heroQ" placeholder="搜索学伴名称" value="${esc(q)}" autocomplete="off"></label>`;
-  return head({ t: '学伴', s: `已收录 ${cnt}/${HEROES.length} · 已拥有优先排序`, r: balOf('voucher', s.wallet.voucher) })
+  return head({ t: '学伴', s: `已收录 ${cnt}/${HEROES.length} · 已拥有排在末尾`, r: balOf('voucher', s.wallet.voucher) })
     + `<div class="pg-filters">${filters}</div><div class="pg-body">${body}</div>`;
 }
 
@@ -1351,22 +1203,20 @@ function vRecharge() {
   const tiers = TIERS.map(t => {
     const withB = Math.round(t.amount * (1 + t.bonus / 100));
     const got = first ? withB * 2 : withB;
-    const rec = t.amount === 680;
-    return `<div class="c tier${first ? ' first' : ''}${rec ? ' rec' : ''}">${first ? '<span class="corner">首次双倍</span>' : ''}${rec ? '<span class="rec-tag">推荐</span>' : ''}
+    return `<div class="c tier${first ? ' first' : ''}">${first ? '<span class="corner">首次双倍</span>' : ''}
       <div class="t-amt">${money('voucher')}<b>${fmt(t.amount)}</b></div>
       <div class="t-sub">${t.bonus ? '赠 ' + t.bonus + '%' : '基础档'} · 实到 ${fmt(got)}</div>
       <button class="btn p sm" data-act="rechargeTier" data-amt="${t.amount}">选择此档</button></div>`;
   }).join('');
-  const CUM_IMG = { renamecard: 'item_rename_card.webp', avatarframe: 'item_exclusive_mark.webp', recruitcard: 'item_draw_ticket.webp', emoji: 'item_xuexing.webp', mark: 'item_exclusive_mark.webp' };
   const cum = CUM.map((c, i) => {
     const got = s.cumClaimed.includes(i), ok = s.totalRecharged >= c.need;
     const ex = (c.extra || []).map(x => curName(x.type) + '×' + x.amount).join(' + ');
-    return `<div class="cnode${got ? ' done' : (ok ? ' reach' : '')}"><img src="assets/ui_visual/items/${CUM_IMG[c.type] || 'item_gift_box_1.webp'}" alt=""><b>${c.name}×${c.amount}</b>${ex ? `<span class="cex">含 ${ex}</span>` : ''}<span>累计 ${fmt(c.need)}</span>
+    return `<div class="cnode${got ? ' done' : ''}"><img src="assets/v6/items/${c.type}.png" alt=""><b>${c.name}×${c.amount}</b>${ex ? `<span class="cex">含 ${ex}</span>` : ''}<span>累计 ${fmt(c.need)}</span>
       <button class="btn ${got ? 'p is-off' : 'p'}" data-act="cumClaim" data-i="${i}">${got ? '已领' : (ok ? '领取' : '未达成')}</button></div>`;
   }).join('');
   const ticks = CUM.map(c => `<i class="tick${s.totalRecharged >= c.need ? ' hit' : ''}" style="left:${Math.min(99.6, c.need / 30000 * 100).toFixed(1)}%"></i>`).join('');
   const body = `<div class="pg-body">
-    <div class="note" style="text-align:left"><b>游戏内虚拟模拟充值，不涉及任何真实货币交易；无真实支付通道、无广告、无真实内购</b>。无真实金额、无付费通道、无订单；到账数字仅保存在本机浏览器。</div>
+    <div class="note" style="text-align:left"><b>游戏内虚拟模拟充值，不涉及任何真实货币交易</b>：无真实金额、无付费通道、无订单；到账数字仅保存在本机浏览器。</div>
     <div class="rech-tiers">${tiers}</div>
     <div class="c cum-panel"><div class="cum-h"><b>累计福利</b><span>累计到账 <b>${fmt(s.totalRecharged)}</b></span></div>
       <div class="progwrap"><div class="prog cum-prog"><i style="width:${Math.min(100, s.totalRecharged / 30000 * 100).toFixed(1)}%"></i>${ticks}</div><span class="pv">${fmt(s.totalRecharged)} / 30,000</span></div>
@@ -1386,100 +1236,35 @@ function vMail() {
   const f = UI.mailF;
   let list = f === 'claim' ? all.filter(mailClaimable) : (f === 'unread' ? all.filter(m => !m.readAt) : all);
   const filters = pgChips([{ k: 'all', n: '全部' }, { k: 'claim', n: '可领取' }, { k: 'unread', n: '未读' }], f, 'mailF');
-  const top = `<header class="vm-top">
-    <span class="vm-ico">${svg('mail')}</span>
-    <div class="vm-head"><h1>邮箱</h1><span class="vm-sub">领取后不会重复到账 · 未读 ${unread} · 可领 ${claimable}</span></div>
-    <div class="vm-r">
-      <button class="vm-boxbtn" data-act="mailBox">${svg('chest')}<span>邮件珍藏盒</span></button>
-      <span class="vm-count">邮件数 <b>${all.length}</b>/1000</span>
-      <button class="vm-help" data-act="mailHelp" aria-label="邮箱说明">?</button>
-      <button class="vm-close" data-act="back" aria-label="关闭邮箱">${svg('close')}</button>
-    </div></header>`;
-  if (!all.length) {
-    return `<div class="v19-mail" data-mail="1">${top}<div class="vm-empty">
-      <span class="vme-art">${svg('mail')}<i></i></span>
-      <b>暂无新邮件</b><span>新的校园通知会第一时间送到这里；完成每日任务、活动与对局也能获得奖励</span>
-      <div class="vme-sub">所有奖励已领取后，这里也会安静下来</div>
-      <button class="btn p" data-act="nav" data-to="tasks">去每日任务</button>
+  const right = `<span class="bal" style="color:var(--gold-l)">${ic('mail', 'plain')}未读 ${unread} · 可领 ${claimable}</span>
+    <button class="btn pri sm${claimable ? '' : ' is-off'}" data-act="mailClaimAll">一键领取</button>`;
+  const wrap = (inner) => head({ t: '邮箱', s: '领取后不会重复到账', r: right }) + `<div class="pg-filters">${filters}</div><div class="pg-body row"><div class="mailwrap">${inner}</div></div>`;
+  if (!all.length) return wrap(emptyBox('mail', '信箱空空如也', '新的校园通知会第一时间送到这里；完成每日任务也能获得奖励', '去每日任务', 'nav', 'data-to="tasks"'));
+  if (!list.length) return wrap(emptyBox('mail', '这个筛选下没有邮件', '切回「全部」查看其他信件', '查看全部', 'mailF', 'data-f="all"'));
+  let sel = list.find(m => m.id === UI.mailSel) || list.find(m => m.id === _mailSel) || list[0];
+  const cards = list.map(m => {
+    const st = mailState(m);
+    const atts = (m.attachments || []).map(a => money(a.type)).join('');
+    return `<div class="c mcard${m.id === sel.id ? ' on' : ''}${!m.readAt ? ' unread' : ''}" data-act="mailOpen" data-id="${m.id}">
+      <span class="menv">${svg('mail')}<i class="seal"></i></span>
+      <div class="mmid"><b>${m.title}</b><span>${m.sender}${m.ts ? ' · ' + new Date(m.ts).toLocaleDateString('zh-CN') : ''}</span><div class="matt">${atts || '<span style="font-size:1.25u;color:#9a8f7c">无附件</span>'}</div></div>
+      <span class="mstamp ${st.k}">${st.txt}</span></div>`;
+  }).join('');
+  const m = sel, st = mailState(m), exp = mailExpired(m) && !m.claimedAt;
+  const atts = (m.attachments || []).map(a => `<div class="attc${exp ? ' exp' : ''}">${money(a.type)}<div><b>${curName(a.type)}${a.type === 'coupon' && a.face ? '（满' + a.min + '减' + a.face + '）' : ''}</b><span>× ${fmt(a.amount)}</span></div></div>`).join('');
+  const can = mailClaimable(m);
+  const detail = `<div class="c mdetail">
+    <div class="md-ttl">${m.title}</div>
+    <div class="md-meta">发件人：${m.sender} · 状态：${st.txt} · ${m.expiresAt ? '有效期至 ' + new Date(m.expiresAt).toLocaleDateString('zh-CN') : '永久有效'}</div>
+    <div class="md-body">${m.body || '（无正文）'}</div>
+    <div class="attlbl">附件${atts ? '' : ' · 无'}</div>
+    <div class="attgrid">${atts || '<span class="note" style="color:#7a7165">无附件</span>'}</div>
+    <div class="md-act">
+      <button class="btn ${can ? 'p rd' : 'p is-off'}" data-act="mailClaim" data-id="${m.id}">${m.claimedAt ? '已领取' : (mailExpired(m) ? '已过期' : '领取附件')}</button>
+      <button class="btn dgr sm" data-act="mailDelete" data-id="${m.id}">${(m.attachments || []).length ? '删除' : '归档'}</button>
+      <span class="note" style="margin-left:auto;color:#7a7165">同一封信只到账一次</span>
     </div></div>`;
-  }
-  const delN = all.filter(mailDeletable).length;
-  const selObj = list.find(m => m.id === UI.mailSel) || list.find(m => m.id === _mailSel) || list[0];
-  const selId = selObj ? selObj.id : '';
-  let leftInner;
-  if (!list.length) {
-    leftInner = `<div class="vm-list-empty">${svg('mail')}<b>这个筛选下没有邮件</b><span>切回「全部」查看其他信件</span><button class="vm-pill" data-act="mailF" data-f="all">查看全部</button></div>`;
-  } else {
-    const cards = list.map(m => {
-      const unread = !m.readAt, star = !!m.starred, on = m.id === selId;
-      const first = (m.attachments || [])[0];
-      const ico = first ? itemImg(first.type) : 'assets/ui_visual/items/item_gift_box_1.webp';
-      const q = first ? itemQ(first.type) : 'gold';
-      const expTxt = mailExpiryText(m);
-      const expCls = m.claimedAt ? ' got' : (mailExpired(m) ? ' exp' : (m.expiresAt ? ' due' : ' perm'));
-      return `<div class="c mcard vm-card${on ? ' on' : ''}${unread ? ' unread' : ''}${star ? ' starred' : ''}" data-act="mailOpen" data-id="${m.id}" role="button" tabindex="0">
-        <span class="menv v19-att q-${q}"><img src="${ico}" alt=""><i class="seal"></i>${unread ? '<em class="menew">新</em>' : ''}</span>
-        <div class="mmid">
-          <b class="vm-ttl">${esc(m.title)}</b>
-          <span class="vm-from"><i class="vm-person">${svg('hero')}</i>${esc(m.sender)}</span>
-          <span class="vm-exp ${expCls}">${expTxt}</span>
-        </div>
-        <span class="vm-star${star ? ' on' : ''}" data-act="mailStar" data-id="${m.id}" role="button" aria-label="${star ? '取消收藏' : '收藏邮件'}">${star ? '★' : '☆'}</span>
-      </div>`;
-    }).join('');
-    leftInner = `<div class="mlist vm-list">${cards}</div>`;
-  }
-  let detail = '';
-  const m = selObj;
-  if (!m) {
-    detail = `<div class="c mdetail vm-detail vm-none"><span class="vmn-art">${svg('mail')}</span><b>请选择左侧邮件</b><span>查看正文与附件奖励</span></div>`;
-  } else {
-    const exp = mailExpired(m) && !m.claimedAt, can = mailClaimable(m);
-    const atts = (m.attachments || []).map(a => {
-      const isCp = a.type === 'coupon' && !!a.face;
-      const nm = isCp ? '抵价券' : curName(a.type);
-      const qty = isCp ? '满' + a.min + '减' + a.face : '×' + fmt(a.amount);
-      const q = itemQ(a.type), st = itemStars(a.type);
-      const dim = !!(m.claimedAt || exp);
-      return `<div class="attc v19-attc q-${q}${dim ? ' exp' : ''}">
-        <span class="att-art"><img src="${itemImg(a.type)}" alt=""></span>
-        <span class="att-stars">${'★'.repeat(st)}</span>
-        <b>${esc(nm)}</b>
-        <span class="att-qty">${qty}</span>
-        ${m.claimedAt ? '<em class="att-got">已领取</em>' : (exp ? '<em class="att-got">已过期</em>' : '')}
-      </div>`;
-    }).join('');
-    const stateTxt = m.claimedAt ? '已领取' : (exp ? '已过期' : (m.readAt ? '可领取' : '未读 · 可领取'));
-    detail = `<div class="c mdetail vm-detail">
-      <div class="vm-dhead"><h2 class="md-ttl">${esc(m.title)}</h2><span class="vm-deco"><i></i><em>✦</em><i></i></span></div>
-      <div class="md-meta vm-meta"><span><i class="vm-person">${svg('hero')}</i>发件人：${esc(m.sender)}；时间：${mailTime(m.ts)}</span></div>
-      <div class="md-body vm-body">${esc(m.body || '（无正文）')}</div>
-      <div class="attlbl vm-attlbl">附件${atts ? '' : ' · 无'}</div>
-      <div class="attgrid vm-atts">${atts || '<span class="note vm-noatt">该邮件没有附件</span>'}</div>
-      <div class="vm-dfoot">
-        <span class="vm-dstate">${stateTxt}${m.expiresAt ? ' · 有效期至 ' + new Date(m.expiresAt).toLocaleDateString('zh-CN') : ' · 永久有效'}</span>
-        <span class="vm-dact">
-          <button class="vm-fav${m.starred ? ' on' : ''}" data-act="mailStar" data-id="${m.id}" aria-label="收藏邮件">${svg('star')}</button>
-          <button class="vm-claim${can ? '' : ' is-off'}" data-act="mailClaim" data-id="${m.id}"${can ? '' : ' disabled aria-disabled="true"'}>${m.claimedAt ? '已领取' : (exp ? '已过期' : ((m.attachments || []).length ? '领取' : '无附件'))}<i class="vm-arrow">${svg('down')}</i></button>
-        </span>
-      </div>
-    </div>`;
-  }
-  const bar = `<div class="vm-bar">
-    <button class="vm-pill${claimable ? '' : ' is-off'}" data-act="mailClaimAll"${claimable ? '' : ' disabled'}><i class="vp-ico">${svg('down')}</i><span>全部领取${claimable ? '（' + claimable + '）' : ''}</span></button>
-    <button class="vm-pill trash${delN ? '' : ' is-off'}" data-act="mailDeleteRead"${delN ? '' : ' disabled'}><i class="vp-ico">${svg('trash')}</i><span>删除已读${delN ? '（' + delN + '）' : ''}</span></button>
-  </div>`;
-  return `<div class="v19-mail" data-mail="1" data-sel="${selId}">
-    ${top}
-    <div class="vm-main">
-      <div class="vm-left">
-        <div class="vm-chips">${filters}${all.length && !claimable ? `<span class="vm-allclaimed">${svg('check')}所有奖励已领取</span>` : ''}</div>
-        ${leftInner}
-        ${bar}
-      </div>
-      <div class="vm-rightcol">${detail}</div>
-    </div>
-  </div>`;
+  return wrap(`<div class="mlist">${cards}</div>${detail}`);
 }
 
 /* ============================================================
@@ -1526,19 +1311,13 @@ function signBlock(s) {
   const done = checkinDoneToday(s);
   const phase = ((s.checkin.streak || 0) % 7) || (s.checkin.streak ? 7 : 0);
   const cur = done ? (phase || 7) : (phase % 7) + 1;
-  const CKIMG = { ticket: 'item_xuequan.webp', credit: 'item_xuefen.webp', chalk: 'item_rename_card.webp', star: 'item_xuexing.webp', voucher: 'item_jiangxuejin.webp', pickD: 'item_draw_ticket.webp' };
   const cells = CHECKIN.map((c, i) => {
     const got = done ? c.d <= cur : c.d < cur, today = !done && c.d === cur;
-    const big = c.d === 5 || c.d === 7;
-    const cn = (CURRENCIES.find(x => x.k === c.type) || {}).name || c.type;
-    const img = 'assets/ui_visual/items/' + (CKIMG[c.type] || 'item_gift_box_1.webp');
-    const exName = (ITEM_META[CHECKIN_D7_EXTRA.type] && ITEM_META[CHECKIN_D7_EXTRA.type].name) || '自选券';
-    return `<div class="ck${got ? ' got' : ''}${today ? ' today' : ''}${c.d === 7 ? ' day7' : ''}${big ? ' ckbig' : ''}">
-      <span class="d">第${c.d}天${big ? `<i class="ckbig-tag">${c.d === 7 ? '全勤大奖' : '阶段大奖'}</i>` : ''}</span>
-      <span class="ckico"><img src="${img}" alt=""></span>
-      <b class="ckn">${cn}<em>×${c.amount}</em></b>
-      ${c.d === 7 ? `<span class="ckex"><img src="assets/ui_visual/items/item_draw_ticket.webp" alt=""><b>${exName}×${CHECKIN_D7_EXTRA.amount}</b></span>` : ''}
-      <span class="ckst">${got ? '已领' : (today ? '今日可领' : '待签')}</span></div>`;
+    return `<div class="ck${got ? ' got' : ''}${today ? ' today' : ''}${c.d === 7 ? ' day7' : ''}">
+      <span class="d">第${c.d}天</span><span class="ckico">${money(c.type)}</span>
+      <b>${CURRENCIES.find(x => x.k === c.type).name}×${c.amount}</b>
+      ${c.d === 7 ? `<b class="ckex">+ ${ITEM_META[CHECKIN_D7_EXTRA.type].name}×${CHECKIN_D7_EXTRA.amount}</b>` : ''}
+      <span class="ckst">${got ? '已领' : (today ? '今日' : '待签')}</span></div>`;
   }).join('');
   return `<div class="c calbar"><span class="note" style="color:var(--ink2)">本周期进度</span>${prog(cur, 7)}</div>
     <div class="cal">${cells}</div>
@@ -1624,9 +1403,9 @@ function vAdmissions(t, p = {}) {
     ].map(c => `<div class="c fcard"><span class="i sq">${svg(c.ico)}</span><b>${c.t}</b><span>${c.d}</span></div>`).join('');
     const body = `<div class="pg-body"><div class="banner slim" style="--ban:url('../../assets/v6/ban_wish.jpg')"><div class="bx"><b>心愿墙池</b><span>投下许愿星，兑取心仪奖励</span></div></div>
       <div class="fcards" style="grid-template-columns:repeat(3,1fr)">${cards}</div>
-      <div class="c desc-card">心愿墙池可用许愿星兑换限定学伴与装扮；许愿星通过活动与每日任务获得，兑换记录永久保留。心愿墙将在后续版本上线，开放后将在此公布概率与奖池。</div>
-      ${emptyCard({ img: 'assets/ui_visual/posters/poster_lucky_sign.webp', ico: 'wish', t: '心愿池筹备中', tag: '筹备中', d: '心愿墙将在后续版本上线；开放后可查看本期概率与奖励，并用许愿星兑换限定学伴与装扮，开放前不会产生任何消耗。' })}</div>
-      <div class="pg-foot"><button class="btn p is-off" data-act="soonHint" data-hint="wish">即将开放</button></div>`;
+      <div class="c desc-card">心愿墙池可用许愿星兑换限定学伴与装扮；许愿星通过活动与每日任务获得，兑换记录永久保留。当前版本筹备中，开放后将在此公布概率与奖池。</div>
+      <div class="empty" style="padding:2cqh 0"><span class="eb">${svg('wish')}</span><b>心愿池筹备中</b><span>开放后可查看本期概率与奖励</span></div></div>
+      <div class="pg-foot"><button class="btn p is-off" data-act="soonHint">即将开放</button></div>`;
     return h + tabs + body;
   }
   // 学分商店
@@ -1747,30 +1526,36 @@ function vTier() {
   const star = s.wallet.star || 0;
   const lv = 1 + Math.floor((s.stats.battles || 0) / 3);
   const tiers = [
-    { n: '新生', need: 0, rw: '学券 ×200 · 粉笔 ×2', d: '入学即得', badge: 'badge_rank_xueba.webp' },
-    { n: '学霸', need: 100, rw: '奖学金 ×100 · 头像框', d: '累计 100 学星', badge: 'badge_rank_kejian.webp' },
-    { n: '学期之星', need: 300, rw: '专属印记 · 奖学金 ×300', d: '累计 300 学星', badge: 'badge_rank_zhuangyuan.webp' },
+    { n: '新生', need: 0, rw: '学券 ×200 · 粉笔 ×2', d: '入学即得', ico: 'medal' },
+    { n: '学霸', need: 100, rw: '奖学金 ×100 · 头像框', d: '累计 100 学星', ico: 'trophy' },
+    { n: '学期之星', need: 300, rw: '专属印记 · 奖学金 ×300', d: '累计 300 学星', ico: 'star' },
   ];
   let idx = 0; tiers.forEach((t, i) => { if (star >= t.need) idx = i; });
-  const rows = tiers.map((x, i) => `<div class="c tierrow v19-tier${i === idx ? ' now' : ''}${i < idx ? ' done' : ''}" data-lv="${i}">
-    <span class="tier-axis"><i class="tier-dot">${i < idx ? '✓' : (i + 1)}</i></span>
-    <span class="tm"><img class="tier-badge" src="assets/ui_visual/badges/${x.badge}" alt="${x.n}段位徽章"></span>
+  const rows = tiers.map((x, i) => `<div class="c tierrow${i === idx ? ' now' : ''}"><span class="tm">${svg(x.ico)}</span>
     <div class="tmid"><b>${x.n} ${i === idx ? '<span class="pill ok">当前段位</span>' : (i < idx ? '<span class="pill ok">已达成</span>' : '<span class="pill no">未达成</span>')}</b>
-      <span>${x.d} · 奖励 ${x.rw}</span></div><span class="tval">${fmt(x.need)} 学星</span></div>`).join('');
+      <span>${x.d} · 奖励 ${x.rw}</span></div><span class="tval" style="font-size:1.5u">${fmt(x.need)} 学星</span></div>`).join('');
   return head({ t: '段位阶梯', s: `当前 ${tiers[idx].n} · Lv.${lv}`, r: balOf('star', star) })
-    + `<div class="pg-body v19-tierwrap"><div class="c desc-card">段位由排位赛积累的学星决定：每胜一场 +3 学星，失败 +1 学星。段位奖励可在「开学福利 → 段位奖励」查看。</div>
-      <div class="v19-ladder">${rows}</div>
+    + `<div class="pg-body"><div class="c desc-card">段位由排位赛积累的学星决定：每胜一场 +3 学星，失败 +1 学星。段位奖励可在「开学福利 → 段位奖励」查看。</div>${rows}
       <div class="c desc-card">当前进度：距离下一段位还需 <b>${idx < tiers.length - 1 ? Math.max(0, tiers[idx + 1].need - star) : 0}</b> 学星；已是最高段位时可继续累积学星冲击荣耀榜。</div></div>
       <div class="pg-foot"><button class="btn pri" data-act="play" data-mode="rank">去排位赛</button></div>`;
 }
 function vRank() {
   const s = load();
   const left = seasonLeftDays();
-  return featView({ t: '荣耀榜', s: '暂未开放 · 联机赛季开启后开放', r: balOf('star', s.wallet.star),
-    desc: '荣耀榜需要真实的联机赛季数据支撑。当前单机模式不提供全服榜单，也不会展示空列表或全 0 排名；待 Supabase + Render 联机与赛季下发落地后开放。',
-    extra: emptyCard({ img: 'assets/ui_visual/badges/badge_rank_zhuangyuan.webp', ico: 'trophy', t: '荣耀榜暂未开放', tag: '暂未开放', d: '联机赛季开启后开放，届时按赛季学星实时排名并发放奖励；开放前不会产生任何消耗。' }) +
-      `<div class="c desc-card rank-pre">当前已累计学星：<b>${fmt(s.wallet.star || 0)}</b> · 本赛季剩余 ${left} 天。学星可在「段位阶梯」查看段位进度，单机期间不会清零；联机赛季开启后将自动计入荣耀榜。</div>`,
-    foot: `<button class="btn p is-off" data-act="soonHint" data-hint="rank">联机赛季开启后开放</button>` });
+  const rows = [
+    { n: '陈小北 · 二年(3)班', v: 2480 }, { n: '林可 · 一年(1)班', v: 2360 }, { n: '周小禾 · 一年(5)班', v: 2210 },
+    { n: '孙一诺 · 三年(2)班', v: 1980 }, { n: '吕小满 · 二年(4)班', v: 1830 }, { n: '许知意 · 一年(2)班', v: 1720 },
+  ];
+  const me = { n: '新同学（你）', v: s.wallet.star || 0, me: true };
+  const all = rows.concat([me]).sort((a, b) => b.v - a.v);
+  const top = all.slice(0, 3).map((r, i) => `<div class="c podium ${['one', 'two', 'three'][i]}"><span class="pm">${i + 1}</span><b>${r.n}</b><span>${fmt(r.v)} 学星</span></div>`).join('');
+  const list = all.map((r, i) => `<div class="c rrow${r.me ? ' me' : ''}"><span class="no${i < 3 ? ' ' + ['one', 'two', 'three'][i] : ''}">${i + 1}</span><b>${r.n}</b><span>${fmt(r.v)} 学星</span>${r.me ? '<span class="pill">我</span>' : ''}</div>`).join('');
+  const rewards = [{ t: '第 1 名', d: '奖学金 ×500 + 专属印记' }, { t: '前 3 名', d: '头像框 ×1 + 学券 ×300' }, { t: '前 10 名', d: '学券 ×200 + 学分 ×100' }];
+  return featView({ t: '荣耀榜', s: `本赛季剩余 ${left} 天 · 按学星排名`, r: balOf('star', s.wallet.star),
+    desc: '排位赛胜利可获得学星，赛季结束时按学星排名发放奖励；榜单每场结算后即时更新。',
+    cards: rewards.map(r => ({ ico: 'trophy', t: r.t, d: r.d })),
+    extra: `<div class="sect-t">前三名</div><div class="rank-top">${top}</div><div class="sect-t">完整榜单</div><div class="rank-list">${list}</div>`,
+    foot: `<button class="btn p" data-act="nav" data-to="season">查看赛季排位与周结算</button>` });
 }
 function vLucky() {
   const cards = [
@@ -1780,8 +1565,8 @@ function vLucky() {
   const grid = `<div class="lucky-grid">${cards.map(c => `<div class="c lcard"><span class="lsi">${svg(c.ico)}</span><div><b>${c.t}</b><span>${c.d}</span></div></div>`).join('')}</div>`;
   return featView({ t: '幸运签', s: '每日一签 · 好运连连', ban: '../../assets/v6/ban_wish.jpg', bt: '今日幸运签', bs: '摇一支上上签，领一份小幸运',
     desc: '每天可抽一支幸运签，签文随机对应一份小奖励；签筒每日 0 点（本地）刷新，连续参与还有额外惊喜。',
-    extra: `${grid}${emptyCard({ img: 'assets/ui_visual/posters/poster_lucky_sign.webp', ico: 'lota', t: '幸运签即将开放', tag: '暂未开放', d: '签到应援活动开放后，每日可在此摇一支幸运签，领取随机小奖励；开放前不会产生任何消耗。' })}`,
-    foot: `<button class="btn p is-off" data-act="soonHint" data-hint="lucky">即将开放</button>` });
+    extra: `${grid}<div class="empty" style="padding:1.5cqh 0"><span class="eb">${svg('lota')}</span><b>今日还未抽签</b><span>签到应援活动开放后，每日可在此摇一支幸运签</span></div>`,
+    foot: `<button class="btn p is-off" data-act="soonHint">即将开放</button>` });
 }
 function vArena() {
   const tiers = [
@@ -1792,27 +1577,27 @@ function vArena() {
     desc: '竞技场采用三局两胜制，连胜可晋级更高段位；每个段位都有对应的首胜奖励，失败不扣段位。',
     cards: tiers.map(c => ({ ico: c.ico, t: c.n, d: c.d })),
     extra: `<div class="sect-t">段位阶梯</div><div class="rank-list">${ladder}</div>`,
-    foot: `<button class="btn p is-off" data-act="soonHint" data-hint="arena">即将开放</button>` });
+    foot: `<button class="btn p is-off" data-act="soonHint">即将开放</button>` });
 }
 function vPartner() {
   const hots = [
-    { id: 'study', x: 20, y: 40, ico: 'book', n: '自习室', soon: true },
+    { id: 'study', x: 20, y: 40, ico: 'book', n: '自习室' },
     { id: 'shop', x: 40, y: 62, ico: 'shop', n: '文具铺' },
     { id: 'duty', x: 62, y: 36, ico: 'task', n: '值日' },
     { id: 'dex', x: 80, y: 60, ico: 'cards', n: '图鉴' },
   ];
-  const scene = `<div class="scene v19-scene" style="--ban:url('../../assets/v6/ban_collection.jpg')">${hots.map(h => `<button class="hot${h.soon ? ' soon' : ''}" style="left:${h.x}%;top:${h.y}%" data-act="hot" data-id="${h.id}"><span class="i">${svg(h.ico)}</span><b>${h.n}</b>${h.soon ? '<em class="hot-soon">筹备中</em>' : '<em class="hot-go">已开放</em>'}</button>`).join('')}</div>`;
+  const scene = `<div class="scene" style="--ban:url('../../assets/v6/ban_collection.jpg')">${hots.map(h => `<button class="hot" style="left:${h.x}%;top:${h.y}%" data-act="hot" data-id="${h.id}"><span class="i">${svg(h.ico)}</span><b>${h.n}</b></button>`).join('')}</div>`;
   return featView({ t: '校园伙伴', s: '书桌场景 · 点热点进入子功能',
-    desc: '每位学伴都能成为你的校园伙伴：在书桌场景里点击「自习室 / 文具铺 / 值日 / 图鉴」即可进入对应子功能。默契养成将在后续版本上线。',
-    extra: `${scene}<div class="c desc-card">已开放热点：<b>文具铺</b> → 学分商店 · 道具；<b>值日</b> → 每日任务；<b>图鉴</b> → 学伴。<b>自习室</b>与默契养成筹备中，将在后续版本上线。</div>`,
-    foot: `<button class="btn p is-off" data-act="soonHint" data-hint="partner">默契养成即将开放</button>` });
+    desc: '每位学伴都能成为你的校园伙伴：在书桌场景里点击「自习室 / 文具铺 / 值日 / 图鉴」即可进入对应子功能。默契度养成将在后续版本开放。',
+    extra: `${scene}<div class="c desc-card">已开放热点：<b>文具铺</b> → 学分商店 · 道具；<b>值日</b> → 每日任务；<b>图鉴</b> → 学伴。自习室与默契养成筹备中。</div>`,
+    foot: `<button class="btn p is-off" data-act="soonHint">默契养成即将开放</button>` });
 }
 function vClub() {
   return featView({ t: '班级社团', s: '社团同行 · 即将上线', ban: '../../assets/v6/ban_activity.jpg', bt: '班级社团', bs: '组建社团，一起上分',
     desc: '和同学一起组建班级社团：完成社团任务累积社团贡献，在社团商店兑换专属装扮与称号。',
     cards: [{ ico: 'club', t: '社团等级', d: '贡献值提升社团等级' }, { ico: 'task', t: '社团任务', d: '每周社团协作任务' }, { ico: 'shop', t: '社团商店', d: '贡献兑换专属装扮' }],
-    extra: emptyCard({ img: 'assets/ui_visual/scenes/bg_companion_album.webp', ico: 'club', t: '社团系统筹备中', tag: '筹备中', d: '班级社团将在后续版本上线，开放后可组队完成社团任务、累积社团贡献并兑换专属装扮与称号。' }),
-    foot: `<button class="btn p is-off" data-act="soonHint" data-hint="club">即将开放</button>` });
+    empty: { ico: 'club', t: '社团系统筹备中', d: '开放后可与同学组队建设社团' },
+    foot: `<button class="btn p is-off" data-act="soonHint">即将开放</button>` });
 }
 function vBook() {
   const cards = [
@@ -1871,7 +1656,7 @@ function vMore() {
       { to: 'term', ico: 'book', b: '学期预告', s: '赛季节奏 · 内容前瞻' }, { to: 'ai', ico: 'chat', b: 'AI 同伴', s: '常胜与班主任' },
     ] },
     { t: '竞技排行', items: [
-      { to: 'tier', ico: 'trophy', b: '段位阶梯', s: '学星与段位' }, { to: 'rank', ico: 'trophy', b: '荣耀榜', s: '联机赛季后开放' },
+      { to: 'tier', ico: 'trophy', b: '段位阶梯', s: '学星与段位' }, { to: 'rank', ico: 'trophy', b: '荣耀榜', s: '赛季排名' },
       { to: 'season', ico: 'trophy', b: '赛季排位', s: '段位 · 周结算 · 归档' }, { to: 'arena', ico: 'arena', b: '竞技场', s: '晋级挑战' },
     ] },
     { t: '福利商业化', items: [
@@ -1883,8 +1668,8 @@ function vMore() {
     ] },
     { t: '系统与外观', items: [
       { to: 'decor', ico: 'decor', b: '装扮', s: '卡背与头像框' }, { to: 'partner', ico: 'friends', b: '校园伙伴', s: '书桌场景' },
-      { to: 'club', ico: 'club', b: '班级社团', s: '社团同行' }, { to: 'cytime', ico: 'clock', b: '时间控制台', s: '跨天/周/月 · 时间校准' },
-      { to: 'settings', ico: 'gear', b: '设置', s: '存档与提示 · 音频状态' },
+      { to: 'club', ico: 'club', b: '班级社团', s: '社团同行' }, { to: 'cytime', ico: 'clock', b: '时间控制台', s: '跨天/周/月 · 调试' },
+      { to: 'settings', ico: 'gear', b: '设置', s: '存档与提示 · 音频调试' },
     ] },
     { t: '敬请期待', items: [
       { to: '', ico: 'key', b: '兑换码', s: '即将开放', soon: true },
@@ -1918,7 +1703,7 @@ function vSettings() {
       return `<div class="c setrow volrow"><span class="i sq">${svg('gear')}</span><div class="mid"><b>全部静音（Master）</b><span>开启后音乐、音效、界面、播报全部无声</span></div>
         <button class="btn ${mu ? 'p' : 'okb'} sm" data-act="muteToggle">${mu ? '已静音' : '声音开启'}</button></div>
         ${row('music', '音乐总线', mus, 'Music ← Duck 30%')}${row('sfx', '音效总线', sfx, 'SFX')}${row('ui', '界面总线', uiv, 'UI')}${row('voice', '语音总线', voi, 'Voice')}
-        <div class="sect-t">音频状态 · 回退链</div>${audioDebugHtml()}`;
+        <div class="sect-t">音频调试 · 回退链</div>${audioDebugHtml()}`;
     })()}
     <div class="sect-t">AI 同伴</div>
     <div class="c setrow"><span class="i sq">${svg('chat')}</span><div class="mid"><b>对话模式</b><span>模式 A 离线规则对白（默认·可断网）；模式 B 自带 Key 云端增强；模式 C 隐藏入口。Key 仅存本机、直连厂商，不经过任何自有服务器。</span></div>
@@ -1947,25 +1732,22 @@ function maybeHeroGuide() {
   if (credit < th) return;
   const h = HEROES.find(x => x.k === tgt); const cost = HERO_UNLOCK[tgt] || 600; if (!h) return;
   try { localStorage.setItem('cc_guide_hero600', '1'); } catch (e) {}
-  /* v15：不再弹出压住主视觉的大横条，改为右上角公告铃铛提示一次（ui-visual.js 读取 localStorage） */
-  try { localStorage.removeItem('v15_bell_credit_seen'); } catch (e) {}
+  const d = document.createElement('div'); d.id = 'lv3NewGuide'; d.className = 'xl-newguide'; d.setAttribute('role', 'dialog');
+  d.innerHTML = `<span class="ng-ico">${ic('recruit', 'sq')}</span>
+    <div class="ng-tx"><b>学分快满解锁线了</b><span>当前学分 <em>${fmt(credit)}</em> · 解锁学伴「${esc(h.n)}」需 <em>${cost}</em>。解锁后收录图鉴并可设为出战学伴。</span></div>
+    <button class="btn pri sm" data-act="guideHeroGo">查看学伴档案</button>
+    <button class="btn okb sm" data-act="guideHeroClose">稍后</button>`;
+  d.classList.add('on');
+  document.body.appendChild(d);
   const tab = document.querySelector('.lv3-tab[data-to="heroes"]'); if (tab) tab.classList.add('guide-pulse');
-  try { window.dispatchEvent(new CustomEvent('lv3:bell')); } catch (e) {}
 }
 /* ---------- P2-9 学期预告 ---------- */
 function vTerm() {
   const t = (window.CC_CONFIG && window.CC_CONFIG.term) || {};
   const list = t.schedule || [];
-  const rows = list.map((x, i) => {
-    const on = x.tag === '进行中';
-    return `<div class="c termrow v19-term${on ? ' now' : ' future'}" data-i="${i}">
-      <span class="term-axis"><i class="term-dot">${on ? '今' : (i + 1)}</i></span>
-      <div class="term-card"><div class="term-th"><span class="termtag${on ? ' on' : ''}">${esc(x.tag || '预告')}</span><b>${esc(x.t)}</b></div><span>${esc(x.d)}</span></div>
-    </div>`;
-  }).join('');
-  return head({ t: '学期预告', s: t.current || '内容节奏 · 学期更新计划' }) + `<div class="pg-body v19-termwrap">
+  return head({ t: '学期预告', s: t.current || '内容节奏 · 学期更新计划' }) + `<div class="pg-body">
     <div class="c desc-card"><b>更新节奏</b> · ${esc(t.cadence || '每月新增联动学灵与学期限定内容')}。以下为规划预告，开放前不产生消耗与奖励。</div>
-    <div class="v19-timeline">${rows}</div>
+    ${list.map(x => `<div class="c termrow"><span class="termtag${x.tag === '进行中' ? ' on' : ''}">${esc(x.tag || '预告')}</span><div class="tmid"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`).join('')}
     <div class="c desc-card">联动学灵与学期限定场景将通过招新台 / 学期活动开放，具体概率与时间以游戏内公告为准。</div>
   </div>`;
 }
@@ -2126,49 +1908,39 @@ function claimMail(id) {
   const m = s.mails.find(x => x.id === id); if (!m) return 0;
   if (m.claimedAt) { toast('该邮件已领取，不会重复到账'); return 0; }
   if (mailExpired(m)) { toast('附件已过期'); return 0; }
-  const sum = [], rw = [];
+  const sum = [];
   (m.attachments || []).forEach((a, i) => {
     if (a.type === 'coupon' && window.CC && CC.cycle) {
-      if (!grantedKey('mail:' + m.id + ':' + i) && CC.cycle.claimAttachment(a, m)) {
-        markGranted('mail:' + m.id + ':' + i);
-        const nm = '抵价券（满' + a.min + '减' + a.face + '）';
-        sum.push(nm); rewardPush(rw, 'coupon', 1, '抵价券 满' + a.min + '减' + a.face);
-      }
+      if (!grantedKey('mail:' + m.id + ':' + i) && CC.cycle.claimAttachment(a, m)) { markGranted('mail:' + m.id + ':' + i); sum.push('抵价券(满' + a.min + '减' + a.face + ')'); }
       return;
     }
     const ok = grant(a.type, a.amount, { source: '邮箱·' + m.title, key: 'mail:' + m.id + ':' + i });
-    if (ok) { sum.push(curName(a.type) + '×' + fmt(a.amount)); rewardPush(rw, a.type, a.amount, curName(a.type)); }
+    if (ok) sum.push(curName(a.type) + '×' + fmt(a.amount));
   });
   const s2 = load(); const m2 = s2.mails.find(x => x.id === id); if (m2) m2.claimedAt = Date.now(); save(s2);
   UI.mailSel = id; _mailSel = id;
   renderTop(); renderLobby(); if (currentRoute() === 'mail') rerenderTop();
-  if (rw.length) { floatAt(window.innerWidth / 2, window.innerHeight * 0.42, '获得 ' + sum.join('、')); toast('已领取：' + sum.join('、')); mailRewardModal(rw); }
-  return rw.length;
+  if (sum.length) { floatAt(window.innerWidth / 2, window.innerHeight * 0.42, '获得 ' + sum.join('、')); toast('已领取：' + sum.join('、')); }
+  return sum.length;
 }
 function claimAllMail() {
   const s = load();
   const ids = s.mails.filter(mailClaimable).map(m => m.id);
-  let n = 0; const txt = [], rw = [];
+  let n = 0, txt = [];
   ids.forEach(id => {
     const m = s.mails.find(x => x.id === id);
     (m.attachments || []).forEach((a, i) => {
       if (a.type === 'coupon' && window.CC && CC.cycle) {
-        if (!grantedKey('mail:' + m.id + ':' + i) && CC.cycle.claimAttachment(a, m)) {
-          markGranted('mail:' + m.id + ':' + i); n++;
-          const nm = '抵价券（满' + a.min + '减' + a.face + '）';
-          txt.push(nm); rewardPush(rw, 'coupon', 1, '抵价券 满' + a.min + '减' + a.face);
-        }
+        if (!grantedKey('mail:' + m.id + ':' + i) && CC.cycle.claimAttachment(a, m)) { markGranted('mail:' + m.id + ':' + i); n++; txt.push('抵价券(满' + a.min + '减' + a.face + ')'); }
         return;
       }
-      if (grant(a.type, a.amount, { source: '邮箱·' + m.title, key: 'mail:' + m.id + ':' + i })) {
-        n++; txt.push(curName(a.type) + '×' + fmt(a.amount)); rewardPush(rw, a.type, a.amount, curName(a.type));
-      }
+      if (grant(a.type, a.amount, { source: '邮箱·' + m.title, key: 'mail:' + m.id + ':' + i })) { n++; txt.push(curName(a.type) + '×' + fmt(a.amount)); }
     });
   });
   const s2 = load();
   ids.forEach(id => { const m2 = s2.mails.find(x => x.id === id); if (m2) m2.claimedAt = Date.now(); });
-  save(s2); UI.mailSel = null; _mailSel = null; renderTop(); renderLobby(); if (currentRoute() === 'mail') rerenderTop();
-  if (rw.length) { floatAt(window.innerWidth / 2, window.innerHeight * 0.42, '一键领取 ' + txt.join('、')); toast('一键领取完成'); mailRewardModal(rw); }
+  save(s2); renderTop(); renderLobby(); if (currentRoute() === 'mail') rerenderTop();
+  if (n) { floatAt(window.innerWidth / 2, window.innerHeight * 0.42, '一键领取 ' + txt.join('、')); toast('一键领取完成'); }
   else toast('暂无可领取邮件');
   return n;
 }
@@ -2630,33 +2402,7 @@ function handleAct(act, el, e) {
     case 'mailF': UI.mailF = el.dataset.f; UI.mailSel = null; rerenderTop(); break;
     case 'mailOpen': openMailDetail(el.dataset.id); break;
     case 'mailClaim': { const id = el.dataset.id; claimMail(id); if (currentRoute() === 'mail') { UI.mailSel = id; rerenderTop(); } break; }
-    case 'mailClaimAll': { const n = claimAllMail(); if (!n) toast('暂无可领取的附件'); if (currentRoute() === 'mail') rerenderTop(); break; }
-    case 'mailStar': {
-      const s = load(); const m = s.mails.find(x => x.id === el.dataset.id);
-      if (m) {
-        m.starred = !m.starred; save(s);
-        const wrap = el.closest('.v19-mail');
-        if (wrap && wrap.dataset.sel) UI.mailSel = wrap.dataset.sel;
-        renderTop(); if (currentRoute() === 'mail') rerenderTop();
-        toast(m.starred ? '已收藏该邮件' : '已取消收藏');
-      }
-      break;
-    }
-    case 'mailDeleteRead': {
-      const s = load(); const del = s.mails.filter(mailDeletable);
-      if (!del.length) { toast('没有已读邮件可删除'); break; }
-      const now = Date.now(); del.forEach(m => { m.deletedAt = now; }); save(s);
-      UI.mailSel = null; _mailSel = null; renderTop(); if (currentRoute() === 'mail') rerenderTop();
-      toast('已删除 ' + del.length + ' 封已读邮件');
-      break;
-    }
-    case 'mailBox': {
-      const s = load(); const all = mailListOf(s); const got = all.filter(m => m.claimedAt).length;
-      rulesModal('邮件珍藏盒', `<p>邮件珍藏盒用于保存已领取的邮件与纪念信件；当前版本可在邮箱中回看全部已领取邮件。</p><p>邮箱容量：<b>${all.length}/1000</b> · 已领取 <b>${got}</b> 封 · 可领取 <b>${all.filter(mailClaimable).length}</b> 封。</p>`);
-      break;
-    }
-    case 'mailHelp': rulesModal('邮箱说明', '<p>· 附件每封只到账一次，领取后不会重复发放。<br>· 未读邮件会显示红点与「新」标记，打开后自动消除。<br>· 「全部领取」会一次领取所有可领取附件，并汇总展示所有获得物品。<br>· 「删除已读」只清理已打开过的邮件，不影响未读邮件。<br>· 邮件过期后附件不可领取，请及时查看。</p>'); break;
-    case 'rewardClose': closeModal(); break;
+    case 'mailClaimAll': { const n = claimAllMail(); if (!n) toast('暂无可领取的附件'); rerenderTop(); break; }
     case 'mailDelete': {
       const s = load(); const m = s.mails.find(x => x.id === el.dataset.id);
       if (m) { m.deletedAt = Date.now(); save(s); }
@@ -2749,23 +2495,10 @@ function handleAct(act, el, e) {
       }
       break;
     }
-    case 'soonHint': {
-      const HINT = {
-        rank: ['荣耀榜 · 暂未开放', '<p>荣耀榜需要真实的联机赛季数据支撑。当前单机模式不提供全服榜单，也不会展示空列表或全 0 排名。</p><p><b>解锁条件：</b>Supabase + Render 联机与赛季下发落地后开放；届时按赛季学星实时排名并发放奖励。</p><p>现在可以先去<b>段位阶梯</b>查看学星段位，学星不会清零。</p>'],
-        lucky: ['幸运签 · 暂未开放', '<p>幸运签将在<b>签到应援活动开放后</b>上线，届时每日可摇一支幸运签领取随机小奖励。</p><p>开放前不会产生任何消耗，也不会发放额外奖励；可以先完成<b>每日任务</b>与<b>七日签到</b>。</p>'],
-        partner: ['默契养成 · 即将开放', '<p>默契养成将在<b>后续版本</b>上线：与学伴一起自习、完成任务提升默契度。</p><p>当前可在书桌场景点击<b>文具铺</b>、<b>值日</b>、<b>图鉴</b>进入已开放子功能。</p>'],
-        wish: ['心愿池 · 筹备中', '<p>心愿墙将在<b>后续版本</b>上线，开放后可查看本期概率与奖池，并用许愿星兑换限定学伴与装扮。</p><p>开放前不会产生任何消耗，也不会发放额外奖励。</p>'],
-        club: ['班级社团 · 筹备中', '<p>班级社团将在<b>后续版本</b>上线，开放后可组队完成社团任务、累积社团贡献并兑换专属装扮。</p><p>开放前不会产生任何消耗，也不会发放额外奖励。</p>'],
-        arena: ['竞技场 · 筹备中', '<p>竞技场正在筹备，开放后可参与三局两胜晋级赛并领取段位首胜奖励。</p><p>当前可先去<b>排位赛</b>积累学星，冲击段位阶梯。</p>'],
-        pack: ['限时礼包 · 筹备中', '<p>下一期限时礼包开放时间以游戏内公告为准；开放前不会产生任何消耗。</p>'],
-      };
-      const h = el.dataset.hint && HINT[el.dataset.hint];
-      if (h) { rulesModal(h[0], h[1]); break; }
-      rulesModal('即将开放', '<p>该活动正在筹备中，开放时间以校园喇叭公告为准；开放前不会产生任何消耗，也不会发放额外奖励。</p><p>可以先看看已开放的内容：<b>开学福利</b>、<b>七日签到</b>、<b>每日任务</b>、<b>学生招募</b>与<b>学分商店</b>。</p>'); break;
-    }
+    case 'soonHint': rulesModal('即将开放', '<p>该活动正在筹备中，开放时间以校园喇叭公告为准；开放前不会产生任何消耗，也不会发放额外奖励。</p><p>可以先看看已开放的内容：<b>开学福利</b>、<b>七日签到</b>、<b>每日任务</b>、<b>学生招募</b>与<b>学分商店</b>。</p>'); break;
     case 'hot': {
       const id = el.dataset.id;
-      if (id === 'study') rulesModal('自习室 · 筹备中', '<p>自习室正在布置中（筹备中）：开放后可供学伴自习提升默契度，当前版本不产出奖励。</p><p>默契养成将在后续版本上线，敬请期待。</p>');
+      if (id === 'study') rulesModal('自习室', '<p>自习室正在布置中：开放后可供学伴自习提升默契度，当前版本不产出奖励。</p>');
       else if (id === 'shop') { UI.shopCat = '道具'; UI.admT = 'shop'; nav('admissions', { t: 'shop' }); }
       else if (id === 'duty') nav('tasks', { t: 'daily' });
       else if (id === 'dex') nav('heroes', {});
@@ -2903,8 +2636,7 @@ function init() {
   }
   TimeBase.calibrate();
   { /* 构建 #46：赛季切换与归档统一由 CC.cycle.settle() 处理（S1 锚点 / 月度赛季 / 继承规则） */ }
-  /* v15：新生报到礼提醒收敛到右上角公告铃铛，不再弹顶部悬浮条遮挡主视觉 */
-  try { window.dispatchEvent(new CustomEvent('lv3:bell')); } catch (e) {}
+  setTimeout(() => { if (!s.gift.claimed.length) toast('新生报到礼可领取，点击左侧「开学福利」'); }, 700);
   // 立绘轮播（5.2s 自动切换；圆点为指示器不可点）
   if (!initEmber._timer) initEmber._timer = setInterval(() => {
     if (STACK.length) return;

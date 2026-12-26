@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0D1713">
+<title>校园杀 · 课间对决 — 登录</title>
+<style>
+:root{
+  --bg:#0D1713; --surface:#14231D; --surface-2:#1B2D25; --surface-3:#22372D;
+  --primary:#E8C46A; --primary-ink:#1A1408; --accent:#C8763A;
+  --ink:#F3EDE0; --ink-2:#C6CFC5; --ink-3:#9DAD9F; --danger:#C96A54; --ok:#6FA584;
+  --line:rgba(232,196,106,.22); --line-soft:rgba(232,196,106,.12);
+  --r-1:8px; --r-2:12px; --r-3:20px;
+  --fs-1:12px; --fs-2:14px; --fs-3:18px; --fs-4:24px; --fs-5:32px; --fs-6:44px; --fs-7:60px;
+  --dur-1:120ms; --dur-2:180ms; --dur-3:240ms; --dur-4:320ms;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-1:0 1px 2px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.18);
+  --shadow-2:0 8px 24px -6px rgba(0,0,0,.45),0 24px 48px -18px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:var(--fs-2);line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 视觉层：一张主图 + 一处定向遮罩（光源来自人物背后） */
+.stage{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+.hero{position:absolute;inset:0;background:url('assets/hall_hero.jpg') center 32%/cover no-repeat;
+  animation:breathe 18s ease-in-out infinite alternate;transform-origin:52% 42%}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.05)}}
+.veil{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,16,13,.92) 0%,rgba(8,16,13,.74) 31%,rgba(8,16,13,.18) 56%,rgba(8,16,13,.66) 100%),
+             linear-gradient(180deg,rgba(8,16,13,.78) 0%,transparent 19%,transparent 74%,rgba(8,16,13,.9) 100%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.045;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 1px,transparent 1px 3px)}
+.dust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dust i{position:absolute;bottom:-12px;width:3px;height:3px;border-radius:50%;background:var(--primary);opacity:0;
+  animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.7}80%{opacity:.35}100%{opacity:0;transform:translateY(-100vh) scale(1.2)}}
+
+/* 顶栏 */
+.topbar{position:absolute;left:0;top:0;right:0;height:64px;z-index:20;display:flex;align-items:center;gap:16px;
+  padding:0 32px;background:linear-gradient(180deg,rgba(8,16,13,.9),rgba(8,16,13,.25));border-bottom:1px solid var(--line-soft)}
+.topbar .mini-mark{display:flex;align-items:center;gap:10px;font-size:var(--fs-2);font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.topbar .mini-mark svg{width:24px;height:24px;color:var(--primary)}
+.topbar .spacer{flex:1}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:var(--r-1);
+  border:1px solid var(--line-soft);background:rgba(20,35,29,.62);color:var(--ink-2);font-size:var(--fs-1);
+  transition:background var(--dur-2) var(--ease),color var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease)}
+.tool:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.tool svg{width:16px;height:16px;flex:none}
+.rate{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;border:1px solid var(--primary);
+  border-radius:var(--r-1);color:var(--primary);font-weight:700;font-size:var(--fs-2);background:rgba(20,35,29,.66)}
+
+/* 主内容：左品牌信息（7） + 右登录卡（5） */
+.main{position:absolute;inset:64px 0 56px;z-index:10;display:grid;grid-template-columns:minmax(0,7fr) minmax(360px,5fr);
+  align-items:center;gap:48px;padding:12px 64px;max-width:1440px;margin:0 auto}
+.left{display:flex;flex-direction:column;gap:24px;align-self:center;animation:enter var(--dur-4) var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:20px}
+.emblem{width:76px;height:76px;flex:none;display:grid;place-items:center;border:1px solid var(--primary);
+  border-radius:var(--r-2);background:rgba(20,35,29,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:var(--primary)}
+.emblem svg{width:46px;height:46px}
+.brand h1{font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:var(--fs-7);line-height:1.1;letter-spacing:.08em;
+  color:var(--ink);text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.brand h1 .gold{color:var(--primary)}
+.brand .sub{margin-top:6px;font-size:var(--fs-3);letter-spacing:.22em;color:var(--ink-2)}
+.brand .tag{margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid var(--line);
+  border-radius:999px;font-size:var(--fs-1);color:var(--primary);background:rgba(20,35,29,.72)}
+.notice{width:min(520px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  padding:16px 20px;box-shadow:var(--shadow-1),inset 0 1px 0 rgba(255,255,255,.05)}
+.notice-h{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-1);color:var(--primary);letter-spacing:.08em;margin-bottom:8px}
+.notice-h .dot{display:inline-flex;align-items:center;gap:6px}
+.notice-h .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.notice-title{font-size:var(--fs-3);font-weight:700;color:var(--ink);line-height:1.4}
+.notice-desc{margin-top:4px;font-size:var(--fs-2);color:var(--ink-2)}
+.server-row{display:flex;align-items:center;gap:12px;width:min(520px,100%)}
+.server-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid var(--line);
+  border-radius:var(--r-1);background:rgba(20,35,29,.8);color:var(--ink);text-align:left;transition:border-color var(--dur-2) var(--ease),background var(--dur-2) var(--ease)}
+.server-btn:hover{border-color:var(--primary);background:var(--surface-2)}
+.server-btn svg{width:18px;height:18px;color:var(--primary)}
+.server-btn small{display:block;color:var(--ink-3);font-size:var(--fs-1)}
+.srv-status{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-1);color:var(--ok)}
+.srv-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+/* 登录卡：唯一视觉焦点 */
+.login{width:min(420px,100%);justify-self:end;background:rgba(20,35,29,.94);border:1px solid var(--line);
+  border-radius:var(--r-3);padding:20px 24px;box-shadow:var(--shadow-2),inset 0 1px 0 rgba(255,255,255,.07);
+  animation:enter var(--dur-4) var(--ease) 60ms both}
+.login-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.login-head h2{font-size:var(--fs-4);font-weight:700;letter-spacing:.04em}
+.login-head span{font-size:var(--fs-1);color:var(--ink-3)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-1);margin-bottom:14px}
+.tab{min-height:38px;border-radius:6px;font-size:var(--fs-2);color:var(--ink-2);transition:background var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--surface-3);color:var(--primary);font-weight:700}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:var(--fs-1);color:var(--ink-2);margin-bottom:6px}
+.input-wrap{position:relative;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line-soft);
+  border-radius:var(--r-1);transition:border-color var(--dur-2) var(--ease)}
+.input-wrap:focus-within{border-color:var(--primary)}
+.input-wrap svg{width:18px;height:18px;margin-left:12px;color:var(--ink-3);flex:none}
+.input-wrap input{flex:1;min-width:0;height:44px;padding:0 12px;background:transparent;border:none;outline:none;font-size:var(--fs-2);color:var(--ink)}
+.input-wrap input::placeholder{color:var(--ink-3)}
+.input-wrap .suffix{padding:0 12px}
+.link-btn{font-size:var(--fs-1);color:var(--primary);white-space:nowrap}
+.link-btn:hover{text-decoration:underline}
+.link-btn:disabled{color:var(--ink-3);cursor:not-allowed;text-decoration:none}
+.err{display:block;min-height:18px;font-size:var(--fs-1);color:var(--danger);margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px;font-size:var(--fs-1);color:var(--ink-2)}
+.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;padding:0 16px;
+  border-radius:var(--r-1);font-size:var(--fs-3);font-weight:700;letter-spacing:.08em;
+  transition:transform var(--dur-1) var(--ease),background var(--dur-2) var(--ease),filter var(--dur-2) var(--ease)}
+.btn-primary{background:var(--primary);color:var(--primary-ink);box-shadow:var(--shadow-1)}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.5;pointer-events:none}
+.btn-ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);font-size:var(--fs-2)}
+.btn-ghost:hover{background:var(--surface-3);border-color:var(--primary)}
+.divider{display:flex;align-items:center;gap:12px;margin:12px 0 10px;color:var(--ink-3);font-size:var(--fs-1)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.oauth{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.oauth button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--line-soft);
+  border-radius:var(--r-1);background:var(--bg);color:var(--ink-2);font-size:var(--fs-1);
+  transition:border-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
+.oauth button:hover{border-color:var(--primary);color:var(--ink)}
+.oauth svg{width:16px;height:16px}
+.login-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:var(--fs-1);color:var(--ink-3)}
+
+/* 底部合规栏 */
+.bottom{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:20;display:flex;align-items:center;gap:20px;
+  padding:0 32px;background:rgba(8,16,13,.92);border-top:1px solid var(--line-soft);font-size:var(--fs-1);color:var(--ink-3)}
+.bottom a{color:var(--ink-2);text-decoration:none}
+.bottom a:hover{color:var(--primary)}
+.bottom .spacer{flex:1}
+.health{color:var(--ink-2)}
+
+/* 更新遮罩 */
+.boot{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);transition:opacity var(--dur-4) var(--ease)}
+.boot.out{opacity:0;pointer-events:none}
+.boot-box{width:min(440px,86vw);text-align:center}
+.boot-box .emblem{margin:0 auto 20px}
+.boot-box h2{font-family:"STKaiti","KaiTi",serif;font-size:var(--fs-5);letter-spacing:.16em;color:var(--primary)}
+.boot-bar{height:4px;margin:24px 0 12px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width 160ms linear}
+.boot-meta{display:flex;justify-content:space-between;font-size:var(--fs-1);color:var(--ink-3)}
+
+/* 弹窗 */
+.modal{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:rgba(5,10,8,.78);padding:24px;
+  backdrop-filter:blur(6px)}
+.modal-card{width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-2);animation:enter var(--dur-3) var(--ease) both}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line-soft)}
+.modal-head h3{font-size:var(--fs-3);font-weight:700}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-1);color:var(--ink-2)}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.modal-body{padding:20px 24px;overflow:auto;font-size:var(--fs-2);color:var(--ink-2);line-height:1.8}
+.modal-body h4{color:var(--ink);font-size:var(--fs-3);margin:16px 0 6px}
+.modal-body h4:first-child{margin-top:0}
+.modal-body ul{padding-left:20px}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;gap:12px}
+.modal-foot .btn{width:auto;min-width:110px;min-height:40px;font-size:var(--fs-2)}
+.srv-list{display:flex;flex-direction:column;gap:8px}
+.srv-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--line-soft);
+  border-radius:var(--r-1);background:var(--bg);text-align:left;transition:border-color var(--dur-2) var(--ease)}
+.srv-item:hover,.srv-item.on{border-color:var(--primary);background:var(--surface-2)}
+.srv-item strong{color:var(--ink);display:block;font-size:var(--fs-2)}
+.srv-item small{color:var(--ink-3);font-size:var(--fs-1)}
+.toast{position:absolute;left:50%;top:84px;transform:translateX(-50%) translateY(-8px);z-index:100;padding:10px 20px;
+  border:1px solid var(--line);border-radius:var(--r-1);background:var(--surface-2);color:var(--ink);font-size:var(--fs-2);
+  opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--ease),transform var(--dur-2) var(--ease)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger);color:#F0C2B8}
+
+/* 竖屏提示 */
+.rotate{display:none;position:fixed;inset:0;z-index:999;background:var(--bg);flex-direction:column;align-items:center;
+  justify-content:center;gap:20px;text-align:center;padding:32px}
+.rotate .box{width:96px;height:96px;border:3px solid var(--primary);border-radius:16px;display:grid;place-items:center;
+  animation:rot 1.8s ease-in-out infinite}
+.rotate .box::before{content:"";width:44px;height:72px;border:2px solid var(--primary);border-radius:6px}
+.rotate h2{font-size:var(--fs-4);color:var(--primary)}
+.rotate p{font-size:var(--fs-2);color:var(--ink-2)}
+@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
+@media (max-width:1100px){.main{padding:16px 32px;gap:24px}.brand h1{font-size:var(--fs-6)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<style>/* v6 校园化：登录仅保留「本机一键」与「游客试玩」，不采集本机凭证 */
+.login .tabs{display:none!important}
+#phoneForm>.field{display:none!important}
+#phoneForm>.row{display:none!important}
+#pwdForm{display:none!important}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="hero"></div><div class="veil"></div><div class="grain"></div><div class="dust" id="dust"></div>
+
+  <header class="topbar">
+    <div class="mini-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7l9 4 9-4-9-4Z"/><path d="M6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M21 7v6"/></svg>
+      <span>校园杀 · 课间对决</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="tool" data-modal="notice" aria-label="查看公告"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>公告</button>
+    <button class="tool" data-modal="settings" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>设置</button>
+    <button class="tool" data-modal="support" aria-label="联系客服"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>客服</button>
+    <button class="tool" id="langBtn" aria-label="切换语言">简体中文</button>
+    <span class="rate" title="适龄提示：16周岁以上">16+</span>
+  </header>
+
+  <main class="main">
+    <section class="left" aria-label="品牌与公告">
+      <div class="brand">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 6 13l18 8 18-8-18-8Z"/><path d="M12 18v10c0 4.4 5.4 8 12 8s12-3.6 12-8V18"/><path d="M24 21v18"/><path d="M15 25c3 2 6 3 9 3s6-1 9-3"/></svg>
+        </div>
+        <div>
+          <h1>校园<span class="gold">杀</span></h1>
+          <div class="sub">课间对决</div>
+          <div class="tag">2026 秋季学期 · 第一学期　|　v1.0.25 build 41</div>
+        </div>
+      </div>
+
+      <div class="notice" aria-live="polite">
+        <div class="notice-h"><span class="dot">学期公告</span><button class="link-btn" data-modal="notice">查看全部</button></div>
+        <div class="notice-title" id="noticeTitle">开学季开启：联动学灵「钟表匠·时针」入驻</div>
+        <div class="notice-desc" id="noticeDesc">完成入学试炼即可领取五虎学伴，七日签到得奖学金与限定卡背。</div>
+      </div>
+
+      <div class="server-row">
+        <button class="server-btn" data-modal="server" aria-label="选择服务器大区">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+          <span><strong id="srvName">教学楼一区 · 开学季</strong><small id="srvMeta">推荐 · 延迟 18ms · 流畅</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" style="margin-left:auto"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <span class="srv-status">服务器运行正常</span>
+      </div>
+    </section>
+
+    <section class="login" aria-label="账号登录">
+      <div class="login-head"><h2>进入校园杀</h2><span>免费非商业同人</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabPhone" aria-selected="true" data-tab="phone">本机凭证登录</button>
+        <button class="tab" role="tab" id="tabPwd" aria-selected="false" data-tab="pwd">账号密码</button>
+      </div>
+
+      <form id="phoneForm" novalidate>
+        <div class="field">
+          <label for="phone">本机凭证码</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位本机凭证" autocomplete="tel" value="13800138000">
+          </div>
+          <span class="err" id="phoneErr" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="code">短信本机校验</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位本机校验（演示：123456）" autocomplete="one-time-code">
+            <span class="suffix"><button type="button" class="link-btn" id="getCode">获取本机校验</button></span>
+          </div>
+          <span class="err" id="codeErr" role="alert"></span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="oneKey" style="margin-bottom:10px">本机一键登录</button>
+        <div class="row"><label class="check"><input type="checkbox" id="remember" checked> 记住本机凭证</label><button type="button" class="link-btn" data-modal="realname">实名认证 / 防沉迷</button></div>
+        <label class="agree-line" style="display:block;margin-bottom:8px;font-size:var(--fs-1);color:var(--ink-2);line-height:1.7">
+          <input type="checkbox" id="agree" style="vertical-align:-2px;margin-right:4px"> 我已阅读并同意 <button type="button" class="link-btn" data-modal="terms">《用户协议》</button>、<button type="button" class="link-btn" data-modal="privacy">《隐私政策》</button> 与 <button type="button" class="link-btn" data-modal="child">《儿童隐私保护指引》</button>
+        </label>
+        <span class="err" id="agreeErr" role="alert" style="margin-top:-12px"></span>
+        <button type="submit" class="btn btn-primary" id="loginPhone">登录并进入大厅</button>
+      </form>
+
+      <form id="pwdForm" novalidate hidden>
+        <div class="field">
+          <label for="account">学号 / 账号</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <input id="account" type="text" placeholder="请输入学号或昵称" autocomplete="username" value="20261226">
+          </div>
+          <span class="err" id="accountErr" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password" value="campus2026">
+            <span class="suffix"><button type="button" class="link-btn" id="togglePwd">显示</button></span>
+          </div>
+          <span class="err" id="passwordErr" role="alert"></span>
+        </div>
+        <div class="row"><label class="check"><input type="checkbox" id="rememberPwd" checked> 记住账号</label><button type="button" class="link-btn" data-modal="forgot">忘记密码</button></div>
+        <label class="agree-line" style="display:block;margin-bottom:8px;font-size:var(--fs-1);color:var(--ink-2);line-height:1.7">
+          <input type="checkbox" id="agree2" style="vertical-align:-2px;margin-right:4px"> 我已阅读并同意 <button type="button" class="link-btn" data-modal="terms">《用户协议》</button> 与 <button type="button" class="link-btn" data-modal="privacy">《隐私政策》</button>
+        </label>
+        <span class="err" id="agree2Err" role="alert" style="margin-top:-12px"></span>
+        <button type="submit" class="btn btn-primary" id="loginPwd">登录并进入大厅</button>
+      </form>
+
+      <div class="login-foot"><button type="button" class="link-btn" data-modal="register">注册新账号</button><button type="button" class="link-btn" id="guestBtn">游客试玩 &gt;</button></div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <span>抵制不良游戏 · 拒绝盗版游戏 · 注意自我保护 · 谨防受骗上当 · 适度游戏益脑 · 沉迷游戏伤身 · 合理安排时间 · 享受健康生活</span>
+    <span class="spacer"></span>
+    <a href="javascript:void(0)" data-modal="terms">用户协议</a><a href="javascript:void(0)" data-modal="privacy">隐私政策</a><a href="javascript:void(0)" data-modal="realname">实名认证</a>
+    <span>基于无名杀（GPL-3.0）修改 · 免费非商业同人</span>
+  </footer>
+
+  <div class="boot" id="boot">
+    <div class="boot-box">
+      <div class="emblem" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5 6 13l18 8 18-8-18-8Z"/><path d="M12 18v10c0 4.4 5.4 8 12 8s12-3.6 12-8V18"/></svg></div>
+      <h2>校园杀 · 课间对决</h2>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <div class="boot-meta"><span id="bootText">正在校验本地资源…</span><span id="bootPct">0%</span></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modalTitle">提示</h3><button class="icon-btn" id="modalClose" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"><button class="btn btn-ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<div class="rotate"><div class="box"></div><h2>请横屏体验</h2><p>校园杀 · 课间对决为横屏游戏<br>请将设备旋转至横屏以获得完整体验</p></div>
+
+<script src="assets/bgm-player.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(msg, isErr){
+    toastEl.textContent = msg; toastEl.classList.toggle('err', !!isErr); toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2600);
+  }
+  // 粉笔粒子
+  (function(){const box=$('#dust');let h='';for(let i=0;i<28;i++){
+    h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(9+Math.random()*9).toFixed(1)+
+       's;animation-delay:'+(Math.random()*8).toFixed(1)+'s"></i>';}box.innerHTML=h;})();
+  // 加载进度
+  (function(){let p=0;const bar=$('#bootBar'),pct=$('#bootPct'),txt=$('#bootText');
+    const t=setInterval(()=>{p=Math.min(100,p+8+Math.random()*14);bar.style.width=p+'%';pct.textContent=Math.round(p)+'%';
+      if(p>=45)txt.textContent='正在同步学期课程表…';if(p>=85)txt.textContent='即将进入学籍系统…';
+      if(p>=100){clearInterval(t);setTimeout(()=>{$('#boot').classList.add('out');setTimeout(()=>$('#boot').remove(),360);},220);}
+    },140);})();
+  // 公告轮播
+  const notices=[
+    ['开学季开启：联动学灵「钟表匠·时针」入驻','完成入学试炼即可领取五虎学伴，七日签到得奖学金与限定卡背。'],
+    ['学期排位赛「期中周」即将开赛','标准身份 5–8 人、欢乐成双 2v2、单挑擂台同步开放，参与即对换学分。'],
+    ['系统维护公告：本周四 02:00–04:00','维护期间离线存档与本地对局不受影响，云端排行榜将短暂不可访问。']
+  ];
+  let ni=0;setInterval(()=>{ni=(ni+1)%notices.length;$('#noticeTitle').textContent=notices[ni][0];$('#noticeDesc').textContent=notices[ni][1];},7000);
+
+  const servers=[
+    ['教学楼一区 · 开学季','推荐 · 延迟 18ms · 流畅'],
+    ['实验楼二区 · 期中赛','活跃 · 延迟 24ms · 竞技'],
+    ['图书馆三区 · 自习室','新服 · 延迟 21ms · 轻松'],
+    ['校友会服 · 毕业季','怀旧 · 延迟 32ms · 稳定']
+  ];
+  let srv=0;
+
+  const MODALS = {
+    notice:{title:'学期公告',body:()=>'<h4>开学季 · 第一学期</h4><p>'+notices[0][1]+'</p><h4>排位与活动</h4><p>'+notices[1][1]+'</p><h4>维护安排</h4><p>'+notices[2][1]+'</p><ul><li>版本：v1.0.25 build 41</li><li>底子：无名杀 1.11.x + 十周年UI v1.5.2（GPL-3.0）</li><li>性质：免费非商业同人作品</li></ul>'},
+    terms:{title:'用户协议',body:()=>'<h4>一、服务说明</h4><p>《校园杀 · 课间对决》为基于开源项目「无名杀」修改的免费非商业同人游戏，仅供学习交流与娱乐，不提供付费充值服务。</p><h4>二、账号与安全</h4><p>本站客户端登录仅提供「本机一键」与「游客试玩」：本机一键在本机生成随机游玩凭证，游客试玩不保存进度；全流程不向任何服务器上传本机凭证或身份信息。</p><h4>三、用户行为</h4><ul><li>遵守法律法规与未成年人保护相关规定；</li><li>不得利用本软件传播违法违规内容或进行商业运营；</li><li>不得逆向、篡改开源许可声明（GPL-3.0）。</li></ul>'},
+    privacy:{title:'隐私政策',body:()=>'<h4>我们收集哪些信息</h4><p>登录仅提供「本机一键」与「游客试玩」：不发送短信、不采集手机号、不收集实名信息、不读取通讯录、不上传设备识别码；游玩凭证与昵称仅保存在本机 localStorage。</p><h4>信息使用与保存</h4><p>仅用于本地展示玩家名帖与大厅状态。您可随时清除浏览器站点数据以注销本地账号。</p><h4>第三方SDK</h4><p>本版本未接入任何第三方登录、支付、统计或广告 SDK，也不发起任何外部网络请求。</p>'},
+    child:{title:'儿童隐私保护指引',body:()=>'<p>本游戏适龄提示为 <strong>16+</strong>。未满 16 周岁的玩家应在监护人陪同下阅读本指引，并在监护人同意后方可使用。</p><p>本版本不主动收集未满 14 周岁儿童的任何个人信息；如监护人发现儿童误输入信息，可通过清除本地存储删除。</p>'},
+    realname:{title:'实名认证与防沉迷',body:()=>'<h4>国家新闻出版署规定</h4><p>所有网络游戏用户须使用有效身份信息进行实名认证；未实名认证用户将无法登录或受到限制。未成年人仅可在周五、周六、周日及法定节假日 20:00–21:00 登录 1 小时。</p><p class="notice-desc">当前为本地演示版，未接入公安实名核验与防沉迷系统。正式上线版本须按监管要求接入统一身份认证与人脸识别抽检。</p>'},
+    forgot:{title:'找回密码',body:()=>'<p>请使用「本机一键」登录；如需重置本机凭证，清除站点数据即可。</p><div class="field" style="margin-top:12px"><input style="width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-1)" placeholder="绑定本机凭证"></div>'},
+    register:{title:'注册学籍账号',body:()=>'<p>注册即代表同意《用户协议》与《隐私政策》；当前版本不收集任何个人信息。</p><div class="field" style="margin-top:12px"><input id="regPhone" style="width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-1)" placeholder="本机昵称（可选）"></div>'},
+    support:{title:'客服与帮助',body:()=>'<h4>常见问题</h4><ul><li>无法登录：直接使用「本机一键」按钮，或改用游客试玩。</li><li>画面重叠：建议使用 1440×810 及以上横屏分辨率。</li><li>音频无声：首次点击页面后浏览器才会解锁自动播放。</li></ul><h4>联系渠道</h4><p>GitHub 仓库 AYK521-1314/xiaoyuansha-v3 的 Issues（官网「开源与致谢」页附入口）</p>'},
+    settings:{title:'客户端设置',body:()=>'<div class="field"><label>背景音乐</label><input type="range" id="setBgm" min="0" max="100" value="60" style="width:100%;accent-color:var(--primary)"></div><div class="field"><label>游戏音效</label><input type="range" id="setSfx" min="0" max="100" value="80" style="width:100%;accent-color:var(--primary)"></div><div class="field"><label class="check"><input type="checkbox" id="setMotion" checked> 开启界面动效</label></div><div class="field"><label class="check"><input type="checkbox" id="setAuto" checked> 首次进入自动播放 BGM</label></div>'},
+    server:{title:'选择服务器大区',body:()=>'<div class="srv-list">'+servers.map((s,i)=>'<button type="button" class="srv-item'+(i===srv?' on':'')+'" data-srv="'+i+'"><span><strong>'+s[0]+'</strong><small>'+s[1]+'</small></span>'+(i===srv?'<span class="srv-status">当前</span>':'')+'</button>').join('')+'</div>'}
+  };
+  const modal=$('#modal');
+  function openModal(key){
+    const m=MODALS[key];if(!m)return;
+    $('#modalTitle').textContent=m.title;$('#modalBody').innerHTML=m.body();
+    $$('#modalBody [data-srv]').forEach(b=>b.addEventListener('click',()=>{
+      srv=+b.dataset.srv;$('#srvName').textContent=servers[srv][0];$('#srvMeta').textContent=servers[srv][1];
+      openModal('server');toast('已切换至 '+servers[srv][0]);
+    }));
+    modal.hidden=false;$('#modalClose').focus();
+  }
+  function closeModal(){modal.hidden=true;}
+  $$('[data-modal]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();openModal(el.dataset.modal);}));
+  $('#modalClose').addEventListener('click',closeModal);
+  $$('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
+  modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
+
+  // 语言切换（标签演示）
+  const langs=['简体中文','繁體中文','English'];let li=0;
+  $('#langBtn').addEventListener('click',()=>{li=(li+1)%langs.length;$('#langBtn').textContent=langs[li];toast('界面语言已切换为 '+langs[li]+'（演示）');});
+
+  // Tab 切换
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+    const isPhone=t.dataset.tab==='phone';$('#phoneForm').hidden=!isPhone;$('#pwdForm').hidden=isPhone;
+  }));
+  $('#togglePwd').addEventListener('click',()=>{const p=$('#password');const show=p.type==='password';p.type=show?'text':'password';$('#togglePwd').textContent=show?'隐藏':'显示';});
+
+  // 本机校验
+  let countdown=0,cdTimer;
+  $('#getCode').addEventListener('click',()=>{
+    const ph=$('#phone').value.trim();
+    if(!/^1\d{10}$/.test(ph)){$('#phoneErr').textContent='请输入正确的 11 位本机凭证';$('#phone').focus();return;}
+    $('#phoneErr').textContent='';$('#codeErr').textContent='';
+    countdown=60;$('#getCode').disabled=true;
+    cdTimer=setInterval(()=>{countdown--;$('#getCode').textContent=countdown+'s 后重发';
+      if(countdown<=0){clearInterval(cdTimer);$('#getCode').disabled=false;$('#getCode').textContent='获取本机校验';}},1000);
+    toast('本机校验已发送（演示码：123456）');
+  });
+  $('#oneKey').addEventListener('click',()=>{
+    if(!$('#agree').checked){$('#agreeErr').textContent='请先阅读并同意用户协议与隐私政策';return;}
+    $('#agreeErr').textContent='';finishLogin('本机一键登录','同学'+$('#phone').value.slice(-4));
+  });
+
+  function finishLogin(method,nickname){
+    const acc={method,nickname,server:servers[srv][0],phone:$('#phone').value.trim(),
+      account:$('#account').value.trim(),loginAt:new Date().toISOString()};
+    try{localStorage.setItem('cc_account',JSON.stringify(acc));}catch(e){}
+    toast('登录成功，正在进入游戏大厅…');
+    setTimeout(()=>location.href='hall.html',420);
+  }
+  $('#phoneForm').addEventListener('submit',e=>{
+    e.preventDefault();let ok=true;
+    const ph=$('#phone').value.trim(),code=$('#code').value.trim();
+    $('#phoneErr').textContent='';$('#codeErr').textContent='';$('#agreeErr').textContent='';
+    if(!/^1\d{10}$/.test(ph)){$('#phoneErr').textContent='请输入正确的 11 位本机凭证';ok=false;}
+    if(!/^\d{6}$/.test(code)){$('#codeErr').textContent='请输入 6 位数字本机校验';ok=false;}
+    else if(code!=='123456'){$('#codeErr').textContent='本机校验错误（演示码：123456）';ok=false;}
+    if(!$('#agree').checked){$('#agreeErr').textContent='请先阅读并同意用户协议与隐私政策';ok=false;}
+    if(!ok)return;
+    if(!$('#remember').checked)try{localStorage.removeItem('cc_phone');}catch(e){}
+    else try{localStorage.setItem('cc_phone',ph);}catch(e){}
+    finishLogin('本机凭证本机校验登录','同学'+ph.slice(-4));
+  });
+  $('#pwdForm').addEventListener('submit',e=>{
+    e.preventDefault();let ok=true;
+    $('#accountErr').textContent='';$('#passwordErr').textContent='';$('#agree2Err').textContent='';
+    if(!$('#account').value.trim()){$('#accountErr').textContent='请输入学号或账号';ok=false;}
+    if($('#password').value.length<6){$('#passwordErr').textContent='密码至少 6 位';ok=false;}
+    if(!$('#agree2').checked){$('#agree2Err').textContent='请先阅读并同意用户协议与隐私政策';ok=false;}
+    if(!ok)return;
+    finishLogin('账号密码登录',$('#account').value.trim());
+  });
+  $('#guestBtn').addEventListener('click',()=>{
+    try{localStorage.setItem('cc_account',JSON.stringify({method:'游客试玩',nickname:'访客同学',server:servers[srv][0],guest:true}));}catch(e){}
+    toast('以游客身份进入，进度仅保存在本机');setTimeout(()=>location.href='hall.html',420);
+  });
+  try{const saved=localStorage.getItem('cc_phone');if(saved)$('#phone').value=saved;}catch(e){}
+})();
+</script>
+</body>
+</html>

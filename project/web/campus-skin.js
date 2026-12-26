@@ -3,21 +3,23 @@
 // 本文件是产品固有部分，所有玩家默认生效；扩展导入入口供二创作者另行使用。
 import { lib, game, get, ui, _status } from "noname";
 import { installTutorial } from "./tutorial.js";
-import { installBattleFx } from "./battle-fx.js";
+import { installCampusPve } from "./extension/校园杀/mode/campus_pve.js";
+import { installCampusCore } from "./extension/校园杀/index.js";
 import { installCampusChoose } from "./choose.js";
 import { autoInstallTableInteract, installTableInteract } from "./theme/sgs/table-interact.js";
 
 const TERMS = {
- "sha": "攻击",
- "huosha": "火焰攻击",
- "leisha": "雷电攻击",
- "icesha": "寒冰攻击",
- "kamisha": "神攻击",
- "cisha": "突刺",
- "shan": "闪避",
- "tao": "补给",
- "jiu": "强化剂",
- "wine": "强化剂",
+ // v8 术语词库：杀=点 / 闪=到 / 桃=补 / 酒=加练（禁止 攻击/补篮/闪避/补给/无名粮/强化剂）
+ "sha": "点",
+ "huosha": "火点",
+ "leisha": "雷点",
+ "icesha": "冰点",
+ "kamisha": "神点",
+ "cisha": "刺点",
+ "shan": "到",
+ "tao": "补",
+ "jiu": "加练",
+ "wine": "加练",
  "basic": "基础",
  "equip": "教具",
  "trick": "妙计",
@@ -38,8 +40,8 @@ const TERMS = {
  "zhuahuang": "飞黄跑鞋",
  "zhu": "班长",
  "zhong": "班委",
- "fan": "违纪生",
- "nei": "潜伏生",
+ "fan": "逃课党",
+ "nei": "插班生",
  "common": "普通",
  "rare": "精品",
  "epic": "史诗",
@@ -47,7 +49,18 @@ const TERMS = {
  // 整牌名补充（内核牌名渲染有两处不走映射：sha 硬编码"杀" + 牌包键晚载入，见下方 Card.$init 接管）
  "wanjianqifa": "全场突击",
  "taoyuanjieyi": "同窗互助",
- "jiedaosharen": "借力解题"
+ "jiedaosharen": "借力解题",
+ // v8 词库牌名
+ "wugu": "加餐",
+ "guohe": "借橡皮",
+ "wuxie": "有理有据",
+ "lebu": "挂科预警",
+ "shunshou": "抽走笔记",
+ "juedou": "学业对决",
+ "nanman": "课间喧哗",
+ "wanjian": "全场突击",
+ "taoyuan": "同窗互助",
+ "jiedao": "借力解题"
 };
 const CHARS = {
  "shen_caocao": {
@@ -107,7 +120,7 @@ const CHARS = {
   "img": "assets/char_lizhi/cc_leg_jiaxu.jpg"
  },
  "jiangwei": {
-  "name": "接力队长·姜远",
+  "name": "姜知远",
   "img": "assets/char_lizhi/cc_leg_jiangwei.jpg"
  },
  "pangtong": {
@@ -123,7 +136,7 @@ const CHARS = {
   "img": "assets/char_lizhi/cc_leg_taishici.jpg"
  },
  "sunjian": {
-  "name": "校友会长·孙拓",
+  "name": "孙望舒",
   "img": "assets/char_lizhi/cc_leg_sunjian.jpg"
  },
  "caopi": {
@@ -131,11 +144,11 @@ const CHARS = {
   "img": "assets/char_lizhi/cc_leg_caopi.jpg"
  },
  "menghuo": {
-  "name": "校卫队长·孟虎",
+  "name": "孟行之",
   "img": "assets/char_lizhi/cc_leg_menghuo.jpg"
  },
  "zhurong": {
-  "name": "舞蹈社长·祝娜",
+  "name": "祝予宁",
   "img": "assets/char_lizhi/cc_leg_zhurong.jpg"
  },
  "xin_fazheng": {
@@ -199,99 +212,99 @@ const CHARS = {
   "img": "assets/char_lizhi/cc_epic_lingtong.jpg"
  },
  "caocao": {
-  "name": "校长·苏正仁",
+  "name": "苏正仁",
   "img": "assets/char_lizhi/cc_fine_caocao.jpg"
  },
  "simayi": {
-  "name": "教导主任·陈铁面",
+  "name": "陈铁面",
   "img": "assets/char_lizhi/cc_fine_simayi.jpg"
  },
  "guojia": {
-  "name": "谋略学神·郭奇才",
+  "name": "郭思远",
   "img": "assets/char_lizhi/cc_fine_guojia.jpg"
  },
  "zhenji": {
-  "name": "文学社长·甄洛",
+  "name": "甄若溪",
   "img": "assets/char_lizhi/cc_fine_zhenji.jpg"
  },
  "xiahoudun": {
-  "name": "体育委员·夏侯壮",
+  "name": "夏知远",
   "img": "assets/char_lizhi/cc_fine_xiahoudun.jpg"
  },
  "zhangliao": {
-  "name": "疾风队长·张锐",
+  "name": "张予行",
   "img": "assets/char_lizhi/cc_fine_zhangliao.jpg"
  },
  "xuzhu": {
-  "name": "纪律委员·许铁面",
+  "name": "许一诺",
   "img": "assets/char_lizhi/cc_fine_xuzhu.jpg"
  },
  "guanyu": {
-  "name": "武道社长·秦武",
+  "name": "秦越",
   "img": "assets/char_lizhi/cc_fine_guanyu.jpg"
  },
  "zhangfei": {
-  "name": "篮球社长·郝勇",
+  "name": "郝子昂",
   "img": "assets/char_lizhi/cc_fine_zhangfei.jpg"
  },
  "zhugeliang": {
-  "name": "学习委员·诸葛明",
+  "name": "沈知遥",
   "img": "assets/char_lizhi/cc_fine_zhugeliang.jpg"
  },
  "zhaoyun": {
-  "name": "学生会长·林胜",
+  "name": "林亦然",
   "img": "assets/char_lizhi/cc_fine_zhaoyun.jpg"
  },
  "machao": {
-  "name": "田径队长·骆风",
+  "name": "骆时行",
   "img": "assets/char_lizhi/cc_fine_machao.jpg"
  },
  "huangyueying": {
-  "name": "科技社长·黄巧匠",
+  "name": "黄思齐",
   "img": "assets/char_lizhi/cc_fine_huangyueying.jpg"
  },
  "sunquan": {
-  "name": "学生会顾问·孙明",
+  "name": "孙予怀",
   "img": "assets/char_lizhi/cc_fine_sunquan.jpg"
  },
  "ganning": {
-  "name": "游侠校草·甘风",
+  "name": "甘行舟",
   "img": "assets/char_lizhi/cc_fine_ganning.jpg"
  },
  "lvmeng": {
-  "name": "图书委员·吕书虫",
+  "name": "吕知书",
   "img": "assets/char_lizhi/cc_fine_lvmeng.jpg"
  },
  "zhouyu": {
-  "name": "音乐社长·周律",
+  "name": "周予安",
   "img": "assets/char_lizhi/cc_fine_zhouyu.jpg"
  },
  "luxun": {
-  "name": "辩论队长·陆儒",
+  "name": "陆知行",
   "img": "assets/char_lizhi/cc_fine_luxun.jpg"
  },
  "huanggai": {
-  "name": "后勤主任·黄劳模",
+  "name": "黄知味",
   "img": "assets/char_lizhi/cc_com_huanggai.jpg"
  },
  "huangzhong": {
-  "name": "射箭社长·程远",
+  "name": "程亦舟",
   "img": "assets/char_lizhi/cc_fine_huangzhong.jpg"
  },
  "daqiao": {
-  "name": "文艺社长·乔婉",
+  "name": "乔予晴",
   "img": "assets/char_lizhi/cc_com_daqiao.jpg"
  },
  "huatuo": {
-  "name": "校医·华神医",
+  "name": "华清和",
   "img": "assets/char_lizhi/cc_com_huatuo.jpg"
  },
  "lvbu": {
-  "name": "无双校霸·吕强",
+  "name": "吕子谦",
   "img": "assets/char_lizhi/cc_com_lvbu.jpg"
  },
  "diaochan": {
-  "name": "文艺委员·任婵",
+  "name": "任思瑶",
   "img": "assets/char_lizhi/cc_com_diaochan.jpg"
  },
  "huaxiong": {
@@ -311,7 +324,7 @@ const CHARS = {
   "img": "assets/char_lizhi/cc_com_panfeng.jpg"
  },
  "sunshangxiang": {
-  "name": "辩论副队·孙菱",
+  "name": "孙知夏",
   "img": "assets/char_lizhi/cc_com_sunshangxiang.jpg"
  }
 };
@@ -337,12 +350,12 @@ const SKILLS = {
  "stdshushen": "诚意",
  "shenzhi": "公正",
  "qixi": "疾行",
- "wusheng": "武艺",
+ "wusheng": "以武会友",
  "fuhun": "慎思",
  "rejingce": "校训",
  "tiandu": "审问",
  "yiji": "明理",
- "kurou": "审问",
+ "kurou": "后厨出力",
  "jizhi": "栋梁",
  "qicai": "坚韧",
  "qingnang": "协作",
@@ -354,12 +367,12 @@ const SKILLS = {
  "wansha": "勤勉",
  "weimu": "格物",
  "xuanfeng": "统御",
- "qianxun": "弘毅",
+ "qianxun": "辩论定式",
  "lianying": "传承",
  "wushuang": "笃诚",
  "keji": "辩才",
  "mashu": "明理",
- "tieji": "弘毅",
+ "tieji": "冲刺配速",
  "huoshou": "奋进",
  "zaiqixx": "领航",
  "twqiushou": "义举",
@@ -371,7 +384,7 @@ const SKILLS = {
  "drlt_jieying": "疾行",
  "wushen": "笃志",
  "new_wuhun": "守护",
- "nzry_longnu": "弘毅",
+ "nzry_longnu": "勤思笃行",
  "nzry_jieying": "仁德",
  "nzry_junlve": "义举",
  "nzry_cuike": "疾行",
@@ -383,7 +396,7 @@ const SKILLS = {
  "shelie": "校训",
  "gongxin": "明辨",
  "renjie": "锦囊",
- "sbaiyin": "新风",
+ "sbaiyin": "晨读发言",
  "lianpo": "担当",
  "drlt_duorui": "明断",
  "drlt_zhiti": "明断",
@@ -396,7 +409,7 @@ const SKILLS = {
  "dawu": "栋梁",
  "fankui": "慎思",
  "guicai": "威仪",
- "stdkuangfu": "新风",
+ "stdkuangfu": "晨读发言",
  "stdxiaoguo": "守护",
  "gzyinghun": "执掌",
  "zhiheng": "义举",
@@ -404,7 +417,7 @@ const SKILLS = {
  "xiaoji": "惠心",
  "jieyin": "守护",
  "tianyi": "智谋",
- "zhenlie": "新风",
+ "zhenlie": "晨读发言",
  "miji": "担当",
  "ganlu": "惠心",
  "buyi": "威仪",
@@ -415,7 +428,7 @@ const SKILLS = {
  "rezhiman": "勇毅",
  "xinwuyan": "协作",
  "xinjujian": "才情",
- "qice": "弘毅",
+ "qice": "勤思笃行",
  "zhiyu": "清誉",
  "quhu": "明断",
  "jieming": "协作",
@@ -423,15 +436,15 @@ const SKILLS = {
  "luoyi": "博学",
  "jueqing": "领航",
  "shangshi": "厚德",
- "paoxiao": "连击",
+ "paoxiao": "快攻上篮",
  "tuxi": "果敢",
- "longdan": "应变",
+ "longdan": "临时动议",
  "luoshen": "力行",
  "qingguo": "卓越",
- "yingzi": "公正",
- "fanjian": "惠心",
- "guanxing": "新风",
- "kongcheng": "弘毅",
+ "yingzi": "合唱排练",
+ "fanjian": "声部校准",
+ "guanxing": "晨读发言",
+ "kongcheng": "静心自习",
  "danshou": "巧思",
  "juxiang": "格物",
  "retuxi": "抢答",
@@ -448,18 +461,26 @@ const SKILLS = {
  "yinli": "向导",
  "puji": "互助",
  "pianyi": "轻盈",
- "sgliegong": "神射",
+ "sgliegong": "靶场瞄准",
  "manyi": "活力",
  "zaiqi": "奋起",
  "lieren": "卓识"
 };
 const BR = {
- "杀": "攻击",
- "火杀": "火焰攻击",
- "雷杀": "雷电攻击",
- "冰杀": "寒冰攻击",
- "闪": "闪避",
- "桃": "补给",
+ "杀": "点",
+ "火杀": "火点",
+ "雷杀": "雷点",
+ "冰杀": "冰点",
+ "闪": "到",
+ "桃": "补",
+ "酒": "加练",
+ "五谷丰登": "加餐",
+ "过河拆桥": "借橡皮",
+ "无懈可击": "有理有据",
+ "乐不思蜀": "挂科预警",
+ "顺手牵羊": "抽走笔记",
+ "决斗": "学业对决",
+ "南蛮入侵": "课间喧哗",
  "锦囊": "妙计",
  "延时锦囊": "延时妙计",
  "装备": "教具",
@@ -468,9 +489,10 @@ const BR = {
  "坐骑": "跑鞋",
  "主公": "班长",
  "忠臣": "班委",
- "反贼": "违纪生",
- "内奸": "潜伏生",
- "武将": "学子",
+ "反贼": "逃课党",
+ "内奸": "插班生",
+ "武将": "学伴",
+ "将灵": "学灵",
  "角色": "同学",
  "判定": "裁定",
  "判定牌": "裁定牌",
@@ -499,21 +521,31 @@ const GLOBAL_REPLACE = {
  "角色": "同学",
  "主公": "班长",
  "忠臣": "班委",
- "反贼": "违纪生",
- "内奸": "潜伏生",
+ "反贼": "逃课党",
+ "内奸": "插班生",
  "判定区": "待裁区",
  "判定牌": "裁定牌",
  "判定": "裁定",
  "势力": "阵营",
  "死亡": "出局",
  "阵亡": "退场",
- "火杀": "火焰攻击",
- "雷杀": "雷电攻击",
- "冰杀": "寒冰攻击",
- "杀": "攻击",
- "闪": "闪避",
- "桃": "补给",
- "酒": "强化剂",
+ // v8 术语词库（唯一标准）
+ "五谷丰登": "加餐",
+ "过河拆桥": "借橡皮",
+ "无懈可击": "有理有据",
+ "乐不思蜀": "挂科预警",
+ "顺手牵羊": "抽走笔记",
+ "决斗": "学业对决",
+ "南蛮入侵": "课间喧哗",
+ "火杀": "火点",
+ "雷杀": "雷点",
+ "冰杀": "冰点",
+ "杀": "点",
+ "闪": "到",
+ "桃": "补",
+ "酒": "加练",
+ "体力": "精力",
+ "血量": "精力",
  "回合": "轮次",
  "青龙": "云纹",
  "偃月": "云纹",
@@ -523,19 +555,34 @@ const GLOBAL_REPLACE = {
  "水淹七军": "课间突袭"
 };
 
-// 全局词表匹配序（长度降序：整牌名先于单字 杀/闪/桃 命中，避免"借刀杀人"被拆成"借刀攻人"）
+// 全局词表匹配序（长度降序：整牌名先于单字 杀/闪/桃 命中，避免"借刀杀人"被拆成"借刀点人"）
 const CC_GKEYS = Object.keys(GLOBAL_REPLACE).sort((a, b) => b.length - a.length);
+// 替换结果里仍包含原词的条目（需防重复叠加）
+const CC_KEEP_KEYS = new Set(["绝影", "赤兔"]);
+
+/* 花色保护（v8 提醒）：花色「红桃 / 黑桃」不能被牌名单字「桃→补」误伤成「红补 / 黑补」 */
+function ccShieldSuits(s) {
+  return s.replace(/红桃/g, "\u0001").replace(/黑桃/g, "\u0002");
+}
+function ccUnshieldSuits(s) {
+  return s.replace(/\u0001/g, "红桃").replace(/\u0002/g, "黑桃");
+}
 
 /* 显示层文本替换：只用于卡面牌名等渲染文本，不触碰任何机制键。
-   幂等保护：若文本已包含该词的替换结果（如"闪避"已含"闪避"），跳过该词，
-   避免重放时把已校园化文本再污染成"闪避避"。 */
-function campusCardText(t) {
-  let s = String(t == null ? '' : t);
+   幂等性：替换结果不含原词（除 CC_KEEP_KEYS 特判），重复应用不会叠加污染；
+   单字结果（点/到/补）不因"文本里已有该字"而跳过，避免残留旧词。 */
+function ccApplyGlobal(t) {
+  let out = ccShieldSuits(String(t == null ? '' : t));
   for (const w of CC_GKEYS) {
     const r = GLOBAL_REPLACE[w];
-    if (s.indexOf(w) !== -1 && s.indexOf(r) === -1) s = s.split(w).join(r);
+    if (out.indexOf(w) === -1) continue;
+    if (CC_KEEP_KEYS.has(w) && out.indexOf(r) !== -1) continue;
+    out = out.split(w).join(r);
   }
-  return s;
+  return ccUnshieldSuits(out);
+}
+function campusCardText(t) {
+  return ccApplyGlobal(t);
 }
 
 /* 已做全局词表替换的翻译键登记表：保证任意次重放都只处理一次（幂等） */
@@ -545,11 +592,7 @@ function translateProcessKey(k) {
   const v = lib.translate[k];
   if (typeof v !== 'string') { CC_TCAT_KEYS.add(k); return false; }
   CC_TCAT_KEYS.add(k);
-  let nv = v;
-  for (const w of CC_GKEYS) {
-    const r = GLOBAL_REPLACE[w];
-    if (nv.indexOf(w) !== -1 && nv.indexOf(r) === -1) nv = nv.split(w).join(r);
-  }
+  const nv = ccApplyGlobal(v);
   if (nv !== v) { try { lib.translate[k] = nv; } catch (e) { return false; } }
   return nv !== v;
 }
@@ -579,7 +622,7 @@ function installCardNameSkin() {
       let name;
       if (key === 'sha') {
         // 与内核一致：nature 前缀 + "杀"整体走词表（内核此处硬编码"杀"），
-        // 词表把 杀→攻击 / 火杀→火焰攻击 / 雷杀→雷电攻击 一次到位
+        // 词表把 杀→点 / 火杀→火点 / 雷杀→雷点 一次到位
         let nature = '';
         try {
           for (const n of get.natureList(el.nature)) nature += (lib.translate['nature_' + n] || lib.translate[n] || '');
@@ -835,7 +878,7 @@ export function applySchoolSkin() {
       if (/shan|wuxie|dod/.test(key)) return 'dod';
       // 桃 / 酒 / 回复
       if (/tao|jiu|heal|recover/.test(key)) return /jiu|wine/.test(key) ? 'wine' : 'heal';
-      // 杀 / 攻击类锦囊
+      // 点 / 攻击类锦囊
       if (/sha|juedou|huogong|nanman|wanjian|attack|damage/.test(key)) return 'atk';
       // 判定/延时锦囊
       if (/lebu|bingliang|shandian|judge|delay/.test(key)) return 'trick';
@@ -859,6 +902,25 @@ export function applySchoolSkin() {
     console.log('[校园杀] 卡面水墨换皮：全部 ' + nCard + ' 种牌');
   } catch (e) {
     console.error('[校园杀] 卡面换皮异常', e);
+  }
+  // 4.6b) v8 牌背纸墨化：覆盖 --cardback-url（牌堆/弃牌/手牌背面，纯资源替换，不改内核与坐标）
+  try {
+    const setCampusCardBack = () => {
+      try {
+        document.documentElement.style.setProperty('--cardback-url', 'url("assets/card_art/cardback_campus_sq.png")', 'important');
+      } catch (e) {}
+    };
+    setCampusCardBack();
+    if (Array.isArray(lib.arenaReady)) lib.arenaReady.push(setCampusCardBack);
+    if (typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => {
+        const cur = document.documentElement.style.getPropertyValue('--cardback-url') || '';
+        if (cur.indexOf('cardback_campus') === -1) setCampusCardBack();
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    }
+  } catch (e) {
+    console.error('[校园杀] 牌背换皮异常', e);
   }
   // 4.5) 关闭内核自带的弹窗式新手向导：新手引导已由前端 guide.html 完成，
   //      进内核牌局时直接标记为已引导，杜绝图2那种"是否进入新手向导"弹窗。
@@ -947,6 +1009,8 @@ export function applySchoolSkin() {
       }
     }
   } catch (e) {}
+  // v7 · 先同步装载玩法内核（原创本领注册 + 学伴替换 + AI + PVE），避免与开局选将竞态
+  try { installCampusCore(); } catch (e) { console.error('[校园杀] 玩法内核装载失败', e); }
   // 6) 对局入口 · 统一走内核原生单挑通道（不自造牌局页面）
   //    两种入口：
   //    · 新手引导（cc_guide_duel）: pending → 写入 single/normal + directstart → 重载进 1v1；
@@ -991,7 +1055,36 @@ export function applySchoolSkin() {
         if (!CHARS[k]) delete lib.characterSingle[k];
       }
     }
-    if (duel === 'pending') {
+    // v7 · PVE 五关入口（extension/校园杀/mode/campus_pve.js）：pending → 写配置重载；playing → 挂引擎
+    const PVE_KEY = 'cc_pve5';
+    const pve5 = localStorage.getItem(PVE_KEY);
+    if (pve5 === 'pending') {
+      try {
+        if (lib.init) lib.init.start = function () {};
+        if (document.documentElement) document.documentElement.style.visibility = 'hidden';
+        localStorage.removeItem(DUEL_KEY);
+        localStorage.removeItem(MATCH_KEY);
+      } catch (e) {}
+      game.saveConfig('mode', 'single', false, function () {
+        game.saveConfig('single_mode', 'normal', true, function () {
+          localStorage.setItem(lib.configprefix + 'directstart', 'true');
+          localStorage.setItem(PVE_KEY, 'playing');
+          game.reload();
+        });
+      });
+    } else if (pve5 === 'playing') {
+      if (lib.config.mode !== 'single') {
+        game.saveConfig('mode', 'single', false, function () {
+          localStorage.setItem(lib.configprefix + 'directstart', 'true');
+          game.reload();
+        });
+      }
+      try {
+        installCampusPve({ lib, game, get, ui, _status });
+      } catch (e) {
+        console.error('[校园杀][PVE] 装载失败', e);
+      }
+    } else if (duel === 'pending') {
       // 引导入口过渡页：本次加载只写单挑配置并重载，不启动任何内核牌局。
       // 否则旧配置已是 single 时，内核会先开局并渲染原生选将界面（闪一下）再重载。
       try {
@@ -1115,8 +1208,8 @@ export const TABLE_V2_CSS = String.raw`/*__V2_CSS_BEGIN__*/
   container-type:inline-size;background-color:#21120b;
   background-image:
     radial-gradient(120% 118% at 50% 46%,rgba(255,206,140,.10) 0%,rgba(20,12,7,.18) 48%,rgba(8,5,3,.66) 100%),
-    linear-gradient(rgba(6,8,12,var(--table-bg18-dim,.14)),rgba(6,8,12,var(--table-bg18-dim,.14))),
-    var(--table-bg18,var(--table-bg15,url("assets/v7/bg_arena.webp"))),
+    linear-gradient(rgba(12,7,4,var(--table-bg18-dim,.44)),rgba(12,7,4,var(--table-bg18-dim,.44))),
+    var(--table-bg18,var(--table-bg15,url("assets/v5/bg_table.jpg"))),
     radial-gradient(78% 78% at 50% 46%,#7a4d36 0%,#5f3a28 34%,#472a1c 60%,#311c12 82%,#21120b 100%);
   background-position:50% 46%,center,center,center;
   background-size:auto,auto,cover,auto;
@@ -1261,19 +1354,19 @@ export const TABLE_V2_CSS = String.raw`/*__V2_CSS_BEGIN__*/
   background-image:radial-gradient(60% 55% at 32% 36%,rgba(92,70,38,.13),transparent 70%),
     radial-gradient(58% 50% at 70% 66%,rgba(92,70,38,.10),transparent 72%),
     linear-gradient(160deg,var(--card-art-a,#f3ecd8),var(--card-art-b,#e4d7b6))}
-/* 六类牌插画映射（att/闪避/妙计/教具/补给/强化） */
-.sgs-hand .card .pic[data-art],.sgs-played .pic[data-art]{background-image:var(--card-art-default,url("assets/v7/art_trick.webp"))}
+/* 六类牌插画映射（点/到/锦囊/装备/补/加练） */
+.sgs-hand .card .pic[data-art],.sgs-played .pic[data-art]{background-image:var(--card-art-default,url("assets/card_art/ink_trick.png"))}
 .sgs-hand .card .pic[data-art="atk"],.sgs-played .pic[data-art="atk"],
-.sgs-hand .card .pic[data-art="attack"],.sgs-played .pic[data-art="attack"]{background-image:var(--card-art-atk,url("assets/v7/art_atk.webp"))}
+.sgs-hand .card .pic[data-art="attack"],.sgs-played .pic[data-art="attack"]{background-image:var(--card-art-atk,url("assets/card_art/ink_atk.png"))}
 .sgs-hand .card .pic[data-art="dod"],.sgs-played .pic[data-art="dod"],
-.sgs-hand .card .pic[data-art="dodge"],.sgs-played .pic[data-art="dodge"]{background-image:var(--card-art-dod,url("assets/v7/art_dod.webp"))}
-.sgs-hand .card .pic[data-art="trick"],.sgs-played .pic[data-art="trick"]{background-image:var(--card-art-trick,url("assets/v7/art_trick.webp"))}
+.sgs-hand .card .pic[data-art="dodge"],.sgs-played .pic[data-art="dodge"]{background-image:var(--card-art-dod,url("assets/card_art/ink_dod.png"))}
+.sgs-hand .card .pic[data-art="trick"],.sgs-played .pic[data-art="trick"]{background-image:var(--card-art-trick,url("assets/card_art/ink_trick.png"))}
 .sgs-hand .card .pic[data-art="tool"],.sgs-played .pic[data-art="tool"],
-.sgs-hand .card .pic[data-art="horse"],.sgs-played .pic[data-art="horse"]{background-image:var(--card-art-horse,url("assets/v7/art_tool.webp"))}
+.sgs-hand .card .pic[data-art="horse"],.sgs-played .pic[data-art="horse"]{background-image:var(--card-art-horse,url("assets/card_art/ink_horse.png"))}
 .sgs-hand .card .pic[data-art="heal"],.sgs-played .pic[data-art="heal"],
-.sgs-hand .card .pic[data-art="supply"],.sgs-played .pic[data-art="supply"]{background-image:var(--card-art-heal,url("assets/v7/art_heal.webp"))}
+.sgs-hand .card .pic[data-art="supply"],.sgs-played .pic[data-art="supply"]{background-image:var(--card-art-heal,url("assets/card_art/ink_heal.png"))}
 .sgs-hand .card .pic[data-art="wine"],.sgs-played .pic[data-art="wine"],
-.sgs-hand .card .pic[data-art="boost"],.sgs-played .pic[data-art="boost"]{background-image:var(--card-art-wine,url("assets/v7/art_boost.webp"))}
+.sgs-hand .card .pic[data-art="boost"],.sgs-played .pic[data-art="boost"]{background-image:var(--card-art-wine,url("assets/card_art/ink_wine.png"))}
 .sgs-played .pic[data-art]{background-position:50% 32%}
 .sgs-hand .card .pic[data-art] .sym,.sgs-played .pic[data-art] .sym,
 .sgs-hand .card .pic[data-art] i,.sgs-played .pic[data-art] i{display:none}
@@ -1473,8 +1566,8 @@ function injectHudStyle() {
   #cc-go-lobby .ico{font-size:24px;line-height:1;color:#f7d774;}
   #cc-go-lobby:active{background:rgba(247,215,116,.22);}
   /* 学伴技能：紧凑药丸形，竖向叠在己方武将卡左下侧，绝不压住武将卡
-     --cc-tray-w 由 syncHudVars() 每帧实测（innerWidth - 己方卡左缘），无实测值时兜底 190px */
-  #cc-skillbar{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:48px;z-index:99989;display:none;
+     --cc-card-w 由 syncHudVars() 每帧实测（innerWidth - 己方卡左缘），无实测值时兜底 190px */
+  #cc-skillbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:48px;z-index:99989;display:none;
     flex-direction:column-reverse;align-items:flex-end;gap:8px;pointer-events:none;}
   #cc-skillbar.on{display:flex;}
   .cc-skillchip{position:relative;display:block;pointer-events:auto;min-width:88px;box-sizing:border-box;height:56px;
@@ -1485,7 +1578,7 @@ function injectHudStyle() {
   .cc-skillchip:active{background:rgba(247,215,116,.25);}
   .cc-skillchip small{display:none;}
   /* 整理手牌 + 手牌数/上限：与武将卡底部齐平，贴在卡片左下侧 */
-  #cc-handbar{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:10px;z-index:99989;display:none;
+  #cc-handbar{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:10px;z-index:99989;display:none;
     align-items:center;gap:8px;height:56px;pointer-events:none;}
   #cc-handbar.on{display:flex;}
   #cc-handbar .cc-sortbtn{position:relative;pointer-events:auto;cursor:pointer;user-select:none;height:56px;
@@ -1498,7 +1591,7 @@ function injectHudStyle() {
     background:rgba(24,15,7,.86);border:1px solid rgba(247,215,116,.45);color:#ffe9a8;
     font:900 24px/54px "DIN Alternate","PingFang SC",sans-serif;letter-spacing:.5px;}
   #cc-handbar .cc-handnum.over{color:#ff8f70;border-color:rgba(255,120,90,.8);}
-  #cc-skilltip{position:fixed;right:calc(var(--cc-tray-w, 190px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
+  #cc-skilltip{position:fixed;right:calc(var(--cc-card-w, 190px) + 22px);bottom:130px;max-width:min(360px,52vw);z-index:99991;display:none;
     box-sizing:border-box;padding:14px 18px;border-radius:12px;background:rgba(18,12,6,.97);border:1.5px solid rgba(247,215,116,.78);
     color:#f6ecd2;font:500 22px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);}
   #cc-skilltip.on{display:block;}
@@ -1511,7 +1604,7 @@ function injectHudStyle() {
     font:700 22px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:16px 22px;border-radius:10px;min-width:180px;min-height:56px;cursor:pointer;}
   #cc-menu-pop button:active{background:rgba(247,215,116,.25);}
   /* 出牌阶段倒计时条（对照一将成名：按钮下方细进度条 + 文案，15 秒，每次出牌/操作刷新） */
-  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-tray-h, 196px) + 12px);transform:translateX(-50%);
+  #cc-turnbar{position:fixed;left:50%;bottom:calc(var(--cc-hand-h, 196px) + 12px);transform:translateX(-50%);
     width:min(56vw,560px);height:34px;z-index:99988;display:none;pointer-events:none;}
   #cc-turnbar.on{display:block;}
   #cc-turnbar .lbl{position:absolute;left:0;right:0;top:0;height:26px;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -1554,7 +1647,6 @@ function applySceneArt() {
    此处只重排视觉 transform（与内核 _transform 同步），不改任何牌序/牌数/选牌逻辑 */
 function applyHandLayout() {
   if (typeof document === 'undefined') return;
-  if (typeof window !== 'undefined' && typeof window.__ccHandLayout === 'function') { window.__ccHandLayout(); return; }
   let wrap;
   try { wrap = document.querySelector('#handcards1 .handcards'); } catch (e) { return; }
   if (!wrap) return;
@@ -1728,8 +1820,8 @@ function positionGameControls() {
 }
 
 /* 实测 HUD 关键几何（v19 防遮挡）：
-   1) --cc-tray-w = 视口右缘到己方立绘卡左缘的距离 → 右下技能/整理手牌托盘永不压卡；
-   2) --cc-tray-h = 手牌区高度 → 倒计时条兜底定位；
+   1) --cc-card-w = 视口右缘到己方立绘卡左缘的距离 → 右下技能/整理手牌托盘永不压卡；
+   2) --cc-hand-h = 手牌区高度 → 倒计时条兜底定位；
    每 400ms 校对一次，找不到己方卡时保持上次值（CSS 默认 190px 兜底） */
 function syncHudVars() {
   if (typeof document === 'undefined') return;
@@ -1760,19 +1852,14 @@ function syncHudVars() {
         }
       }
     }
-    // 内核小屏用 body{transform:scale(z)} 适配（如 844x390 → z=0.8）：rect 是视觉像素，而 CSS 长度会被再缩放一次。
-    // 统一把实测值换算回 CSS 布局单位，避免 fixed 元素「单位混用」被缩放两次而贴边/压叠。
-    const bsc = (() => { try { const bd = document.body; const rw = bd.getBoundingClientRect().width; const ow = bd.offsetWidth; return (rw && ow && rw < ow) ? (rw / ow) : 1; } catch (e) { return 1; } })();
-    // 注意：绝不可写 --cc-card-w / --cc-hand-h / --cc-hand-w，它们是内核 layout/long2 的同名变量（决定手牌卡宽高），
-    // 写根行内会覆盖内核并形成「卡高→变量→卡高」反馈环导致手牌无限膨胀；我方统一用 --cc-tray-* 独立命名。
     if (base && base.width) {
-      const w = Math.min(620, Math.max(120, Math.round((innerWidth - base.left + 12) / bsc)));
-      if (root.style.getPropertyValue('--cc-tray-w') !== w + 'px') root.style.setProperty('--cc-tray-w', w + 'px');
+      const w = Math.min(620, Math.max(120, Math.round(innerWidth - base.left + 12)));
+      if (root.style.getPropertyValue('--cc-card-w') !== w + 'px') root.style.setProperty('--cc-card-w', w + 'px');
     }
     const hand = document.getElementById('handcards1');
     if (hand) {
-      const h = Math.max(130, Math.round(hand.getBoundingClientRect().height / bsc + 10));
-      if (root.style.getPropertyValue('--cc-tray-h') !== h + 'px') root.style.setProperty('--cc-tray-h', h + 'px');
+      const h = Math.max(130, Math.round(hand.getBoundingClientRect().height + 10));
+      if (root.style.getPropertyValue('--cc-hand-h') !== h + 'px') root.style.setProperty('--cc-hand-h', h + 'px');
     }
   } catch (e) {}
 }
@@ -1792,8 +1879,20 @@ function tickTurnBar(ctx, state) {
       '<div class="track"><i class="fill" id="cc-turnbar-fill"></i></div>';
     (document.body || document.documentElement).appendChild(bar);
   }
-  // v7 信息层级：倒计时细条由 battle-fx 的 CSS 紧贴手牌区上方固定，不再跟随原生按钮行上下跳动
-  if (bar.style.bottom) bar.style.bottom = '';
+  // v19 防遮挡：把倒计时条放到当前可见按钮行（.control）的正上方，任何分辨率都不压按钮
+  try {
+    const vis = [...document.querySelectorAll('#control .control')]
+      .filter((c) => c.offsetWidth > 0 && c.offsetHeight > 0);
+    if (vis.length) {
+      const top = Math.min(...vis.map((c) => c.getBoundingClientRect().top));
+      if (top > 40) {
+        const bot = Math.max(120, Math.round(innerHeight - top + 10));
+        if (bar.style.bottom !== bot + 'px') bar.style.bottom = bot + 'px';
+      }
+    } else if (bar.style.bottom) {
+      bar.style.bottom = '';
+    }
+  } catch (e) {}
   const hidden = !!document.getElementById('cc-choose') || (arena && arena.classList.contains('choose-character'));
   const dlgOpen = !!(arena && arena.classList.contains('cc-dialog-open'));
   let using = false;
@@ -1817,16 +1916,14 @@ function tickTurnBar(ctx, state) {
   if (!state.turn || state.turn.sig !== sig) state.turn = { sig: sig, t0: now };
   const left = Math.max(0, DURATION - (now - state.turn.t0));
   const sec = Math.ceil(left / 1000);
-  const zero = left <= 0;
   const fill = document.getElementById('cc-turnbar-fill');
   if (fill) {
-    fill.style.width = zero ? '0%' : ((left / DURATION) * 100).toFixed(1) + '%';
+    fill.style.width = ((left / DURATION) * 100).toFixed(1) + '%';
     fill.classList.toggle('low', left <= 4000);
   }
   const secEl = document.getElementById('cc-turnbar-sec');
   if (secEl) {
-    // 15s 走完不自动结束回合（教学/思考不限时）：右端显示 ∞，细条保持走空
-    const t = zero ? '∞' : sec + 's';
+    const t = sec + 's';
     if (secEl.textContent !== t) secEl.textContent = t;
   }
 }
@@ -1834,7 +1931,6 @@ function tickTurnBar(ctx, state) {
 function startGameHud(ctx) {
   if (typeof document === 'undefined') return;
   injectHudStyle();
-  try { installBattleFx(ctx); } catch (e) { console.error("[校园杀] 战斗反馈装载失败", e); }
   if (__ccHudTimer) clearInterval(__ccHudTimer);
   const state = { t0: Date.now(), total: 0, skillsKey: '', skillTimer: 0, lastHud: 0, lastTurn: 0, turn: null };
   const tick = () => {
@@ -1875,8 +1971,8 @@ function tickGameHud(ctx, state) {
   if (!hud) {
     hud = document.createElement('div');
     hud.id = 'cc-hud';
-    hud.innerHTML = '<span class="hd-deck"><svg class="hd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="11" height="13.5" rx="2"/><path d="M7.5 4.5h9a2.5 2.5 0 0 1 2.5 2.5v10"/></svg><b id="cc-hud-deck">—</b></span><span class="sep"></span>' +
-      '<span class="hd-rd">第<b id="cc-hud-round">1</b>轮</span><span class="sep"></span>' +
+    hud.innerHTML = '<span>牌堆<b id="cc-hud-deck">—</b></span><span class="sep"></span>' +
+      '<span>第<b id="cc-hud-round">1</b>轮</span><span class="sep"></span>' +
       '<span class="tm" id="cc-hud-time">00:00</span>';
     (document.body || document.documentElement).appendChild(hud);
   }

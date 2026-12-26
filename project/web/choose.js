@@ -346,7 +346,7 @@ function openOverlay(st) {
     '<div class="cc-enemy"><div class="cap">对手学伴 · 待揭晓</div><div class="back"><span>?</span></div><div class="who">选出学伴后开赛</div></div>' +
     '<div class="cc-boxwrap"><div class="cc-lead">你是' + (st.me.identity === 'zhu' ? '第 1 个行动（先手）' : '第 2 个行动（后手）') + ' · 本次随机抽出的 <b>' + st.boxes.length + '</b> 位候选学伴（基础框 ' + base + ' · 学阶加框 +' + 加框提示(st) + '）</div>' +
     '<div class="cc-boxes" id="ccBoxes"></div></div>' +
-    '<div class="cc-detail" id="ccDetail"><div class="empty">点击上方候选学伴，查看立绘 · 体力 · 校区 · 技能说明</div></div>' +
+    '<div class="cc-detail" id="ccDetail"><div class="empty">点击上方候选学伴，查看立绘 · 精力 · 校区 · 技能说明</div></div>' +
     '<div class="cc-bottom"><button class="cc-btn" id="ccConfirm" disabled>确认出战</button><div class="cc-hint">未选择时不可确认 · 倒计时结束将自动确认首位候选</div></div>' +
     "</div>";
   (document.body || document.documentElement).appendChild(root);
@@ -362,7 +362,7 @@ function openOverlay(st) {
       '<img src="' + esc(info.img) + '" alt="">' +
       '<div class="shade"></div>' +
       '<span class="sub">' + esc(info.campus) + '</span>' +
-      '<span class="hpp">体力 ' + info.hp + '</span>' +
+      '<span class="hpp">精力 ' + info.hp + '</span>' +
       '<div class="nm">' + esc(info.name) + "</div>";
     el.addEventListener("click", () => selectCandidate(st, k));
     boxWrap.appendChild(el);
@@ -412,7 +412,7 @@ function selectCandidate(st, key) {
     detail.innerHTML =
       '<div class="por"><img src="' + esc(info.img) + '" alt=""></div>' +
       '<div class="info"><div class="hd"><b>' + esc(info.name) + '</b>' +
-      '<span class="tag">体力 ' + info.hp + '</span><span class="tag">' + esc(info.campus) + '</span></div>' +
+      '<span class="tag">精力 ' + info.hp + '</span><span class="tag">' + esc(info.campus) + '</span></div>' +
       '<div class="skl">' +
       (info.skills.length
         ? info.skills.map((s) => '<div class="sk"><b>' + esc(s.name) + "：</b>" + esc(s.desc) + "</div>").join("")

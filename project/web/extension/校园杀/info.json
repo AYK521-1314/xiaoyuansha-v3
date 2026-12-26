@@ -1,0 +1,10 @@
+{
+  "name": "校园杀·课间对决（玩法内核 v7）",
+  "id": "campuskill-core",
+  "version": "7.0.0",
+  "description": "校园杀玩法内核：3 个原创本领（晨读发言/靶场瞄准/快攻上篮）、本地规则 AI 兜底、PVE 五关（自习残局）、48 只学灵助战天赋。仅改 extension/校园杀/，不修改无名杀本体与十周年UI源码。",
+  "author": "校园杀同人制作组",
+  "license": "GPL-3.0",
+  "entry": "index.js",
+  "modes": ["mode/campus_pve.js"]
+}

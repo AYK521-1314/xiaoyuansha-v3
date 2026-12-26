@@ -1315,7 +1315,7 @@
   },
   {
    "id": "hero_zy_login",
-   "role": "林胜",
+   "role": "林亦然",
    "text": "会长巡视完毕，一切正常。",
    "kind": "hero",
    "prio": 2,
@@ -1328,7 +1328,7 @@
   },
   {
    "id": "hero_zy_start",
-   "role": "林胜",
+   "role": "林亦然",
    "text": "会还没开完，先别走。",
    "kind": "hero",
    "prio": 2,
@@ -1341,7 +1341,7 @@
   },
   {
    "id": "hero_zy_sk",
-   "role": "林胜",
+   "role": "林亦然",
    "text": "会务安排——都听我调度。",
    "kind": "hero",
    "prio": 2,
@@ -1354,7 +1354,7 @@
   },
   {
    "id": "hero_zy_win",
-   "role": "林胜",
+   "role": "林亦然",
    "text": "散会，各回各班。",
    "kind": "hero",
    "prio": 2,
@@ -1367,7 +1367,7 @@
   },
   {
    "id": "hero_zy2_login",
-   "role": "周律",
+   "role": "周予安",
    "text": "今天想听什么调？",
    "kind": "hero",
    "prio": 2,
@@ -1380,7 +1380,7 @@
   },
   {
    "id": "hero_zy2_start",
-   "role": "周律",
+   "role": "周予安",
    "text": "再来一首，就散场。",
    "kind": "hero",
    "prio": 2,
@@ -1393,7 +1393,7 @@
   },
   {
    "id": "hero_zy2_sk",
-   "role": "周律",
+   "role": "周予安",
    "text": "和声起——都跟着我。",
    "kind": "hero",
    "prio": 2,
@@ -1406,7 +1406,7 @@
   },
   {
    "id": "hero_zy2_win",
-   "role": "周律",
+   "role": "周予安",
    "text": "谢幕，鼓掌。",
    "kind": "hero",
    "prio": 2,
@@ -1419,7 +1419,7 @@
   },
   {
    "id": "hero_sq_login",
-   "role": "孙明",
+   "role": "孙予怀",
    "text": "校规第三条，念给你听。",
    "kind": "hero",
    "prio": 2,
@@ -1432,7 +1432,7 @@
   },
   {
    "id": "hero_sq_start",
-   "role": "孙明",
+   "role": "孙予怀",
    "text": "规矩先说清楚。",
    "kind": "hero",
    "prio": 2,
@@ -1445,7 +1445,7 @@
   },
   {
    "id": "hero_sq_sk",
-   "role": "孙明",
+   "role": "孙予怀",
    "text": "判读——先看你的底牌。",
    "kind": "hero",
    "prio": 2,
@@ -1458,7 +1458,7 @@
   },
   {
    "id": "hero_sq_win",
-   "role": "孙明",
+   "role": "孙予怀",
    "text": "按规矩办的，赢了。",
    "kind": "hero",
    "prio": 2,
@@ -1471,7 +1471,7 @@
   },
   {
    "id": "hero_lv_login",
-   "role": "吕强",
+   "role": "吕子谦",
    "text": "站好了，别动。",
    "kind": "hero",
    "prio": 2,
@@ -1484,7 +1484,7 @@
   },
   {
    "id": "hero_lv_start",
-   "role": "吕强",
+   "role": "吕子谦",
    "text": "这局，我不讲道理。",
    "kind": "hero",
    "prio": 2,
@@ -1497,7 +1497,7 @@
   },
   {
    "id": "hero_lv_sk",
-   "role": "吕强",
+   "role": "吕子谦",
    "text": "罚站——去后墙站着。",
    "kind": "hero",
    "prio": 2,
@@ -1510,7 +1510,7 @@
   },
   {
    "id": "hero_lv_win",
-   "role": "吕强",
+   "role": "吕子谦",
    "text": "服不服？",
    "kind": "hero",
    "prio": 2,
