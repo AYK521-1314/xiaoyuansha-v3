@@ -14,7 +14,7 @@
 | `codex.html` | 学伴图鉴 | 29 位学伴（原名保留为 id，展示名全部校园化）按学段/品质筛选、搜索与详情弹窗；**48 只学灵**全量区块 |
 | `news.html` | 新闻公告 | 10 条卷宗，公告/活动/更新/赛事分类、置顶、日期、摘要与详情弹窗（已校园化改写） |
 | `media.html` | 媒体中心 | 18 项原画/CG/壁纸/卡面网格筛选（AI 辅助生成项已逐条标注）、大图预览与原图下载、实机画面区、4 首 BGM |
-| `download.html` | 下载中心 | **安卓 APP 184.5 MiB（build 48）** / 完整客户端 ZIP 176 MiB、真实 MD5/SHA256 与复制、系统要求、四步安装教程、本机一键/游客试玩说明 |
+| `download.html` | 下载中心 | **安卓 APP 184.6 MiB（build 48）** / 完整客户端 ZIP 176 MiB、真实 MD5/SHA256 与复制、系统要求、四步安装教程、本机一键/游客试玩说明 |
 | `community.html` | 社区赛事 | 三优榜、纸墨校园邀请赛赛制、房号入桌与邀请链接说明、同人社区入口 |
 | `faq.html` | 新手引导 / FAQ | 四步上手、15 条分类 FAQ（安装 / 联机 / 登录 / AI / 报错 / 术语 / 版权 / 隐私）手风琴 |
 | `opensource.html` | 开源与致谢 | 路线 A 声明（对局与大厅跑无名杀 1.11.8 + 十周年UI v1.5.2）、逐项许可清单、署名链、免责与隐私、联系反馈 |
@@ -37,7 +37,7 @@ website/
 │   ├── audio/               # 4 首本地 BGM
 │   └── img/                 # 场景、UI、29 张学伴立绘、48 只学灵图、水墨卡面
 ├── downloads/
-│   ├── campus-clash-v3.0.0-b48-android.apk   # build 48 安卓 APP（真文件，约 184.5 MiB）
+│   ├── campus-clash-v3.0.0-b48-android.apk   # build 48 安卓 APP（真文件，约 184.6 MiB）
 │   ├── 校园杀-v3.0.0-完整客户端.zip            # 符号链接 → /workspace/releases/
 │   └── CHECKSUMS.txt                          # 全部校验码（与页面一致）
 └── shots/ 或 screenshots/   # 验收截图
@@ -76,7 +76,7 @@ python3.11 -m http.server 8093 --bind 127.0.0.1
 
 | 文件 | 大小 | MD5 | SHA256 |
 |---|---|---|---|
-| `campus-clash-v3.0.0-b48-android.apk` | 184.5 MiB（193,458,398 字节） | `8246c048dd205b2d20e1acc65fe95f7f` | `b6c547af2d436326a462be11844e063b16072ad9bdca0d64d1bebe8de66144dc` |
+| `campus-clash-v3.0.0-b48-android.apk` | 184.6 MiB（193,571,570 字节） | `5a059610e534a528e2bb4a34ab7982d4` | `a31dbe706b724bc119aec2d7745b3e29334a527fa745a21df01e257e48c349f2` |
 | `校园杀-v3.0.0-完整客户端.zip` | 176 MiB（解压 222 MB） | `1595b219067d547b82f4078044c87ca8` | `3e5ff847e9e7dd35351489ba650fb63919c2c81cd9850ef6b3dd877d447c0404` |
 
 > 大文件不入库（`.gitignore` 忽略 `*.apk / *.aab / *.zip / docs/site/downloads/`），仅 `downloads/CHECKSUMS.txt` 强制入库。

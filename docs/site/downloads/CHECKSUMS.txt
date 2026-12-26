@@ -3,16 +3,16 @@
 #
 # [安卓 APP] 线上文件：campus-clash-v3.0.0-b48-android.apk
 #  显示名：校园杀-v3.0.0-b48-安卓APP.apk
-#  大小：184.5 MiB（193.5 MB）（193,458,398 字节）
-#  MD5   ：8246c048dd205b2d20e1acc65fe95f7f
-#  SHA256：b6c547af2d436326a462be11844e063b16072ad9bdca0d64d1bebe8de66144dc
+#  大小：184.6 MiB（193.6 MB）（193,571,570 字节）
+#  MD5   ：5a059610e534a528e2bb4a34ab7982d4
+#  SHA256：a31dbe706b724bc119aec2d7745b3e29334a527fa745a21df01e257e48c349f2
 #
 # [完整客户端资源包]
 #  文件：校园杀-v3.0.0-完整客户端.zip
 #  MD5   ：1595b219067d547b82f4078044c87ca8
 #  SHA256：3e5ff847e9e7dd35351489ba650fb63919c2c81cd9850ef6b3dd877d447c0404
 #
-8246c048dd205b2d20e1acc65fe95f7f  校园杀-v3.0.0-b48-安卓APP.apk
-b6c547af2d436326a462be11844e063b16072ad9bdca0d64d1bebe8de66144dc  校园杀-v3.0.0-b48-安卓APP.apk
+5a059610e534a528e2bb4a34ab7982d4  校园杀-v3.0.0-b48-安卓APP.apk
+a31dbe706b724bc119aec2d7745b3e29334a527fa745a21df01e257e48c349f2  校园杀-v3.0.0-b48-安卓APP.apk
 1595b219067d547b82f4078044c87ca8  校园杀-v3.0.0-完整客户端.zip
 3e5ff847e9e7dd35351489ba650fb63919c2c81cd9850ef6b3dd877d447c0404  校园杀-v3.0.0-完整客户端.zip
